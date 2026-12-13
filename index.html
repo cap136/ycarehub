@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ycarehub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Lilita+One&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bright, kind, classroom-arcade; short sentences a 1st to 5th grader can read
+   IDEA: a classroom game cabinet: six lesson doors, three games behind each
+   PICTURE: the game card itself, big and centred, with chunky answer buttons
+   COLOUR and TYPE: teal + sunshine yellow + ink, one colour per lesson; Lilita One + Nunito
+   LAYOUT: modest masthead, lesson tiles grid, then one game card at a time in an 820px column */
+:root{color-scheme:light dark;--bg:light-dark(#f2fbfa,#0f1c1e);--card:light-dark(#fff,#1b2b2e);--ink:light-dark(#13201f,#eefaf8);--mute:light-dark(#4d6260,#a9c2bf);--line:light-dark(#13201f,#eefaf8);--teal:#0d8f8a;--yel:#ffd60a;--soft:light-dark(#fff7c2,#33301a);--ok:light-dark(#d4f5c6,#21401c);--no:light-dark(#ffd9d4,#4a1f1b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Lilita One",Impact,sans-serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 clamp(16px,3vw,40px) 40px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.mast{background:var(--teal);color:#fff;padding:22px max(5vw,16px) 18px;border-bottom:4px solid #13201f;position:relative}
+.mast h1{font-size:clamp(32px,6vw,50px);text-shadow:3px 3px 0 #13201f;max-width:14ch}
+.mast p{margin:6px 0 0;font-weight:700;max-width:54ch}
+.mast a{color:#fff}
+.burst{position:absolute;right:max(5vw,16px);top:14px;width:88px;height:88px;display:grid;place-items:center;transform:rotate(-10deg)}
+.burst svg{position:absolute;inset:0}.burst b{position:relative;font-family:"Lilita One";color:#13201f;font-size:16px;font-weight:400;text-align:center;line-height:1}
+@media(max-width:520px){.burst{width:64px;height:64px;top:10px}.burst b{font-size:12px}}
+</style>
+<style>
+/* ---------- first-time help: start here, how-to notes, tour, help page ---------- */
+.mastbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.mastbtns .btn.ghost{background:#fff;color:#13201f;border-color:#13201f}
+.crumbs .helpb{margin-left:auto}
+.start{border:4px solid var(--line);border-radius:20px;background:var(--soft);padding:16px 18px;margin:12px 0 18px;box-shadow:5px 5px 0 var(--line)}
+.start h2{font-size:30px}.start>p{margin:4px 0 10px;font-weight:800}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.scard{background:var(--card);border:3px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.scard h3{font-size:22px}.scard ol{margin:0;padding-left:20px;font-weight:700}.scard p{margin:0;font-weight:700;color:var(--mute)}
+.scard .btn{margin-top:auto;align-self:flex-start}
+.starthide{border:0;background:none;font-weight:900;text-decoration:underline;color:var(--ink);padding:4px 0;min-height:44px}
+details.howto{border:3px dashed var(--line);border-radius:14px;padding:8px 14px;margin:12px 0;background:var(--card)}
+details.howto summary{font-weight:900;cursor:pointer;min-height:32px;display:flex;align-items:center}
+details.howto ol,details.howto ul{margin:6px 0 4px;padding-left:22px;font-weight:700}details.howto li{margin:3px 0}
+details.howto.mini{margin:6px 0 12px;padding:4px 12px;font-size:15px}details.howto.mini p{margin:4px 0 6px;font-weight:700}
+.otip{margin:2px 0 6px;font-size:14px;font-weight:700;color:var(--mute)}
+.oswap{background:var(--soft);border:2px solid var(--line);border-radius:10px;padding:6px 10px;font-weight:800;font-size:14px;margin:6px 0}
+.ohid{font-size:13px}
+.tour{position:fixed;inset:0;z-index:70}
+.tspot{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(10,20,20,.62);outline:4px solid var(--yel);pointer-events:none;transition:top .25s,left .25s,width .25s,height .25s}
+.tspot.none{width:0!important;height:0!important;outline:0}
+.ttip{position:fixed;background:var(--card);color:var(--ink);border:4px solid var(--line);border-radius:16px;box-shadow:6px 6px 0 var(--line);padding:14px 16px;width:min(400px,calc(100vw - 24px))}
+.ttip h3{font-size:24px;margin:2px 0 6px}.ttip p{margin:0 0 10px;font-weight:700}
+.ttip .tcount{font-weight:900;font-size:13px;color:var(--mute)}
+.ttip .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ttip .tskip{margin-left:auto;border:0;background:none;text-decoration:underline;font-weight:900;color:var(--ink);min-height:44px}
+.hpage h3{font-size:26px;margin:22px 0 8px}.hpage p,.hpage li{font-weight:700}.hpage ol,.hpage ul{padding-left:22px}
+.hnav{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.htable{width:100%;border-collapse:collapse;margin:8px 0}.htable th,.htable td{border:2px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;font-weight:700}.htable th{background:var(--soft);font-weight:900}
+.faq details{border:3px solid var(--line);border-radius:12px;padding:8px 14px;margin:8px 0;background:var(--card)}
+.faq summary{font-weight:900;cursor:pointer;min-height:36px;display:flex;align-items:center}.faq details p{margin:6px 0}
+@media print{.start,details.howto,.mastbtns,.helpb{display:none!important}}
+</style>
+<header class="mast">
+  <h1>ycarehub</h1>
+  <p>Games, Stand or Sit and printable worksheets for every PATHS lesson, Units 1 to 10. Pick a unit, then a lesson, then a game.</p>
+  <div class="mastbtns noprint"><button class="btn alt" data-act="tour">Take the 1-minute tour</button><button class="btn ghost" data-go="help">Help and FAQ</button></div>
+  <div class="burst" aria-hidden="true"><svg viewBox="0 0 100 100"><polygon fill="#ffd60a" stroke="#13201f" stroke-width="3" points="50,2 60,22 82,12 78,36 98,46 80,60 90,82 66,80 58,98 46,82 26,94 26,70 4,64 18,46 6,26 30,26 34,4"/></svg><b>10 units!</b></div>
+</header>
+
+<style>
+.crumbs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:16px 0 6px;font-weight:900}
+.crumbs button{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px;min-height:44px;font-weight:900}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin:12px 0 24px}
+.tile{position:relative;text-align:left;border:4px solid var(--line);border-radius:18px;background:var(--card);padding:16px 16px 14px;box-shadow:6px 6px 0 var(--line);transition:transform .12s;display:flex;flex-direction:column;gap:6px;min-height:150px}
+.tile:hover{transform:translate(-2px,-2px)}
+.tile .num{display:inline-grid;place-items:center;width:48px;height:48px;border-radius:50%;border:3px solid #13201f;font-family:"Lilita One";font-size:20px;color:#13201f}
+.tile h3{font-size:25px}
+.tile p{margin:0;color:var(--mute);font-weight:700;font-size:15px}
+.utile p{color:#2a3534}
+.tile .stars{margin-top:auto;font-weight:900;font-size:14px}
+.chip{display:inline-block;background:var(--yel);color:#13201f;border:2px solid #13201f;border-radius:8px;padding:1px 8px;font-weight:900;font-size:13px}
+</style>
+<style>
+/* ---------- unit opening pages: each unit has its own look ---------- */
+.ucover{position:relative;border:4px solid #13201f;border-radius:22px;padding:20px 20px 18px;color:#13201f;box-shadow:6px 6px 0 var(--line);overflow:hidden;margin-top:6px}
+.ucover .unum{font-family:"Lilita One";font-size:64px;line-height:.9;opacity:.9}
+.ucover h2{font-size:clamp(30px,5vw,42px);max-width:15ch;margin-top:4px}
+.ucover p{margin:6px 0 0;font-weight:800;max-width:40ch}
+.ucover .art{position:absolute;right:16px;top:14px;bottom:14px;display:flex;align-items:center;pointer-events:none}.ucover .art svg{height:100%;max-height:150px;width:auto;max-width:clamp(90px,22vw,170px)}
+@media(max-width:520px){.ucover .art{opacity:.35}}
+.umenu{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.umenu button,.umenu a{border:3px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 14px;min-height:44px;font-weight:900;text-decoration:none;display:inline-flex;align-items:center}
+.umenu .on{background:var(--yel);color:#13201f;border-color:#13201f;box-shadow:3px 3px 0 #13201f}
+.upanel{margin:14px 0 24px}
+.upanel h3{font-size:24px;margin:16px 0 6px}
+.ulist{display:grid;gap:10px}
+.urow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:3px solid var(--line);border-radius:14px;background:var(--card);padding:10px 12px}
+.urow b{flex:1 1 220px}
+.urow .btn,.urow a.lnk{border:2px solid var(--line);border-radius:10px;padding:6px 12px;font-weight:900;background:var(--card);color:var(--ink);text-decoration:none;min-height:40px;display:inline-flex;align-items:center}
+.ubig{display:inline-flex;align-items:center;gap:10px;border:4px solid #13201f;border-radius:16px;padding:14px 20px;font-family:"Lilita One";font-size:24px;color:#13201f;text-decoration:none;box-shadow:5px 5px 0 #13201f}
+.lk{--c:#ffd60a}
+.lk .n{font-family:"Lilita One";font-size:22px}
+.lk h4{font-family:"Lilita One";font-weight:400;font-size:23px;margin:0;line-height:1.05}
+.lk p{margin:4px 0 0;font-weight:700;font-size:15px;color:var(--mute)}
+.lk .meta{margin-top:8px;font-weight:900;font-size:13px}
+button.lk{font:inherit;color:inherit;text-align:left;cursor:pointer}
+@keyframes drop{from{opacity:0;transform:translateY(-14px) rotate(var(--r,0deg))}to{opacity:1;transform:rotate(var(--r,0deg))}}
+@keyframes slidein{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+
+/* 1 board: notes pinned to a cork board */
+.L-board{background:#d9a86c;border:4px solid #7a4b1e;border-radius:18px;padding:18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px;background-image:radial-gradient(#c48f52 1.5px,transparent 1.6px);background-size:12px 12px}
+.L-board .lk{position:relative;background:#fffbe6;color:#13201f;border:0;padding:22px 14px 14px;box-shadow:3px 4px 0 rgba(0,0,0,.25);transform:rotate(var(--r));animation:drop .35s both}
+.L-board .lk p{color:#4d4d3a}
+.L-board .lk::before{content:"";position:absolute;top:7px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--c);border:2px solid #13201f}
+/* 2 signals: a road of stop lights */
+.L-signals{position:relative;display:grid;gap:14px;padding-left:64px}
+.L-signals::before{content:"";position:absolute;left:24px;top:10px;bottom:10px;width:18px;border-radius:9px;background:#2b2b2b}
+.L-signals .lk{position:relative;background:var(--card);border:3px solid var(--line);border-radius:14px;padding:12px 14px;animation:slidein .3s both}
+.L-signals .lk::before{content:"";position:absolute;left:-49px;top:50%;margin-top:-14px;width:28px;height:28px;border-radius:50%;background:var(--c);border:3px solid #13201f;box-shadow:0 0 0 4px #2b2b2b}
+/* 3 bubbles: round feelings faces */
+.L-faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}
+.L-faces .lk{background:var(--card);border:4px solid var(--line);border-radius:28px;padding:14px;text-align:center;display:flex;flex-direction:column;align-items:center;animation:pop .3s both}
+.L-faces .lk svg{width:64px;height:64px;margin-bottom:6px}
+/* 4 stones: stepping stones across water */
+.L-stones{background:linear-gradient(180deg,#bfe7f2,#7fc8dc);border:4px solid #13201f;border-radius:18px;padding:18px;display:grid;gap:14px}
+.L-stones .lk{background:#e9e4da;color:#13201f;border:3px solid #13201f;border-radius:40px 32px 44px 28px;padding:14px 18px;width:min(100%,460px);animation:slidein .3s both}
+.L-stones .lk p{color:#4d4a40}
+.L-stones .lk:nth-child(even){justify-self:end;border-radius:30px 44px 28px 40px}
+/* 5 chain: friends holding hands */
+.L-chain{display:grid;gap:0}
+.L-chain .lk{background:var(--card);border:4px solid var(--line);border-radius:18px;padding:14px;position:relative;animation:pop .3s both;width:min(100%,520px)}
+.L-chain .lk:nth-child(even){justify-self:end}
+.L-chain .lk+.lk{margin-top:26px}
+.L-chain .lk+.lk::before{content:"";position:absolute;top:-30px;left:50%;width:30px;height:34px;margin-left:-15px;border:5px solid var(--c);border-radius:14px}
+/* 6 waves: big feelings come in waves */
+.L-waves{display:grid;gap:14px}
+.L-waves .lk{position:relative;background:var(--c);color:#13201f;border:3px solid #13201f;border-radius:16px;padding:24px 16px 14px;overflow:hidden;animation:slidein .3s both}
+.L-waves .lk p{color:#2a3534}
+.L-waves .lk::before{content:"";position:absolute;left:0;right:0;top:0;height:12px;background:radial-gradient(circle at 10px -4px,transparent 10px,rgba(255,255,255,.75) 11px) 0 0/20px 12px repeat-x}
+/* 7 notebook: lined paper */
+.L-notebook{background:#fffdf5 repeating-linear-gradient(180deg,transparent 0 33px,#b9d3ef 33px 35px);border:4px solid #13201f;border-radius:10px;padding:16px 16px 16px 70px;position:relative;color:#13201f}
+.L-notebook::before{content:"";position:absolute;left:52px;top:0;bottom:0;width:3px;background:#ef8a8a}
+.L-notebook .lk{display:block;width:100%;background:transparent;border:0;border-bottom:2px dashed #c9c1a8;padding:10px 4px;position:relative;animation:slidein .3s both}
+.L-notebook .lk p{color:#4d4a40}
+.L-notebook .lk .n{position:absolute;left:-58px;top:10px;width:40px;text-align:right;color:#c0392b}
+/* 8 boxes: surprise gift boxes */
+.L-boxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px}
+.L-boxes .lk{position:relative;background:var(--c);color:#13201f;border:4px solid #13201f;border-radius:10px;padding:34px 14px 16px;animation:pop .3s both;background-image:linear-gradient(90deg,transparent calc(50% - 9px),rgba(255,255,255,.7) calc(50% - 9px) calc(50% + 9px),transparent calc(50% + 9px))}
+.L-boxes .lk p{color:#2a3534}
+.L-boxes .lk h4,.L-boxes .lk p,.L-boxes .lk .meta{background:rgba(255,255,255,.85);border-radius:8px;padding:2px 6px;width:fit-content}
+.L-boxes .lk::before{content:"";position:absolute;left:-4px;right:-4px;top:-4px;height:22px;border:4px solid #13201f;border-radius:10px 10px 4px 4px;background:inherit}
+/* 9 lockers: school hallway lockers */
+.L-lockers{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;background:#cfd8dc;border:4px solid #13201f;border-radius:14px;padding:12px}
+.L-lockers .lk{--r:0deg!important;position:relative;background:var(--c);color:#13201f;border:3px solid #13201f;border-radius:6px;padding:46px 12px 30px;min-height:240px;animation:drop .3s both}
+.L-lockers .lk p{color:#2a3534}
+.L-lockers .lk::before{content:"";position:absolute;top:10px;left:12px;right:12px;height:24px;background:repeating-linear-gradient(180deg,#13201f 0 3px,transparent 3px 7px);opacity:.5}
+.L-lockers .lk::after{content:"";position:absolute;right:12px;bottom:12px;width:10px;height:28px;border-radius:4px;background:#13201f}
+/* 10 quilt: stitched kindness squares */
+.L-quilt{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:0;border:4px solid #13201f;border-radius:14px;overflow:hidden}
+.L-quilt .lk{background:var(--c);color:#13201f;border:0;outline:3px dashed rgba(19,32,31,.55);outline-offset:-10px;padding:22px 20px;min-height:170px;animation:pop .3s both}
+.L-quilt .lk p{color:#2a3534}
+.otr{border:3px solid var(--line);border-radius:14px;background:var(--soft);padding:10px 12px;margin:12px 0}
+.otrtop{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.otrtop b{font-family:"Lilita One";font-weight:400;font-size:20px}
+.otrsay{flex:1 1 260px;font-weight:800}
+.oc{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:5px 10px;min-height:38px;font-weight:800;font-size:14px}
+.oc.on{background:var(--yel);color:#13201f;border-color:#13201f}
+.otrrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.otrrow>span{font-weight:900;width:130px}
+.otrrow textarea{flex:1 1 240px;border:2px solid var(--line);border-radius:10px;padding:6px;font:inherit;background:var(--card);color:var(--ink)}
+.otrout{margin-top:10px;font-weight:800;font-size:18px}.otrout .big{font-family:"Lilita One";font-size:34px;margin-right:8px}
+.abcd{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 6px;border:2px solid #13201f;border-radius:8px;font-family:"Lilita One";font-size:20px;color:#13201f;flex:none}
+.abcd.tag{font-family:Nunito;font-weight:900;font-size:12px;background:#fff;height:auto;padding:2px 6px}
+.bins .opt{flex-wrap:wrap}
+.rgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.rcard{border:4px solid #13201f;border-radius:18px;height:2.6in;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#13201f;break-inside:avoid}
+.rcard b{font-family:"Lilita One";font-weight:400;font-size:84px;line-height:1}.rcard small{font-weight:900;font-size:20px}.rcard svg{width:110px;height:110px}
+.rscale{display:grid;grid-template-columns:repeat(11,1fr);border:3px solid #13201f;border-radius:10px;overflow:hidden}.rscale span{text-align:center;font-family:"Lilita One";font-size:28px;padding:10px 0;border-right:2px solid #13201f;background:linear-gradient(90deg,#ffd9d4,#d4f5c6)}
+.chow{margin-top:8px;display:flex;flex-direction:column;gap:3px;font-size:15px;text-align:left;width:100%}.chow b{font-size:14px}
+.cl{display:flex;gap:6px;align-items:center;font-weight:700}.cl i{font-style:normal;font-weight:900;border:2px solid #111;border-radius:6px;padding:0 6px;min-width:26px;text-align:center;color:#111;font-size:13px;white-space:nowrap}
+.rc b.huge{font-size:140px!important;line-height:1}.rsub{font-weight:900;font-size:18px}
+.lsub{font-family:"Lilita One";font-weight:400;font-size:20px;margin:14px 0 8px}
+.rslide{position:relative;min-height:60vh}.rslide .art{position:absolute;right:20px;top:20px;width:clamp(80px,16vw,150px)}.rslide .art svg{width:100%;height:auto}
+.rsteps{font-size:clamp(20px,2.6vw,28px);font-weight:800;line-height:1.35;max-width:32ch;padding-left:1.3em}.rsteps li{margin:6px 0}
+.rslide:fullscreen{padding:5vw;overflow:auto}.rslide:fullscreen .rsteps{font-size:clamp(28px,3.4vw,46px);max-width:40ch}
+/* answering panel */
+.otr{border:3px solid var(--line);border-radius:16px;background:var(--soft);padding:12px 14px;margin:0 0 14px}
+.otrhead{display:flex;align-items:center;justify-content:space-between;gap:8px}.otrhead b{font-family:"Lilita One";font-weight:400;font-size:22px}
+.osum{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.otag{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:2px 10px;font-weight:900;font-size:14px}
+.osay{background:var(--card);border:3px solid var(--line);border-radius:12px;padding:8px 12px}.osay small{display:block;font-weight:900;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}.osay p{margin:2px 0 0;font-weight:800;font-size:18px;line-height:1.35}
+.otools{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.otrbody{border-top:2px dashed var(--line);margin-top:12px;padding-top:4px}.otrbody h5{font-family:"Lilita One";font-weight:400;font-size:19px;margin:12px 0 6px}
+.owho{display:grid;gap:6px}.owc{text-align:left;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:8px 10px}.owc b{display:block;font-size:16px}.owc small{font-weight:700;color:var(--mute)}.owc.on{background:var(--yel);color:#13201f;border-color:#13201f;box-shadow:3px 3px 0 #13201f}.owc.on small{color:#2a3534}
+.ogrp{margin:6px 0}.ogrp>span{display:block;font-weight:900;font-size:13px;color:var(--mute);margin-bottom:3px}.ogrp>div{display:flex;flex-wrap:wrap;gap:5px}
+.onames{display:block;margin-top:8px}.onames span{font-weight:900;font-size:13px}.onames textarea{width:100%;border:2px solid var(--line);border-radius:10px;padding:6px;font:inherit;background:var(--card);color:var(--ink)}
+.ocred{font-size:12px;color:var(--mute);margin:10px 0 0}
+.cway{border:3px solid var(--line);border-radius:14px;background:var(--soft);padding:10px 12px;margin:0 0 12px}
+.lgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start;margin-top:14px}
+.lside{grid-column:2;grid-row:1;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}.lmain{grid-column:1;grid-row:1}.lmain .umenu{margin-top:0}
+.card.hasotr{display:grid;grid-template-columns:minmax(0,1fr) 330px;column-gap:24px;align-items:start}
+.card.hasotr>*{grid-column:1}.card.hasotr>.chip{justify-self:start}.card.hasotr>.otr{grid-column:2;grid-row:1/span 30;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+@media(max-width:980px){.lgrid{display:block}.lside{position:static;max-height:none}.card.hasotr{display:block}.card.hasotr>.otr{position:static;max-height:none}}
+.sketch{display:block;width:100%;height:auto}
+.oview{background:#fff;border:3px solid var(--line);border-radius:12px;padding:6px 8px;margin-bottom:8px;color:#13201f}.oview small{display:block;font-weight:900;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#4d6260}
+.oskg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+.osk{border:2px solid var(--line);border-radius:12px;background:#fff;color:#13201f;padding:4px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800;font-size:13px;line-height:1.15}
+.osk .sketch{max-height:70px}.osk.on{background:var(--yel);border-color:#13201f;box-shadow:3px 3px 0 #13201f}
+/* gray out the cards that are not picked, once one is picked; color comes back on hover/focus */
+.owho:has(.owc.on) .owc:not(.on),:is(.otr,.oset,.cway):has(.osk.on) .osk:not(.on){filter:grayscale(1);opacity:.5;transition:opacity .15s,filter .15s}
+.owho:has(.owc.on) .owc:not(.on):is(:hover,:focus-visible),:is(.otr,.oset,.cway):has(.osk.on) .osk:not(.on):is(:hover,:focus-visible){filter:none;opacity:1}
+.owc{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:center}.owc .sketch.sm{background:#fff;border-radius:8px}
+.cwho{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.cway .oskg{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.otr{border:0;background:none;padding:0;display:grid;gap:12px}
+.obox{border:3px solid var(--line);border-radius:16px;padding:12px 14px}
+.oset{background:var(--soft)}.odemo{background:var(--card)}
+.olab{font-weight:900;font-size:13px;color:var(--mute);align-self:center}
+.oset .otrbody{border-top:2px dashed var(--line);margin-top:4px}
+.odemo .oview{margin-top:8px}
+.omodal{position:fixed;inset:0;background:rgba(19,32,31,.55);z-index:60;display:flex;align-items:center;justify-content:center;padding:3vh 3vw}
+.ombox{background:var(--card);color:var(--ink);border:4px solid #13201f;border-radius:20px;box-shadow:8px 8px 0 #13201f;width:min(1100px,100%);max-height:94vh;display:flex;flex-direction:column;padding:16px 18px}
+.omtop{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}.omtop h2{font-size:28px}
+.omgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;min-height:0;flex:1}
+.omq{overflow:auto;padding-right:6px}.omq h5{font-family:"Lilita One";font-weight:400;font-size:21px;margin:10px 0 6px}
+.omq .owho{grid-template-columns:repeat(3,1fr)}.omq .owc .sketch{max-height:100px}.omq .owc{grid-template-columns:1fr;text-align:center}.omq .owc small{display:block}
+.omprev{background:var(--soft);border:3px solid var(--line);border-radius:14px;padding:10px 12px;align-self:start}.omprev>b{font-family:"Lilita One";font-weight:400;font-size:20px}
+@media(max-width:820px){.omgrid{grid-template-columns:1fr;overflow:auto}.omq{overflow:visible}.omq .owho{grid-template-columns:1fr}.omprev{order:-1}}
+.opick{border-top:2px dashed var(--line);margin-top:12px;padding-top:10px}
+.ophead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.ophead b{font-family:"Lilita One";font-weight:400;font-size:19px}.ocount{font-weight:800;font-size:13px;color:var(--mute)}
+.opname{margin:8px 0;min-height:64px;display:flex;align-items:center;justify-content:center;text-align:center;background:var(--yel);color:#13201f;border:3px solid #13201f;border-radius:14px;font-family:"Lilita One";font-size:30px;line-height:1.1;padding:8px}
+.opname.pop{animation:pop .3s}
+.opbtn{min-height:44px}
+.oplist summary{cursor:pointer;font-weight:800;font-size:14px;margin-top:8px}.oplist>div{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.ochip{border:2px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);padding:3px 10px;font-weight:800;font-size:13px}.ochip.did{background:#d4f5c6;color:#13201f;text-decoration:line-through;opacity:.8}
+.opgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px}.opc{grid-template-columns:1fr!important;text-align:left}
+.opset{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}.opset input[type=number]{width:100px;border:2px solid var(--line);border-radius:10px;padding:6px;font:inherit;background:var(--card);color:var(--ink)}
+.ock{display:flex;gap:8px;align-items:center;font-weight:800;margin-top:10px}.ock input{width:20px;height:20px}
+@media(max-width:820px){.opset{grid-template-columns:1fr}}
+.lsec{font-size:26px;margin:22px 0 10px;scroll-margin-top:12px}
+.lcover h2{max-width:18ch}
+@media print{.umenu{display:none}}
+</style>
+<main class="wrap">
+<nav class="crumbs" id="crumbs"></nav>
+<div id="view"></div>
+<div class="modal" id="wel" role="dialog" aria-modal="true" aria-labelledby="welh"><div class="mbox"><h2 id="welh">Welcome to ycarehub</h2>
+<p class="lede" style="margin:6px 0 10px">Games and printables for every PATHS lesson. Here is all you need to start:</p>
+<ol style="font-weight:800;margin:0 0 12px;padding-left:22px"><li>Pick a <b>unit</b>, then a <b>lesson</b>.</li><li>Each lesson page has games, warm-ups, things to print and your slides.</li><li>Open a game on the big screen. The box beside it tells students how to answer.</li></ol>
+<p class="note" style="margin:0 0 12px">Nothing to sign up for. Your settings stay on this device. The Help button is always at the top.</p>
+<div class="row"><button class="btn" data-act="weltour">Show me around (1 minute)</button><button class="btn ghost" data-act="weloff">I'll look around on my own</button></div></div></div>
+<div class="modal" id="adm" role="dialog" aria-modal="true" aria-labelledby="adh"><div class="mbox"><h2 id="adh">Adapt</h2><p class="lede" style="margin:0">Change how the games look and work. Settings stay on this device.</p><div id="adbody"></div><div class="row"><button class="btn" data-act="adclose">Done</button></div></div></div>
+<div class="modal" id="pim" role="dialog" aria-modal="true" aria-labelledby="pih"><div class="mbox"><h2 id="pih">Add a picture</h2><p class="lede" id="pik" style="margin:0"></p><div class="picprev" id="piprev"></div><div class="row"><label class="btn filebtn">Choose picture<input type="file" accept="image/*" id="pifile"></label><button class="btn ghost" data-act="pirm">Remove picture</button><button class="btn alt" data-act="piclose">Done</button></div><p class="note" id="pimsg">Use a photo, a drawing, or a picture symbol you have saved. Pictures stay on this device.</p></div></div>
+
+<style>
+.card{margin:10px 0 24px;background:var(--card);border:4px solid var(--line);border-radius:18px;box-shadow:7px 7px 0 var(--line);padding:clamp(18px,4vw,30px)}
+.card h2{font-size:clamp(28px,5vw,40px);margin:10px 0 4px}
+.lede{color:var(--mute);margin:0 0 14px;font-weight:700}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:900;margin-bottom:10px}
+.bar{height:12px;border:2px solid var(--line);border-radius:99px;overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;background:var(--teal);transition:width .3s}
+.sit{font-size:clamp(20px,3.4vw,25px);font-weight:900;line-height:1.35;margin:0 0 14px;background:var(--soft);border:2px dashed var(--line);border-radius:12px;padding:16px}
+.opts{display:grid;gap:10px}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.opt{border:3px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;min-height:56px;text-align:left;font-weight:800;font-size:18px;transition:transform .12s}
+.bins .opt{text-align:center;font-family:"Lilita One";font-weight:400;font-size:21px;color:#13201f;display:flex;align-items:center;justify-content:center;gap:8px}
+.opt:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:3px 3px 0 var(--line)}
+.opt.ok{background:var(--ok)!important;color:var(--ink)!important}.opt.no{background:var(--no)!important;color:var(--ink)!important}
+.opt:disabled{cursor:default}
+.fb{margin-top:14px;border:3px solid var(--line);border-radius:12px;padding:12px 14px}
+.fb b{font-family:"Lilita One";font-weight:400;font-size:22px}
+.fb p{margin:2px 0 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.btn{border:3px solid #13201f;background:var(--teal);color:#fff;border-radius:12px;padding:10px 18px;min-height:46px;font-weight:900;box-shadow:3px 3px 0 #13201f}
+.btn.alt{background:var(--yel);color:#13201f}
+.btn.ghost{background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:none}
+.say{border:2px solid var(--line);background:none;border-radius:10px;padding:6px 12px;min-height:44px;font-weight:900;display:inline-flex;align-items:center;gap:6px;color:inherit}
+.say svg{width:24px;height:24px;flex:none}
+.sayi{vertical-align:middle;margin-left:8px;padding:4px 8px;min-height:44px;min-width:44px;justify-content:center;background:var(--card);font-size:15px;font-family:inherit;line-height:1}
+.stage .sayi{font-size:16px}
+.sayi.on{background:var(--yel);color:#13201f;border-color:#13201f}
+.rt .w{border-radius:5px;transition:background .08s}
+.rt.reading{text-decoration:underline 3px var(--teal);text-underline-offset:5px}
+.rt .w.hl{background:var(--yel);color:#13201f;box-shadow:0 0 0 2px var(--yel)}
+.end{text-align:center}
+.end .big{font-size:clamp(56px,12vw,88px);color:var(--teal);text-shadow:3px 3px 0 var(--line)}
+.end p{font-weight:800;font-size:19px;margin:6px 0 0}
+.end .row{justify-content:center}
+.thumb{width:28px;height:28px;flex:none}
+input[type=text],input[type=number]{border:3px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;background:var(--card);width:100%;font-size:17px}
+.field{display:grid;gap:6px;margin:12px 0}
+.field label{font-weight:900}
+.box{border:3px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;background:var(--card)}
+.box h3{font-size:21px;margin-bottom:6px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{border:2px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;min-height:44px;font-weight:800}
+.pill[aria-pressed=true]{background:var(--yel);color:#13201f}
+.pill:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+.xlist{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}.xlist li{display:flex;gap:8px;align-items:center;justify-content:space-between;border:2px dashed var(--line);border-radius:10px;padding:6px 10px;font-weight:800}
+.xlist button{border:2px solid var(--line);background:var(--card);border-radius:8px;min-height:40px;min-width:40px;font-weight:900;color:inherit}
+.bag{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
+.bag li{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--soft);border:2px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:800}
+.bag li button{border:2px solid var(--line);background:var(--card);border-radius:8px;min-height:36px;min-width:36px;font-weight:900}
+.empty{color:var(--mute);font-weight:700;font-style:italic}
+.count{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.count .big{font-size:40px;min-width:2ch;text-align:center}
+.count button{width:48px;height:48px;border-radius:12px;border:3px solid var(--line);background:var(--card);font-weight:900;font-size:22px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}
+.seq{display:flex;gap:8px;flex-wrap:wrap;min-height:50px;margin:10px 0;padding:8px;border:2px dashed var(--line);border-radius:12px}
+.seq span{background:var(--yel);color:#13201f;border:2px solid #13201f;border-radius:10px;padding:6px 12px;font-weight:900}
+.flash{font-family:"Lilita One";font-size:clamp(40px,9vw,64px);text-align:center;min-height:90px;display:grid;place-items:center;color:var(--teal)}
+.result{font-family:"Lilita One";font-size:clamp(34px,7vw,52px);text-align:center;margin:14px 0;color:var(--teal);min-height:60px}
+.die{width:96px;height:96px;margin:0 auto}
+.note{color:var(--mute);font-size:14px;font-weight:700;margin-top:12px}
+.stage{font-size:clamp(26px,5vw,44px);font-weight:900;line-height:1.25;text-align:center;background:var(--soft);border:3px dashed var(--line);border-radius:16px;padding:clamp(18px,4vw,34px);margin:0 0 16px}
+.ss{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.side{border:4px solid var(--line);border-radius:16px;padding:16px;text-align:center;color:#13201f;transition:opacity .2s,transform .2s}
+.side h3{font-size:clamp(34px,7vw,56px)}.side p{margin:6px 0 0;font-weight:900;font-size:clamp(18px,3vw,24px)}
+.side h3{display:flex;align-items:center;justify-content:center;gap:10px}.ssi{display:inline-flex;width:clamp(64px,12vw,104px);height:clamp(64px,12vw,104px);background:#fff;border:3px solid #13201f;border-radius:14px;padding:4px;flex:none}.ssi svg{width:100%;height:100%}
+.side.dim{opacity:.3}.side.win{transform:scale(1.03);box-shadow:6px 6px 0 var(--line)}
+.ws{background:#fff;color:#111;border:2px solid var(--line);border-radius:8px;padding:28px;font-size:15px}
+.ws h2{font-size:30px;margin:0}.ws h3{font-size:19px;margin:18px 0 6px;border-bottom:2px solid #111;padding-bottom:3px}
+.ws .nd{display:flex;gap:24px;margin:10px 0 4px;font-weight:800}.ws .nd span{flex:1;border-bottom:1.5px solid #111;padding-bottom:2px}
+.ws ol{margin:6px 0;padding-left:24px}.ws li{margin:0 0 10px;break-inside:avoid}
+.ws .ch{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:3px}
+.ws .ch span::before{content:"\25CB  ";}.ws.key .ch .a::before{content:"\25CF  "}.ws.key .ch .a{font-weight:900;text-decoration:underline}
+.ws .ln{border-bottom:1.5px solid #111;height:30px}.ws .bx{border:1.5px solid #111;border-radius:6px;height:90px;margin-top:4px}
+.ws .kh{display:none}.ws.key .kh{display:inline;color:#0d8f8a;font-weight:900}
+.opts-ws{display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0}
+.opts-ws label{display:flex;gap:8px;align-items:center;font-weight:800;min-height:44px}.opts-ws input{width:22px;height:22px}
+.reslist{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}.reslist li{display:flex;gap:10px;align-items:center;justify-content:space-between;border:2px solid var(--line);border-radius:12px;padding:8px 12px;flex-wrap:wrap}.reslist li small{display:block;color:var(--mute);font-weight:700}.reslist .none{font-weight:700}
+a.say,a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.pmenu{position:relative;margin-left:auto}.pmenu summary{list-style:none;border:2px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px;min-height:44px;display:flex;align-items:center;cursor:pointer}.pmenu summary::-webkit-details-marker{display:none}.pmenu summary::after{content:"▾";margin-left:6px}
+.pmenu>div{position:absolute;right:0;top:calc(100% + 6px);z-index:20;background:var(--card);border:3px solid var(--line);border-radius:12px;padding:8px;display:grid;gap:6px;min-width:250px;box-shadow:4px 4px 0 var(--line)}.pmenu>div button{text-align:left}
+.pmenu+.adapt{margin-left:0!important}
+.crumbs .adapt{margin-left:auto;background:var(--yel);color:#13201f;border-color:#13201f}
+.ico{width:44px;height:44px;flex:none;display:inline-grid;place-items:center}.ico svg,.ico img{width:100%;height:100%;object-fit:contain;border-radius:8px}
+.opts .opt{display:flex;align-items:center;gap:12px}
+.sitpic{display:block;max-height:180px;max-width:100%;margin:0 auto 10px;border-radius:10px}
+.dirs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.dirs span{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:12px;padding:6px 12px 6px 8px;font-weight:900;background:var(--card)}.dirs span i{font-style:normal;background:var(--yel);color:#13201f;border:2px solid #13201f;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-size:14px}.dirs svg{width:30px;height:30px}
+.editbar{background:var(--yel);color:#13201f;border:3px solid #13201f;border-radius:12px;padding:10px 14px;font-weight:900;margin:0 0 14px}
+html.ad-edit [data-k]{outline:3px dashed #0d8f8a;outline-offset:2px;cursor:copy}
+html.ad-big .opt{font-size:24px;min-height:76px}html.ad-big .sit{font-size:clamp(26px,5vw,34px)}html.ad-big .ico{width:64px;height:64px}html.ad-big .lede,html.ad-big .fb p{font-size:20px}
+html.ad-font body,html.ad-font .opt,html.ad-font .bins .opt,html.ad-font .sit,html.ad-font .stage,html.ad-font .side p{font-family:"Atkinson Hyperlegible",Nunito,sans-serif}
+.modal{position:fixed;inset:0;background:rgba(10,20,20,.55);display:none;place-items:center;padding:16px;z-index:50}.modal.on{display:grid}
+.mbox{background:var(--card);color:var(--ink);border:4px solid var(--line);border-radius:18px;box-shadow:7px 7px 0 var(--line);padding:20px;max-width:560px;width:100%;max-height:90vh;overflow:auto}
+.mbox h2{font-size:30px;margin-bottom:6px}
+.tg{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:start;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 20%,transparent)}.tg input{width:24px;height:24px;margin-top:2px}.tg b{display:block}.tg small{color:var(--mute);font-weight:700}
+.mbox textarea{width:100%;min-height:90px;border:2px solid var(--line);border-radius:10px;padding:8px;font:13px monospace;background:var(--card);color:var(--ink)}
+.picprev{display:grid;place-items:center;min-height:140px;border:2px dashed var(--line);border-radius:12px;margin:10px 0}.picprev img{max-height:200px;max-width:100%}
+.filebtn{position:relative;overflow:hidden;display:inline-flex;align-items:center}.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.cgrid{display:grid;gap:0;margin-top:14px;background:#fff;color:#111}
+.cgrid.c1{grid-template-columns:1fr}.cgrid.c2{grid-template-columns:1fr 1fr}
+.rc{border:2px dashed #888;padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;break-inside:avoid;page-break-inside:avoid;gap:8px}
+.rc .in{border:6px solid #111;border-radius:22px;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px}
+.rc .ic{width:55%;max-width:240px;aspect-ratio:1}.rc .ic svg,.rc .ic img{width:100%;height:100%;object-fit:contain}
+.rc b{font-family:"Lilita One";font-weight:400;line-height:1.05}
+.sz-2 .rc{height:4.9in}.sz-2 .rc b{font-size:54px}.sz-4 .rc{height:4.9in}.sz-4 .rc b{font-size:34px}.sz-6 .rc{height:3.2in}.sz-6 .rc b{font-size:26px}.sz-6 .rc .ic{width:45%}
+.cue .rc{height:3.2in}.cue .rc .in{border-width:4px;justify-content:center;position:relative}.cue .rc p{font-size:22px;font-weight:800;margin:0;line-height:1.3}.cue .rc .num{position:absolute;top:10px;left:14px}.cue .rc .num{align-self:flex-start;font-weight:900;color:#555}.cue .rc img{max-height:1.2in;max-width:80%;object-fit:contain}.cue .rc .ans{margin-top:auto;font-size:13px;color:#555;font-weight:700}
+.secth{font-family:"Lilita One";font-size:22px;margin:18px 0 0;break-before:page}.secth:first-child{break-before:auto}
+@page{margin:.4in}
+@media print{.mast,.crumbs,.noprint{display:none!important}body{background:#fff}.wrap{max-width:none;padding:0}.card{border:0;box-shadow:none;padding:0;margin:0}.ws{border:0;padding:0}}
+</style>
+</main>
+
+<script>
+var PE=[];
+var UP='<svg class="thumb" viewBox="0 0 24 24" aria-hidden="true"><path fill="#13201f" d="M2 10h4v12H2zM8 22h10.3a2 2 0 0 0 2-1.6l1.6-8A2 2 0 0 0 20 10h-6l.9-4.4A2 2 0 0 0 13 3.3L8 9z"/></svg>';
+var DN=UP.replace('class="thumb"','class="thumb" style="transform:rotate(180deg)"');
+function S(id,t,d,bins,items){return {id:id,ty:"sort",t:t,d:d,bins:bins,items:items}}
+function Q(id,t,d,items){return {id:id,ty:"quiz",t:t,d:d,items:items.map(function(a){return {s:a[0],o:a[1],x:a[2]||""}})}}
+var OKB=[["OK","#a3cb38",UP],["Not OK","#ff5a5f",DN]];
+var GOODB=[["Good plan","#a3cb38",UP],["Not a good plan","#ff5a5f",DN]];
+</script>
+<script src="data/unit01.js"></script>
+<script src="data/unit02.js"></script>
+<script src="data/unit03.js"></script>
+<script src="data/unit04.js"></script>
+<script src="data/unit05.js"></script>
+<script src="data/unit06.js"></script>
+<script src="data/unit07.js"></script>
+<script src="data/unit08.js"></script>
+<script src="data/unit09.js"></script>
+<script src="data/unit10.js"></script>
+<script src="data/resources.js"></script>
+<script>
+{
+const C=["#ff8a3d","#ffd23f","#ff5a5f","#3dc1d3","#a3cb38","#9b6bff","#4b8bff","#f78fb3","#26de81","#ffa94d"];
+const L=PE.sort((a,b)=>a.n-b.n).flatMap(u=>u.lessons.map(l=>(l.u=u,l)));
+const LN=n=>L.find(x=>x.n===n);
+const UC=u=>C[(u.n-1)%C.length];
+
+/* ---------- lesson data ---------- */
+const EXTRA=[{id:"res",ty:"res",t:"Lesson Resources",d:"Read-aloud books, videos and links from your lesson slides, plus a link to the slides."},{id:"move",ty:"move",t:"Stand or Sit",d:"Whole-class game for the big screen: stand for one answer, sit for the other."},{id:"sheet",ty:"sheet",t:"Printable Worksheet",d:"Turn this lesson's games into a worksheet, with an answer key."},{id:"cards",ty:"cards",t:"Cue and Response Cards",d:"Print big picture cards for the answer choices and the situations, ready to laminate."}];
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k,d){try{const v=localStorage.getItem("ych-"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("ych-"+k,JSON.stringify(v))}catch(e){}}};
+let best=store.get("best",{}),bag=store.get("bag",[]),sotw=store.get("sotw","");
+/* ---------- read aloud: speed + word highlighting ---------- */
+const RATES=[["0.6","Slower"],["0.75","Slow"],["0.9","Normal"],["1.1","Fast"]];
+const rate=()=>+((typeof AD!=="undefined"&&AD.rate)||0.9);
+function speak(t){stopRead();try{const u=new SpeechSynthesisUtterance(t);u.rate=rate();speechSynthesis.speak(u)}catch(e){}}
+// wrap text so each word can light up while it's read
+const rt=(t,pre)=>`<span class="rt"${pre?` data-pre="${esc(pre)}"`:""}>${String(t).split(/\s+/).filter(Boolean).map(w=>`<span class="w">${esc(w)}</span>`).join(" ")}</span>`;
+const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const sayIcon=()=>canSpeak?`<button class="say sayi" data-act="readall" aria-label="Read it to me" title="Read it to me">${SPK}</button>`:"";
+let RD=0;
+function clearHL(){document.querySelectorAll(".rt.reading,.w.hl").forEach(x=>x.classList.remove("reading","hl"));document.querySelectorAll(".sayi.on").forEach(b=>{b.classList.remove("on");b.setAttribute("aria-label","Read it to me")})}
+function stopRead(){RD++;try{speechSynthesis.cancel()}catch(e){}clearHL()}
+function readAll(btn){
+ if(!canSpeak)return;
+ const scope=(btn&&btn.closest("section"))||document.querySelector("#view section")||document;
+ if(btn&&btn.classList.contains("on")){stopRead();return}
+ stopRead();const id=RD;
+ const els=[...scope.querySelectorAll(".rt")];if(!els.length)return;
+ const b=scope.querySelector(".sayi");if(b){b.classList.add("on");b.setAttribute("aria-label","Stop reading")}
+ els.forEach((el,n)=>{
+  const ws=[...el.querySelectorAll(".w")],words=ws.map(w=>w.textContent);
+  const pre=el.dataset.pre?el.dataset.pre+". ":"";
+  const text=pre+words.join(" ");
+  const starts=[];let c=pre.length;words.forEach(w=>{starts.push(c);c+=w.length+1});
+  const u=new SpeechSynthesisUtterance(text);u.rate=rate();
+  const lite=k=>{ws.forEach((w,j)=>w.classList.toggle("hl",j===k))};
+  u.onstart=()=>{if(id!==RD)return;document.querySelectorAll(".rt.reading").forEach(x=>x.classList.remove("reading"));el.classList.add("reading")};
+  u.onboundary=e=>{if(id!==RD||e.name&&e.name!=="word")return;let k=-1;starts.forEach((s0,j)=>{if(e.charIndex>=s0)k=j});if(k>=0)lite(k)};
+  u.onend=u.onerror=()=>{if(id!==RD)return;lite(-1);el.classList.remove("reading");if(n===els.length-1)clearHL()};
+  speechSynthesis.speak(u);
+ });
+}
+const canSpeak=(()=>{try{return "speechSynthesis" in window}catch(e){return false}})();
+const sayBtn=t=>canSpeak?`<button class="say" data-say="${esc(t)}">${SPK}Read it to me</button>`:"";
+function copy(t,btn){try{navigator.clipboard.writeText(t).then(()=>{btn.textContent="Copied!"},()=>{btn.textContent="Copy didn't work"})}catch(e){btn.textContent="Copy didn't work"}}
+const V=()=>$("#view");
+let cur=null; // current game state
+
+/* ---------- views ---------- */
+function crumbs(l,g){
+ const u=l&&(l.u||l);$("#crumbs").innerHTML=(!l?"":`<button data-go="">All units</button>${l.u?`<button data-go="u${u.n}">Unit ${u.n}</button>`:""}${g?`<button data-go="l${l.n}">Lesson ${l.n}: ${esc(l.t)}</button>`:""}`)+(g&&g.ty!=="sheet"&&g.ty!=="cards"&&g.ty!=="res"?`<details class="pmenu"><summary>Print</summary><div><button data-go="l${l.n}-cards-${g.id}">Answer cards for this activity</button><button data-go="l${l.n}-sheet-${g.id}">Make it a worksheet</button></div></details>`:"")+`<button class="adapt" data-act="adopen">Adapt${AD.edit?": picture mode on":""}</button><button class="helpb" data-go="help">Help</button>`;
+}
+function startHere(){if(store.get("hidestart",false))return `<p class="noprint" style="margin:10px 0 0"><button class="starthide" data-act="showstart">Show "Start here"</button></p>`;
+ return `<section class="start noprint" aria-label="Start here"><h2>Start here</h2><p>New to ycarehub? Pick what you want to do today.</p>
+ <div class="sgrid">
+  <div class="scard"><h3>Teach a lesson</h3><ol><li>Pick a unit below.</li><li>Pick the lesson you are on.</li><li>Go top to bottom: a warm-up, a game, a closing.</li></ol><button class="btn" data-act="tour">Show me how</button></div>
+  <div class="scard"><h3>Play one game</h3><p>Open a lesson and tap a game. Put it on the big screen. Read it, the class answers, then tap the answer.</p><button class="btn" data-go="l1-goodrule">Try a sample game</button></div>
+  <div class="scard"><h3>Print something</h3><p>Every lesson has a worksheet with an answer key, plus cue and answer cards to laminate.</p><button class="btn" data-go="cards">Open the card library</button></div>
+ </div>
+ <details class="howto"><summary>What do the words on this site mean?</summary><ul>
+  <li><b>Game:</b> a sort (tap the group it goes in) or a pick-the-answer question. Works on a big screen or a tablet.</li>
+  <li><b>Stand or Sit:</b> a whole-class game. Stand for one answer, sit for the other.</li>
+  <li><b>How students answer:</b> say it, hold up a card, thumbs, fingers, move to a corner and more. Only ways that fit the game are offered.</li>
+  <li><b>Cue cards</b> show the question. <b>Answer cards</b> (response cards) are what students hold up.</li>
+  <li><b>Adapt:</b> picture supports, bigger text, read aloud, and fewer choices (field of 2, 3 or 4).</li></ul></details>
+ <button class="starthide" data-act="hidestart">Hide "Start here"</button></section>`}
+function home(){
+ crumbs();
+ V().innerHTML=startHere()+`<h2 class="lsec" style="margin-top:6px">Pick a unit</h2><div class="grid">${PE.map(u=>{const n=u.lessons.reduce((a,l)=>a+l.g.length+2,0);const T=UT[u.n]||UT[1];return `<button data-go="u${u.n}" class="tile utile" style="background:${T.bg};color:#13201f;padding-right:96px"><span aria-hidden="true" style="position:absolute;right:10px;top:12px;width:76px">${T.art}</span><span class="num" style="background:${UC(u)}">${u.n}</span><h3>${esc(u.t)}</h3><p>${esc(u.d)}</p><span class="stars"><span class="chip">Lessons ${u.lessons[0].n} to ${u.lessons[u.lessons.length-1].n}</span></span></button>`}).join("")}</div>`;
+}
+/* ---------- unit opening pages ----------
+   Each unit has its own look (UT) and a menu: Lessons, Slides, Games, Print,
+   Books & videos, Planner. Slides are Caitlin's own Canva decks (DECKS / SLIDE). */
+const UT={
+ 1:{look:"board",bg:"#ffcf7a",pal:["#ff8a3d","#ffd23f","#ff5a5f","#3dc1d3","#a3cb38","#9b6bff"],art:'<svg viewBox="0 0 120 100"><rect x="6" y="8" width="108" height="70" rx="6" fill="#2f5d50" stroke="#13201f" stroke-width="4"/><path d="M20 30h40M20 44h60M20 58h30" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/><rect x="30" y="78" width="60" height="8" fill="#7a4b1e" stroke="#13201f" stroke-width="3"/></svg>'},
+ 2:{look:"signals",bg:"#c9f0d8",pal:["#ff5a5f","#ffd23f","#26de81"],art:'<svg viewBox="0 0 60 130"><rect x="8" y="4" width="44" height="122" rx="12" fill="#2b2b2b" stroke="#13201f" stroke-width="4"/><circle cx="30" cy="28" r="13" fill="#ff5a5f"/><circle cx="30" cy="65" r="13" fill="#ffd23f"/><circle cx="30" cy="102" r="13" fill="#26de81"/></svg>'},
+ 3:{look:"faces",bg:"#ffe3ef",pal:["#ffd23f","#4b8bff","#f78fb3","#9b6bff","#ff5a5f","#26de81"],art:'<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="#ffd23f" stroke="#13201f" stroke-width="5"/><circle cx="42" cy="50" r="6" fill="#13201f"/><circle cx="78" cy="50" r="6" fill="#13201f"/><path d="M38 74q22 20 44 0" fill="none" stroke="#13201f" stroke-width="5" stroke-linecap="round"/></svg>'},
+ 4:{look:"stones",bg:"#d6efff",pal:["#ff8a3d","#3dc1d3","#9b6bff","#a3cb38"],art:'<svg viewBox="0 0 110 130"><path d="M55 8c26 0 42 20 42 44 0 26-22 40-42 46-20-6-42-20-42-46C13 28 29 8 55 8z" fill="#ff5a5f" stroke="#13201f" stroke-width="5"/><path d="M55 98v28" stroke="#13201f" stroke-width="3"/><path d="M40 34q6-10 16-12" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></svg>'},
+ 5:{look:"chain",bg:"#fff1c2",pal:["#f78fb3","#4b8bff","#26de81","#ffa94d","#9b6bff"],art:'<svg viewBox="0 0 150 100"><circle cx="40" cy="28" r="16" fill="#ffd23f" stroke="#13201f" stroke-width="4"/><circle cx="110" cy="28" r="16" fill="#f78fb3" stroke="#13201f" stroke-width="4"/><path d="M20 96V60q0-14 20-14t20 14l15 6 15-6q0-14 20-14t20 14v36" fill="#3dc1d3" stroke="#13201f" stroke-width="4" stroke-linejoin="round"/></svg>'},
+ 6:{look:"waves",bg:"#dfe6ff",pal:["#9b6bff","#4b8bff","#3dc1d3","#ff8a3d","#f78fb3"],art:'<svg viewBox="0 0 140 90"><path d="M4 50q17-26 34 0t34 0 34 0 34 0v36H4z" fill="#4b8bff" stroke="#13201f" stroke-width="4"/><path d="M4 30q17-26 34 0t34 0 34 0 34 0" fill="none" stroke="#9b6bff" stroke-width="6" stroke-linecap="round"/></svg>'},
+ 7:{look:"notebook",bg:"#e8f7d4",pal:["#26de81"],art:'<svg viewBox="0 0 110 120"><rect x="10" y="6" width="90" height="108" rx="6" fill="#fffdf5" stroke="#13201f" stroke-width="4"/><path d="M30 6v108" stroke="#ef8a8a" stroke-width="3"/><path d="M38 36h50M38 56h50M38 76h40" stroke="#4b8bff" stroke-width="4" stroke-linecap="round"/><path d="M56 98l6-6 6 6-6 8z" fill="#ff5a5f"/></svg>'},
+ 8:{look:"boxes",bg:"#fde2d4",pal:["#ff5a5f","#4b8bff","#26de81","#ffd23f"],art:'<svg viewBox="0 0 120 120"><rect x="14" y="50" width="92" height="62" fill="#9b6bff" stroke="#13201f" stroke-width="5"/><rect x="8" y="34" width="104" height="22" fill="#9b6bff" stroke="#13201f" stroke-width="5"/><path d="M60 34v78" stroke="#ffd23f" stroke-width="12"/><path d="M60 34q-30-30-30-8t30 8q30-30 30-8t-30 8" fill="#ffd23f" stroke="#13201f" stroke-width="4"/></svg>'},
+ 9:{look:"lockers",bg:"#e3eef2",pal:["#4b8bff","#ff8a3d","#26de81","#9b6bff"],art:'<svg viewBox="0 0 120 120"><path d="M30 30q0-20 30-20t30 20v80H30z" fill="#ff8a3d" stroke="#13201f" stroke-width="5"/><rect x="40" y="60" width="40" height="30" rx="6" fill="#ffd23f" stroke="#13201f" stroke-width="4"/><path d="M45 30h30" stroke="#13201f" stroke-width="4"/></svg>'},
+ 10:{look:"quilt",bg:"#ffe0e6",pal:["#ffb3c1","#bde0fe","#caffbf","#fdffb6"],art:'<svg viewBox="0 0 120 110"><path d="M60 104C20 76 6 56 6 36 6 18 20 6 36 6c11 0 19 6 24 14C65 12 73 6 84 6c16 0 30 12 30 30 0 20-14 40-54 68z" fill="#ff5a5f" stroke="#13201f" stroke-width="5"/></svg>'}
+};
+const FACE=["M34 46q16 14 32 0","M34 52q16-12 32 0","M36 48h28","M34 44q8 10 16 0t16 0","M40 50a10 8 0 1 0 20 0a10 8 0 1 0 -20 0","M34 50q16 6 32-4"];
+const UVIEWS=[["","Lessons"],["slides","Slides"],["games","Games"],["print","Print and cards"],["books","Books and videos"],["plan","Lesson Planner"]];
+function deckFor(l){const s=SLIDE[l.n];return s?{url:DECKS[s[0]],slide:s[1],name:DECKNAME[s[0]]}:{url:"",slide:0,name:""}}
+function lessonCard(u,l,i){const T=UT[u.n]||UT[1],c=T.pal[i%T.pal.length],r=((i*37)%7-3)*.8,s=l.g.filter(g=>best[l.n+'-'+g.id]!==undefined).length;
+ const face=T.look==="faces"?`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="${c}" stroke="#13201f" stroke-width="5"/><circle cx="36" cy="40" r="5" fill="#13201f"/><circle cx="64" cy="40" r="5" fill="#13201f"/><path d="${FACE[i%FACE.length]}" transform="translate(0 20)" fill="none" stroke="#13201f" stroke-width="5" stroke-linecap="round"/></svg>`:"";
+ return `<button class="lk" data-go="l${l.n}" style="--c:${c};--r:${r}deg;animation-delay:${i*.05}s">${face}<span class="n">${T.look==="notebook"?l.n:"Lesson "+l.n}</span><h4>${esc(l.t)}</h4><p>${esc(l.q)}</p><div class="meta">${s} of ${l.g.length} played</div></button>`}
+function unit(u,view){
+ crumbs(u);const T=UT[u.n]||UT[1],v=view||"",dk=DECKS[u.n];
+ const menu=`<nav class="umenu noprint" aria-label="Unit ${u.n} menu">${UVIEWS.map(([k,t])=>`<button data-go="u${u.n}${k?"-"+k:""}"${k===v?' class="on" aria-current="page"':""}>${t}</button>`).join("")}</nav>`;
+ const cover=`<section class="ucover" style="background:${T.bg}"><div class="unum">Unit ${u.n}</div><h2>${esc(u.t)}</h2><p>${esc(u.d)}</p><p style="font-weight:700;opacity:.8">Lessons ${u.lessons[0].n} to ${u.lessons[u.lessons.length-1].n}</p><span class="art" aria-hidden="true">${T.art}</span></section>`;
+ let body="";
+ if(!v)body=`<div class="L-${T.look}">${u.lessons.map((l,i)=>lessonCard(u,l,i)).join("")}</div>`;
+ else if(v==="slides")body=`${dk?`<p><button class="ubig" data-watch="${u.n}:1" style="background:${T.bg}">Watch the ${esc(DECKNAME[u.n]||"unit")} slides here</button> <a class="ubig" href="${dk}" target="_blank" rel="noopener" style="background:${T.bg}">Open in Canva</a></p>`:""}<p class="lede">Your own Canva slides for this unit. Each lesson link opens the deck at the slide where that lesson starts. If Canva opens on slide 1, use the slide number shown.</p>
+  <div class="ulist">${u.lessons.map(l=>{const d=deckFor(l);return `<div class="urow"><b>Lesson ${l.n}: ${esc(l.t)}</b>${d.url?`<span class="chip">${esc(d.name)}, slide ${d.slide}</span><button class="lnk" data-watch="${SLIDE[l.n][0]}:${d.slide}">Watch here</button><a class="lnk" href="${d.url}#${d.slide}" target="_blank" rel="noopener">Open at slide ${d.slide}</a>`:`<span class="chip">No slides linked</span>`}</div>`}).join("")}</div>`;
+ else if(v==="games")body=u.lessons.map(l=>`<h3>Lesson ${l.n}: ${esc(l.t)}</h3><div class="ulist"><div class="urow">${l.g.map(g=>`<button class="btn" data-go="l${l.n}-${g.id}">${esc(g.t)}</button>`).join("")}<button class="btn" data-go="l${l.n}-move">Stand or Sit</button></div></div>`).join("");
+ else if(v==="print")body=`<p class="lede">Worksheets and laminate-ready cue and response cards for every lesson in this unit.</p><div class="ulist">${u.lessons.map(l=>`<div class="urow"><b>Lesson ${l.n}: ${esc(l.t)}</b><button class="btn" data-go="l${l.n}-sheet">Worksheet</button><button class="btn" data-go="l${l.n}-cards">Cue and response cards</button></div>`).join("")}</div>`;
+ else if(v==="books"){const rows=u.lessons.map(l=>{const R=RES[l.n]||{},bk=(R.books||[]).map(b=>`<div class="urow"><b>${esc(b[0])}${b[1]?" by "+esc(b[1]):""}</b>${b[2]?`<a class="lnk" href="${YT(b[2])}" target="_blank" rel="noopener">Read-aloud video</a>`:`<span class="chip">Book</span>`}</div>`),lk=(R.links||[]).map(k=>`<div class="urow"><b>${esc(k[0])}</b><a class="lnk" href="${k[1]}" target="_blank" rel="noopener">Open</a></div>`);return bk.length||lk.length?`<h3>Lesson ${l.n}: ${esc(l.t)}</h3><div class="ulist">${bk.join("")}${lk.join("")}</div>`:""}).join("");
+  body=rows||`<p class="lede">No books or videos are linked for this unit yet. Add them in data/resources.js.</p>`}
+ else if(v==="plan")body=`<p class="lede">Opens your Lesson Planner with the lesson ready to add to a plan, with its games, worksheet, cards and slides attached.</p><div class="ulist">${u.lessons.map(l=>`<div class="urow"><b>Lesson ${l.n}: ${esc(l.t)}</b><a class="lnk" href="${planLink(l)}" target="_blank" rel="noopener">Add to my Lesson Planner</a></div>`).join("")}</div>`;
+ const howto=`<details class="howto noprint"><summary>How to use this unit page</summary><ol><li><b>Lessons</b> shows every lesson in this unit. Tap one to open its page.</li><li><b>Slides</b> opens your Canva slides at the slide where each lesson starts.</li><li><b>Games</b> lists every game in the unit if you just want to play.</li><li><b>Print and cards</b> has each lesson's worksheet and laminate-ready cards.</li><li><b>Books and videos</b> lists the read-alouds from your slides.</li><li><b>Lesson Planner</b> adds a lesson to your plan with everything attached.</li></ol></details>`;
+ V().innerHTML=cover+menu+howto+`<div class="upanel">${body}</div>`;
+}
+function actKind(g){return g.ty==="quiz"||g.ty==="sort"?"Game":g.ty==="move"?"Whole class":g.ty==="sheet"||g.ty==="cards"?"Print":g.ty==="res"?"Slides and books":"Activity"}
+function actCard(l,g,i){const T=UT[l.u.n]||UT[1],c=T.pal[(i+l.n)%T.pal.length],r=(((i+l.n)*37)%7-3)*.8,b=best[l.n+'-'+g.id];
+ const face=T.look==="faces"?`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="${c}" stroke="#13201f" stroke-width="5"/><circle cx="36" cy="40" r="5" fill="#13201f"/><circle cx="64" cy="40" r="5" fill="#13201f"/><path d="${FACE[(i+l.n)%FACE.length]}" transform="translate(0 20)" fill="none" stroke="#13201f" stroke-width="5" stroke-linecap="round"/></svg>`:"";
+ return `<button class="lk" data-go="l${l.n}-${g.id}" style="--c:${c};--r:${r}deg;animation-delay:${i*.05}s">${face}<span class="n">${T.look==="notebook"?i+1:actKind(g)}</span><h4>${esc(g.t)}</h4><p>${esc(g.d)}</p><div class="meta">${b!==undefined?"Best: "+esc(b):g.ty==="res"&&RES[l.n]&&(RES[l.n].books||[]).length?RES[l.n].books.length+" book"+(RES[l.n].books.length>1?"s":""):actKind(g)}</div></button>`}
+function lesson(l){
+ crumbs(l);
+ const u=l.u,T=UT[u.n]||UT[1],d=deckFor(l),X=id=>EXTRA.find(x=>x.id===id),pos=u.lessons.indexOf(l);
+ const sec=(id,title,items,start)=>items.length?`<h3 class="lsec" id="${id}">${title}</h3><div class="L-${T.look}">${items.map((g,i)=>actCard(l,g,i+(start||0))).join("")}</div>`:"";
+ const menu=`<nav class="umenu noprint" aria-label="Lesson ${l.n} menu"><button data-jump="ls-play" class="on">Activities</button><button data-jump="ls-rout">Warm-ups and closings</button><button data-jump="ls-print">Print</button><button data-jump="ls-res">Slides and books</button>${d.url?`<button data-watch="${SLIDE[l.n][0]}:${d.slide}">Watch slides here</button><a href="${d.url}#${d.slide}" target="_blank" rel="noopener">Open my slides in Canva (slide ${d.slide})</a>`:""}<a href="${planLink(l)}" target="_blank" rel="noopener">Add to my Lesson Planner</a></nav>`;
+ const cover=`<section class="ucover lcover" style="background:${T.bg}"><div class="unum" style="font-size:22px;opacity:1"><span class="chip">Unit ${u.n} · Lesson ${l.n}</span> <span style="font-family:Nunito;font-weight:900;font-size:14px">${pos+1} of ${u.lessons.length} in ${esc(u.t)}</span></div><h2>${esc(l.t)}</h2><p style="font-size:20px">${esc(l.q)}</p><span class="art" aria-hidden="true">${T.art}</span></section>`;
+ const prev=u.lessons[pos-1],next=u.lessons[pos+1];
+ const steps=`<div class="row noprint" style="margin:18px 0 6px;justify-content:space-between">${prev?`<button class="btn ghost" data-go="l${prev.n}">Lesson ${prev.n}: ${esc(prev.t)}</button>`:`<span></span>`}${next?`<button class="btn" data-go="l${next.n}">Next: Lesson ${next.n}: ${esc(next.t)}</button>`:`<button class="btn ghost" data-go="u${u.n}">Back to Unit ${u.n}</button>`}</div>`;
+ OG={l,g:null};
+ const howto=`<details class="howto noprint"><summary>How to use this lesson page</summary><ol><li>The box on the left sets <b>how students answer</b> (say it, cards, thumbs, fingers and more). Set it once. It carries into every game, and each game only offers ways that fit it.</li><li><b>Activities:</b> open a game on the big screen. Stand or Sit is the whole-class moving game.</li><li><b>Warm-ups and closings:</b> quick routines already filled in with this lesson's question and words, with timers.</li><li><b>Print:</b> a worksheet with an answer key, and cards to laminate.</li><li><b>Slides and books:</b> your slides open at this lesson, plus the read-aloud links.</li></ol><p class="note" style="margin:4px 0">New here? <button class="say" data-act="tour" style="min-height:36px;padding:2px 10px">Take the 1-minute tour</button></p></details>`;
+ V().innerHTML=cover+`<div class="lgrid"><aside class="lside">${otrPanel()}</aside><div class="lmain">`+menu+howto+`<div class="upanel">`+
+  sec("ls-play","Activities",l.g.concat([X("move")]))+
+  `<h3 class="lsec" id="ls-rout">Warm-ups, partner talk and closings</h3>`+["Welcome","During","Closing"].map(w=>`<h4 class="lsub">${w==="Welcome"?"Welcome":w==="During"?"During the lesson":"Closing"}</h4><div class="L-${T.look}">${ROUT.filter(r=>r.when===w).map((r,i)=>routineCard(l,r,i)).join("")}</div>`).join("")+
+  sec("ls-print","Print",[X("sheet"),X("cards")],l.g.length+1)+
+  sec("ls-res","Slides and books",[X("res")],l.g.length+3)+
+  `</div>`+steps+`</div></div>`;
+}
+const TYHELP={
+ sort:"Read the card (or tap the speaker to hear it). The class decides, then tap the group it goes in. Every card in this game has the same groups, so the answer cards and the box beside the game always match those groups.",
+ quiz:"Read the question (or tap the speaker). The class decides, then tap the best answer. Choices are shuffled each time. Most questions have 3 choices; yes-or-no questions have 2. Letters A, B, C on the choices match the letter cards.",
+ move:"Put this on the big screen. Read the situation and both answers. Everyone stands for the Stand answer or sits for the Sit answer, then tap Reveal.",
+ sheet:"Choose which games to include, then print. Turn on the answer key for a second page with the answers.",
+ cards:"Pick how students will answer. The answer cards change to match. Cue cards show each question. Print on card stock and laminate.",
+ res:"Your slides for this lesson, plus read-aloud books and videos.",
+ maker:"Students build a compliment step by step. Tap Add to put it in the Student of the Week bag.",
+ bag:"Collect compliments for this week's Student of the Week, then copy them to share.",
+ echo:"Tap Hear the words, listen, then tap the words in the same order. Each round adds a word.",
+ disc:"Small groups fill in the page together by asking each person. Copy it to share with the class.",
+ first:"Fair ways to choose who goes first: flip a coin, roll dice, or play rock, paper, scissors."};
+function head(l,g){return `<span class="chip">Lesson ${l.n} · ${esc(l.t)}</span><h2>${esc(g.t)}</h2><p class="lede">${esc(g.d)}</p>${TYHELP[g.ty]?`<details class="howto mini noprint"><summary>How this works</summary><p>${esc(TYHELP[g.ty])}</p></details>`:""}`}
+
+/* --- quiz & sort engine --- */
+function play(l,g){
+ crumbs(l,g);
+ const items=g.ty==="quiz"?shuf(g.items).map(d=>({s:d.s,o:shuf(d.o.map((t,n)=>({t,ok:n===0})).concat((EXA[xKey(l,g,d.s)]||[]).map(t=>({t,ok:false,mine:true})))),x:d.x})):shuf(g.items).map(d=>({s:d[0],a:d[1],x:d[2]||""}));
+ cur={l,g,items,i:0,score:0,done:false};
+ step();
+}
+function step(){
+ const {l,g,items,i,score}=cur,d=items[i];cur.done=false;
+ const body=g.ty==="quiz"
+  ?`<div class="opts">${field(d,d.o.map((_,k)=>k),d.o.findIndex(o=>o.ok)).map(n=>{const o=d.o[n];return `<button class="opt" data-pick="${n}" data-k="${esc(o.t)}">${pic(o.t)}<span>${rt(o.t)}</span></button>`}).join("")}</div>`
+  :`<div class="bins">${binsFor(d,g).map(n=>{const b=g.bins[n];return `<button class="opt" data-pick="${n}" data-k="${esc(b[0])}" style="background:${b[1]}">${pic(b[0],b[2])}<span>${rt(b[0])}</span></button>`}).join("")}</div>`;
+ V().innerHTML=`<section class="card" aria-live="polite">${head(l,g)}
+ <div class="meta"><span>${i+1} / ${items.length}${AD.fo!=="all"?` · ${AD.fo==="1"?"ISO":"FO"+AD.fo}`:""}</span><span id="sc">Score: ${score}</span></div>
+ <div class="bar"><i style="width:${i/items.length*100}%"></i></div>
+ ${editBar()}${dirs(g.ty)}<p class="sit" data-k="${esc(d.s)}">${bigPic(d.s)}${rt(d.s)}${sayIcon()}</p>${body}<div id="fb"></div></section>`;
+ redraw=step;if(AD.auto)readAll();
+}
+function pick(n){
+ if(cur.done)return;cur.done=true;
+ const {g,items,i}=cur,d=items[i];
+ const ok=g.ty==="quiz"?d.o[n].ok:d.a===n;
+ if(ok)cur.score++;
+ document.querySelectorAll("[data-pick]").forEach(b=>{const k=+b.dataset.pick;b.disabled=true;const right=g.ty==="quiz"?d.o[k].ok:d.a===k;if(right)b.classList.add("ok");else if(k===n)b.classList.add("no")});
+ $("#sc").textContent="Score: "+cur.score;
+ const ans=g.ty==="quiz"?"":` It goes in <strong>${esc(g.bins[d.a][0])}</strong>.`;
+ $("#fb").innerHTML=`<div class="fb"><b>${ok?"Yes!":"Not quite."}</b><p>${ans} ${esc(d.x||"")}</p></div><div class="row"><button class="btn" data-act="next">${i+1<items.length?"Next":"See my score"}</button></div>`;
+ document.querySelector('[data-act="next"]').focus();
+}
+function finish(){
+ redraw=null;
+ const {l,g,items,score}=cur,n=items.length;
+ const r=`${score}/${n}`;
+ const prev=best[l.n+'-'+g.id];if(prev===undefined||score>+String(prev).split("/")[0]){best[l.n+'-'+g.id]=r;store.set("best",best)}
+ const msg=score>=n-1?"Amazing! You really know this.":score>=n/2?"Nice work! Try again to beat your score.":"Good practice! Play again and you'll get even better.";
+ const gi=l.g.indexOf(g),nx=l.g[gi+1];
+ V().innerHTML=`<section class="card end">${head(l,g)}<div class="big">${r}</div><p>${msg}</p>
+ <div class="row"><button class="btn" data-go="l${l.n}-${g.id}" data-again="1">Play again</button>${nx?`<button class="btn alt" data-go="l${l.n}-${nx.id}">Next: ${esc(nx.t)}</button>`:LN(l.n+1)?`<button class="btn alt" data-go="l${l.n+1}">Next lesson</button>`:""}</div></section>`;
+}
+
+/* --- Compliment Maker --- */
+const ST={look:["I like your ","Your ","That "],have:["Cool ","I really like your ","Your "],do:["You are really good at ","Great job ","You are awesome at "],behave:["You are so ","Thank you for ","I like how you "]};
+const EX={look:["haircut!","smile is so friendly.","color looks great on you."],have:["backpack!","new shoes.","lunchbox is awesome."],do:["drawing.","reading out loud.","soccer."],behave:["kind.","sharing with me.","helped me today."]};
+const CN={look:"The way people look",have:"The things people have",do:"The things people do",behave:"The ways people behave"};
+function maker(l,g){
+ crumbs(l,g);
+ cur={cat:"behave",st:ST.behave[0]};
+ drawMaker(l,g);
+}
+function drawMaker(l,g){
+ const c=cur.cat;
+ V().innerHTML=`<section class="card">${head(l,g)}
+ <div class="box"><h3>1. Pick a kind</h3><div class="pills">${Object.keys(CN).map(k=>`<button class="pill" data-cat="${k}" aria-pressed="${k===c}">${CN[k]}</button>`).join("")}</div></div>
+ <div class="box"><h3>2. Pick a start</h3><div class="pills">${ST[c].map(s=>`<button class="pill" data-st="${esc(s)}" aria-pressed="${s===cur.st}">${esc(s.trim())}...</button>`).join("")}</div></div>
+ <div class="box"><h3>3. Finish it</h3><div class="field"><label for="end">Who is it for? (optional)</label><input type="text" id="to" placeholder="Name" value="${esc(cur.to||"")}"></div>
+ <div class="field"><label for="end">Finish the compliment</label><input type="text" id="end" placeholder="${esc(EX[c][ST[c].indexOf(cur.st)]||"")}" value="${esc(cur.end||"")}"></div>
+ <p class="sit" id="prev"></p>
+ <div class="row"><button class="btn" data-act="addbag">Add to the Student of the Week bag</button>${sayBtn("")}</div><p class="note" id="msg"></p></div></section>`;
+ prev();
+}
+function prev(){
+ const to=($("#to")||{}).value||"",e=($("#end")||{}).value||"";
+ cur.to=to;cur.end=e;
+ const t=(to.trim()?to.trim()+", ":"")+(to.trim()?cur.st.charAt(0).toLowerCase()+cur.st.slice(1):cur.st)+(e.trim()||"___");
+ const p=$("#prev");if(p)p.textContent=t;
+ const s=document.querySelector("[data-say]");if(s)s.dataset.say=t;
+ return t;
+}
+
+/* --- Student of the Week bag --- */
+const IDEAS=["You are a great friend.","You always try your best.","Thank you for helping me.","You are a good listener.","You make me laugh.","You play fair.","You are really creative.","You have good manners."];
+function bagView(l,g){
+ crumbs(l,g);
+ V().innerHTML=`<section class="card">${head(l,g)}
+ <div class="field"><label for="sotw">Student of the Week</label><input type="text" id="sotw" placeholder="Name" value="${esc(sotw)}"></div>
+ <div class="box"><h3>Write a compliment</h3><div class="field"><label for="nc">Your compliment</label><input type="text" id="nc" placeholder="You are a great helper."></div><div class="row" style="margin-top:4px"><button class="btn" data-act="addc">Add to bag</button></div></div>
+ <div class="box"><h3>Or take one from the list</h3><div class="pills">${IDEAS.map(t=>`<button class="pill" data-idea="${esc(t)}">${esc(t)}</button>`).join("")}</div></div>
+ <div class="box"><h3>The bag <span class="chip" id="bc">${bag.length}</span></h3><ul class="bag" id="bag"></ul>
+ <div class="row"><button class="btn alt" data-act="copybag">Copy the list</button><button class="btn ghost" data-act="clearbag">Empty the bag</button></div>
+ <p class="note">The bag is saved on this device only. Copy the list to print it or write it on note cards.</p></div></section>`;
+ drawBag();
+}
+function drawBag(){
+ const b=$("#bag");if(!b)return;
+ b.innerHTML=bag.length?bag.map((t,i)=>`<li><span>${esc(t)}</span><button data-del="${i}" aria-label="Remove">x</button></li>`).join(""):`<li class="empty" style="background:none;border-style:dashed">No compliments yet. Add the first one!</li>`;
+ $("#bc").textContent=bag.length;
+}
+function addBag(t){t=t.trim();if(!t)return false;bag.push(t);store.set("bag",bag);return true}
+
+/* --- Listen and Tap --- */
+const WORDS=["pencil","apple","crayon","book","chair","ball","glue","paper","lunch","bus","desk","clock","scissors","marker","backpack","teacher"];
+function echo(l,g){crumbs(l,g);cur={l,g,len:3,round:1,score:0};newEcho()}
+function newEcho(){
+ const {l,g}=cur;cur.seq=shuf(WORDS).slice(0,cur.len);cur.pool=shuf(shuf(WORDS.filter(w=>!cur.seq.includes(w))).slice(0,Math.max(2,8-cur.len)).concat(cur.seq));cur.got=[];cur.heard=false;
+ V().innerHTML=`<section class="card" aria-live="polite">${head(l,g)}
+ <div class="meta"><span>Round ${cur.round} · ${cur.len} words</span><span>Score: ${cur.score}</span></div>
+ <div class="flash" id="flash">Ready?</div>
+ <div class="row" style="justify-content:center;margin-top:0">${canSpeak?`<button class="btn" data-act="hear">Listen</button>`:""}<button class="btn ${canSpeak?"ghost":""}" data-act="show">${canSpeak?"Show me instead":"Show me the words"}</button></div>
+ <div class="seq" id="seq" aria-label="Your answer"></div>
+ <div class="tiles">${cur.pool.map(w=>`<button class="opt" data-w="${w}" style="text-align:center">${w}</button>`).join("")}</div>
+ <div id="fb"></div>
+ <p class="note">Listening tip: look at the speaker, stay quiet and focus on the words. Teachers can also say the words out loud and have kids tap.</p></section>`;
+}
+function hear(){cur.heard=true;speak(cur.seq.join(". ... "));$("#flash").textContent="Listen..."}
+function show(){
+ cur.heard=true;const f=$("#flash");let k=0;
+ const t=setInterval(()=>{if(!document.body.contains(f)){clearInterval(t);return}if(k<cur.seq.length){f.textContent=cur.seq[k++]}else{f.textContent="Now tap them!";clearInterval(t)}},1000);
+}
+function tapW(w,btn){
+ if(cur.got.length>=cur.seq.length||btn.disabled)return;
+ cur.got.push(w);btn.disabled=true;
+ $("#seq").innerHTML=cur.got.map(x=>`<span>${x}</span>`).join("");
+ if(cur.got.length===cur.seq.length){
+  const ok=cur.got.every((x,i)=>x===cur.seq[i]);
+  if(ok){cur.score++;cur.len=Math.min(6,cur.len+1)}
+  const r=`${cur.score}`;if(best['4-echo']===undefined||cur.score>+best['4-echo']){best['4-echo']=r;store.set("best",best)}
+  $("#flash").textContent=ok?"Great listening!":"Almost!";
+  $("#fb").innerHTML=`<div class="fb"><b>${ok?"Yes!":"Not quite."}</b><p>The words were: <strong>${cur.seq.join(", ")}</strong>.${ok&&cur.len<6?" Next round has one more word!":""}</p></div><div class="row"><button class="btn" data-act="nextecho">Next round</button></div>`;
+ }
+}
+
+/* --- Discovery Page --- */
+function disc(l,g){
+ crumbs(l,g);
+ const D=store.get("disc",{pets:[],food:"",foodAll:false,book:"",car:0,bus:0});cur={D};
+ V().innerHTML=`<section class="card">${head(l,g)}
+ <div class="box"><h3>1. How many pets do the kids in your group have in all?</h3><p class="lede" style="margin:0 0 6px">Listen to each person's number, then add it.</p>
+  <div class="row" style="margin-top:0"><input type="number" id="pn" min="0" max="50" placeholder="0" style="max-width:110px"><button class="btn" data-act="addpet">Add</button><button class="btn ghost" data-act="clrpet">Start over</button></div>
+  <p class="sit" style="margin-top:12px" id="pets"></p></div>
+ <div class="box"><h3>2. A food that EVERYONE in your group likes</h3><div class="field"><label for="food">Food</label><input type="text" id="food" value="${esc(cur.D.food)}" placeholder="Pizza"></div>
+  <label style="font-weight:800;display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="fall" ${cur.D.foodAll?"checked":""} style="width:24px;height:24px"> Everyone had a chance to say yes or no</label></div>
+ <div class="box"><h3>3. A book or story EVERYONE has read or heard</h3><div class="field"><label for="book">Book or story</label><input type="text" id="book" value="${esc(cur.D.book)}" placeholder="The Three Little Pigs"></div></div>
+ <div class="box"><h3>4. How do the kids in your group get to school?</h3>
+  <div class="count"><span style="font-weight:900;min-width:9ch">Car</span><button data-cnt="car" data-d="-1" aria-label="One less car">-</button><span class="big" id="car">${cur.D.car}</span><button data-cnt="car" data-d="1" aria-label="One more car">+</button></div>
+  <div class="count" style="margin-top:8px"><span style="font-weight:900;min-width:9ch">Van or bus</span><button data-cnt="bus" data-d="-1" aria-label="One less bus">-</button><span class="big" id="bus">${cur.D.bus}</span><button data-cnt="bus" data-d="1" aria-label="One more bus">+</button></div></div>
+ <div class="row"><button class="btn alt" data-act="copydisc">Copy our Discovery Page</button><button class="btn ghost" data-act="clrdisc">Clear the page</button></div>
+ <p class="note">Your answers are saved on this device only.</p></section>`;
+ drawPets();
+}
+function drawPets(){const p=cur.D.pets,s=p.reduce((a,b)=>a+b,0);$("#pets").textContent=p.length?`${p.join(" + ")} = ${s} pets`:"No numbers yet.";}
+function saveDisc(){const D=cur.D;D.food=$("#food").value;D.book=$("#book").value;D.foodAll=$("#fall").checked;store.set("disc",D)}
+function discText(){const D=cur.D,s=D.pets.reduce((a,b)=>a+b,0);return `Our Discovery Page\n1. Total pets: ${s}\n2. A food everyone likes: ${D.food||"-"}\n3. A book everyone knows: ${D.book||"-"}\n4. Car: ${D.car}, Van or bus: ${D.bus}`}
+
+/* --- Who Goes First --- */
+const PIPS={1:[[50,50]],2:[[28,28],[72,72]],3:[[28,28],[50,50],[72,72]],4:[[28,28],[72,28],[28,72],[72,72]],5:[[28,28],[72,28],[50,50],[28,72],[72,72]],6:[[28,24],[72,24],[28,50],[72,50],[28,76],[72,76]]};
+const die=n=>`<svg class="die" viewBox="0 0 100 100" aria-label="Die showing ${n}"><rect x="4" y="4" width="92" height="92" rx="18" fill="#fff" stroke="#13201f" stroke-width="5"/>${PIPS[n].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="8" fill="#13201f"/>`).join("")}</svg>`;
+function first(l,g){
+ crumbs(l,g);cur={p1:"Player 1",p2:"Player 2"};
+ V().innerHTML=`<section class="card">${head(l,g)}
+ <div class="row" style="margin-top:0"><div class="field" style="flex:1 1 160px;margin:0"><label for="p1">Player 1</label><input type="text" id="p1" placeholder="Player 1"></div><div class="field" style="flex:1 1 160px;margin:0"><label for="p2">Player 2</label><input type="text" id="p2" placeholder="Player 2"></div></div>
+ <div class="box"><h3>Flip a coin</h3><p class="lede" style="margin:0">Player 1 is heads. Player 2 is tails.</p><div class="result" id="coin"></div><div class="row" style="justify-content:center;margin-top:0"><button class="btn" data-act="coin">Flip!</button></div></div>
+ <div class="box"><h3>Roll the dice</h3><p class="lede" style="margin:0">Each player rolls. The higher number goes first.</p><div class="row" style="justify-content:center" id="dice"></div><div class="result" id="dres" style="font-size:28px"></div><div class="row" style="justify-content:center;margin-top:0"><button class="btn" data-act="dice">Roll!</button></div></div>
+ <div class="box"><h3>Rock, paper, scissors</h3><p class="lede" style="margin:0">Play against the computer for practice. Rock beats scissors, scissors beat paper, paper beats rock.</p><div class="pills" style="justify-content:center;margin-top:10px">${["Rock","Paper","Scissors"].map(x=>`<button class="pill" data-rps="${x}">${x}</button>`).join("")}</div><div class="result" id="rps" style="font-size:28px"></div></div>
+ <div class="box"><h3>Other fair ideas</h3><p style="margin:0;font-weight:700">Let the person who went last before go first. Play tic-tac-toe. And remember, your teachers are here to help!</p></div></section>`;
+}
+const nm=k=>(($("#"+k)||{}).value||"").trim()||(k==="p1"?"Player 1":"Player 2");
+function rpsPlay(me){
+ const all=["Rock","Paper","Scissors"],cpu=all[Math.floor(Math.random()*3)];
+ const win={Rock:"Scissors",Paper:"Rock",Scissors:"Paper"};
+ $("#rps").textContent=me===cpu?`Both picked ${me}. Tie! Go again.`:win[me]===cpu?`${me} beats ${cpu}. You win!`:`${cpu} beats ${me}. Computer wins!`;
+}
+
+/* --- Stand or Sit --- */
+function move(l,g){
+ crumbs(l,g);const it=[];
+ l.g.forEach(x=>{
+  if(x.ty==="sort")x.items.forEach(d=>{const a=x.bins[d[1]][0];let b,st;if(x.bins.length===2){b=x.bins[1-d[1]][0];st=d[1]===0}else{const o=x.bins.filter((_,k)=>k!==d[1]);b=o[Math.floor(Math.random()*o.length)][0];st=Math.random()<.5}it.push({s:d[0],stand:st?a:b,sit:st?b:a,ans:st?0:1,x:d[2]||""})});
+  else if(x.ty==="quiz")x.items.forEach(d=>{const w=d.o[1+Math.floor(Math.random()*(d.o.length-1))],st=Math.random()<.5;it.push({s:d.s,stand:st?d.o[0]:w,sit:st?w:d.o[0],ans:st?0:1,x:d.x})});
+ });
+ cur={l,g,items:shuf(it).slice(0,10),i:0};mstep();
+}
+function mstep(){
+ const {l,g,items,i}=cur,d=items[i];
+ V().innerHTML=`<section class="card" aria-live="polite">${head(l,g)}
+ <div class="meta"><span>${i+1} / ${items.length}</span><span>Everyone choose, then reveal!</span></div>
+ ${editBar()}${dirs("move")}<p class="stage" data-k="${esc(d.s)}">${bigPic(d.s)}${rt(d.s)}${sayIcon()}</p>
+ <div class="ss"><div class="side" id="s0" style="background:#ffd60a"><h3><span class="ssi">${PERSON(0)}</span>Stand</h3><p data-k="${esc(d.stand)}">${pic(d.stand)} ${rt(d.stand,"Stand if")}</p></div><div class="side" id="s1" style="background:#3dc1d3"><h3><span class="ssi">${PERSON(1)}</span>Sit</h3><p data-k="${esc(d.sit)}">${pic(d.sit)} ${rt(d.sit,"Sit if")}</p></div></div>
+ <div id="fb"></div>
+ <div class="row"><button class="btn" data-act="reveal">Reveal</button></div></section>`;
+ redraw=mstep;if(AD.auto)readAll();
+}
+function reveal(){
+ const d=cur.items[cur.i];
+ $("#s"+d.ans).classList.add("win");$("#s"+(1-d.ans)).classList.add("dim");
+ $("#fb").innerHTML=`<div class="fb"><b>${d.ans===0?"Stand up!":"Sit down!"}</b><p>${esc(d.x)}</p></div>`;
+ const r=document.querySelector('[data-act="reveal"]');r.dataset.act=cur.i+1<cur.items.length?"mnext":"mdone";r.textContent=cur.i+1<cur.items.length?"Next":"Finish";r.focus();
+}
+function mdone(){redraw=null;const {l,g}=cur;best[l.n+'-move']=best[l.n+'-move']||'played';V().innerHTML=`<section class="card end">${head(l,g)}<div class="big">Done!</div><p>Great moving and thinking, everyone.</p><div class="row"><button class="btn" data-go="l${l.n}-move" data-again="1">Play again (new mix)</button><button class="btn alt" data-go="l${l.n}-sheet">Make the worksheet</button></div></section>`}
+
+/* --- Printable worksheet --- */
+const LET="ABCD";
+function sheet(l,g,only){
+ crumbs(l,g);
+ if(only&&only.ty==="move")only=null; // Stand or Sit uses the whole lesson's questions
+ const parts=l.g.map((x,k)=>({k,t:x.t}));
+ cur={l,g,only,on:l.g.map(x=>!only||x===only),key:false,mix:l.g.map(x=>x.ty==="sort"?shuf(x.items):x.ty==="quiz"?shuf(x.items).map(d=>({s:d.s,o:shuf(d.o.map((t,j)=>({t,ok:j===0})).concat((EXA[xKey(l,x,d.s)]||[]).map(t=>({t,ok:false}))))})):null)};
+ V().innerHTML=`<section class="card"><div class="noprint">${head(l,g)}
+ <p style="font-weight:800;margin:0">Choose the parts to include:</p>
+ ${only?`<p class="note" style="margin:0 0 6px">Made from <b>${esc(only.t)}</b>. Tick more parts to add other activities from this lesson.</p>`:""}
+ <div class="opts-ws">${parts.map(p=>`<label><input type="checkbox" data-part="${p.k}" ${cur.on[p.k]?"checked":""}> ${esc(p.t)}</label>`).join("")}<label><input type="checkbox" id="keyon"> Show answer key</label></div>
+ <div class="row" style="margin:0 0 16px"><button class="btn" data-act="print">Print worksheet</button><button class="btn ghost" data-go="${location.hash.slice(1)}" data-again="1">Mix up the order</button>${only?`<button class="btn ghost" data-go="l${l.n}-${only.id}">Back to ${esc(only.t)}</button>`:""}</div>
+ <p class="note" id="pmsg">Tip: in the print window, choose "Save as PDF" to keep a copy. Printing works on the GitHub link; some previews block it.</p></div>
+ <div id="ws"></div></section>`;
+ drawSheet();
+}
+function drawSheet(){
+ const {l}=cur;let n=0;redraw=drawSheet;
+ const sec=l.g.map((x,k)=>{
+  if(!cur.on[k])return "";
+  n++;let body="";
+  if(x.ty==="sort")body=`<p>Circle the right answer.</p><ol>${cur.mix[k].map(d=>`<li>${wsPic(d[0],1)}${esc(d[0])}<div class="ch">${x.bins.map((b,j)=>`<span class="${j===d[1]?"a":""}">${wsPic(b[0])}${esc(b[0])}</span>`).join("")}</div></li>`).join("")}</ol>`;
+  else if(x.ty==="quiz")body=`<p>Fill in the circle next to the best answer.</p><ol>${cur.mix[k].map(d=>`<li>${wsPic(d.s,1)}${esc(d.s)}<div class="ch">${d.o.map(o=>`<span class="${o.ok?"a":""}">${wsPic(o.t)}${esc(o.t)}</span>`).join("")}</div></li>`).join("")}</ol>`;
+  else if(x.ty==="maker")body=`<p>Write a compliment for each kind.</p><ol>${Object.keys(CN).map(c=>`<li>${CN[c]}: ${esc(ST[c][0])}<div class="ln"></div><span class="kh">Example: ${esc(ST[c][0]+EX[c][0])}</span></li>`).join("")}</ol>`;
+  else if(x.ty==="bag")body=`<p>Write two compliments for our Student of the Week, then say how getting a compliment makes you feel.</p><ol><li>Compliment 1<div class="ln"></div></li><li>Compliment 2<div class="ln"></div></li><li>When I get a compliment I feel<div class="ln"></div></li></ol>`;
+  else if(x.ty==="echo")body=`<p>Good listeners do 3 things. Write them.</p><ol><li><div class="ln"></div><span class="kh">Look at the person who is talking.</span></li><li><div class="ln"></div><span class="kh">Be quiet while the other person is talking.</span></li><li><div class="ln"></div><span class="kh">Focus on what the person is telling you.</span></li></ol>`;
+  else if(x.ty==="disc")body=`<p>Work as a team. Listen to everyone before you write.</p><ol><li>Total number of pets in our group<div class="ln"></div></li><li>A food everyone in our group likes<div class="ln"></div></li><li>A book or story everyone has read or heard<div class="ln"></div></li><li>How many ride in a car? ____ How many ride a van or bus? ____</li></ol>`;
+  else if(x.ty==="first")body=`<p>Write or draw 2 fair ways to decide who goes first.</p><ol><li><div class="bx"></div></li><li><div class="bx"></div></li></ol><span class="kh">Examples: rock, paper, scissors; flip a coin; roll a die; the person who went last before goes first.</span>`;
+  return `<h3>Part ${LET[n-1]||n}: ${esc(x.t)}</h3>${body}`;
+ }).join("");
+ $("#ws").innerHTML=`<div class="ws${cur.key?" key":""}"><h2>Lesson ${l.n}: ${esc(l.t)}${cur.key?" (Answer key)":""}</h2><p style="margin:4px 0 0;font-weight:700">${esc(l.q)}</p><div class="nd"><span>Name:</span><span>Date:</span></div>${sec||"<p>Pick at least one part above.</p>"}</div>`;
+}
+
+/* ---------- Adapt: settings, picture supports, own pictures ---------- */
+let redraw=null;
+const AD=Object.assign({rate:0.9,pics:true,big:false,fo:"all",auto:false,font:false,steps:false,edit:false},store.get("adapt",{}));
+if(AD.two&&AD.fo==="all")AD.fo="2";delete AD.two;if(!["1","2","3","4","all"].includes(AD.fo))AD.fo="all";
+let PICS=store.get("pics",{});
+function applyAD(){const c=document.documentElement.classList;c.toggle("ad-big",AD.big);c.toggle("ad-font",AD.font);c.toggle("ad-edit",AD.edit)}
+applyAD();
+const FW={happy:["big","#ffd23f"],excited:["big","#ffd23f"],delighted:["big","#ffd23f"],proud:["smile","#ffd23f"],content:["smile","#ffd23f"],satisfied:["smile","#ffd23f"],generous:["smile","#a3cb38"],kind:["smile","#a3cb38"],included:["smile","#a3cb38"],love:["big","#ff8fb3"],like:["smile","#ffd23f"],hopeful:["smile","#ffd23f"],calm:["smile","#a3cb38"],relaxed:["smile","#a3cb38"],safe:["smile","#a3cb38"],fine:["smile","#ffe58a"],curious:["o","#26de81"],interested:["o","#26de81"],confident:["smile","#4b8bff"],comfortable:["smile","#ffd23f"],comfy:["smile","#ffd23f"],surprised:["o","#ffd23f"],pleased:["smile","#ffd23f"],important:["smile","#ffd23f"],
+ sad:["frown","#3dc1d3"],lonely:["frown","#3dc1d3"],disappointed:["frown","#3dc1d3"],rejected:["frown","#3dc1d3"],uncomfortable:["frown","#3dc1d3"],uncomfy:["frown","#3dc1d3"],hurt:["frown","#3dc1d3"],
+ mad:["angry","#ff5a5f"],angry:["angry","#ff5a5f"],furious:["angry","#ff5a5f"],frustrated:["angry","#ff8a3d"],hate:["angry","#ff5a5f"],malicious:["angry","#ff5a5f"],dislike:["frown","#ff8a3d"],
+ scared:["worried","#9b6bff"],afraid:["worried","#9b6bff"],worried:["worried","#9b6bff"],nervous:["worried","#9b6bff"],
+ shy:["blush","#f78fb3"],embarrassed:["blush","#f78fb3"],humiliated:["blush","#c77dff"],"self-conscious":["blush","#f78fb3"],ashamed:["blush","#c77dff"],guilty:["blush","#c77dff"],
+ tired:["sleepy","#b8b8b8"],bored:["flat","#b8b8b8"],private:["blank","#ffffff"],confused:["confused","#ff8a3d"],disgusted:["wavy","#a3cb38"],jealous:["side","#a3cb38"],greedy:["side","#ff8a3d"],selfish:["side","#ff8a3d"]};
+function face(t,c){
+ let eyes='<circle cx="36" cy="42" r="5" fill="#13201f"/><circle cx="64" cy="42" r="5" fill="#13201f"/>',m="",x="";
+ if(t==="big")m='<path d="M28 58 Q50 86 72 58 Z" fill="#13201f"/>';
+ else if(t==="smile")m='<path d="M31 62 Q50 78 69 62" stroke="#13201f" stroke-width="5" fill="none" stroke-linecap="round"/>';
+ else if(t==="frown")m='<path d="M32 74 Q50 58 68 74" stroke="#13201f" stroke-width="5" fill="none" stroke-linecap="round"/>';
+ else if(t==="angry"){m='<path d="M32 74 Q50 62 68 74" stroke="#13201f" stroke-width="5" fill="none" stroke-linecap="round"/>';x='<path d="M26 30 L44 37 M74 30 L56 37" stroke="#13201f" stroke-width="5" stroke-linecap="round"/>'}
+ else if(t==="worried"){m='<ellipse cx="50" cy="70" rx="9" ry="7" fill="#13201f"/>';x='<path d="M28 34 L44 29 M72 34 L56 29" stroke="#13201f" stroke-width="4" stroke-linecap="round"/>'}
+ else if(t==="blush"){eyes='<path d="M30 46 Q36 50 42 46 M58 46 Q64 50 70 46" stroke="#13201f" stroke-width="4" fill="none" stroke-linecap="round"/>';m='<path d="M40 68 Q50 72 60 68" stroke="#13201f" stroke-width="4" fill="none" stroke-linecap="round"/>';x='<circle cx="28" cy="58" r="7" fill="#ff7aa8" opacity=".7"/><circle cx="72" cy="58" r="7" fill="#ff7aa8" opacity=".7"/>'}
+ else if(t==="sleepy"){eyes='<path d="M30 43 H42 M58 43 H70" stroke="#13201f" stroke-width="4" stroke-linecap="round"/>';m='<ellipse cx="50" cy="68" rx="7" ry="5" fill="#13201f"/>'}
+ else if(t==="flat")m='<path d="M34 66 H66" stroke="#13201f" stroke-width="5" stroke-linecap="round"/>';
+ else if(t==="o")m='<circle cx="50" cy="68" r="8" fill="#13201f"/>';
+ else if(t==="wavy"){m='<path d="M30 68 q5 -7 10 0 t10 0 t10 0 t10 0" stroke="#13201f" stroke-width="4" fill="none" stroke-linecap="round"/>';x='<path d="M28 32 L42 36 M72 32 L58 36" stroke="#13201f" stroke-width="4" stroke-linecap="round"/>'}
+ else if(t==="confused"){m='<path d="M32 68 q6 -6 12 0 t12 0 t12 0" stroke="#13201f" stroke-width="4" fill="none" stroke-linecap="round"/>';x='<path d="M28 32 Q36 26 44 32" stroke="#13201f" stroke-width="4" fill="none"/>'}
+ else if(t==="side"){eyes='<circle cx="31" cy="42" r="6" fill="#fff" stroke="#13201f" stroke-width="2"/><circle cx="59" cy="42" r="6" fill="#fff" stroke="#13201f" stroke-width="2"/><circle cx="35" cy="42" r="3" fill="#13201f"/><circle cx="63" cy="42" r="3" fill="#13201f"/>';m='<path d="M36 68 Q50 64 64 70" stroke="#13201f" stroke-width="4" fill="none" stroke-linecap="round"/>'}
+ else if(t==="blank"){eyes="";m=""}
+ return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="${c}" stroke="#13201f" stroke-width="4"/>${eyes}${m}${x}</svg>`;
+}
+const LIGHT=c=>`<svg viewBox="0 0 60 100" aria-hidden="true"><rect x="8" y="4" width="44" height="92" rx="12" fill="#13201f"/><circle cx="30" cy="22" r="11" fill="${c==="r"?"#ff3b30":"#5a3030"}"/><circle cx="30" cy="50" r="11" fill="${c==="y"?"#ffd60a":"#5a5230"}"/><circle cx="30" cy="78" r="11" fill="${c==="g"?"#34c759":"#2d4a33"}"/></svg>`;
+const PERSON=s=>s?`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M24 34 V92 M24 64 H60 M56 64 V92" stroke="#7a8a88" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="40" cy="18" r="10" fill="#13201f"/><path d="M38 31 L36 60 L70 60 L70 90 L82 90 M38 40 L56 52" stroke="#13201f" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`:`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="14" r="10" fill="#13201f"/><path d="M50 26 V60 M50 60 L40 92 M50 60 L60 92 M50 36 L34 56 M50 36 L66 56 M34 92 H42 M58 92 H66" stroke="#13201f" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function autoIcon(t){
+ const s=String(t).toLowerCase().replace(/[“”".!?,:]/g,"").trim(),w=s.split(/\s+/);
+ if(/^red light/.test(s))return LIGHT("r");if(/^yellow light/.test(s))return LIGHT("y");if(/^green light/.test(s))return LIGHT("g");
+ if(s==="stand")return PERSON(0);if(s==="sit")return PERSON(1);
+ if(w.length<=5&&/^(yes|ok|okay)\b/.test(s))return UP;
+ if(w.length<=5&&/^(no|not ok)\b/.test(s))return DN;
+ if(w.length>4)return "";
+ for(const x of w){const k=x.replace(/^(un)?comfy$/,m=>m);if(FW[x])return face(...FW[x])}
+ const m=s.match(/(\w+)\s*:/);return m&&FW[m[1]]?face(...FW[m[1]]):"";
+}
+const picFor=t=>PICS[t];
+function pic(t,fallback){const p=picFor(t);if(p)return `<span class="ico"><img src="${p}" alt=""></span>`;if(!AD.pics)return fallback?`<span class="ico">${fallback}</span>`:"";const a=fallback||autoIcon(t);return a?`<span class="ico">${a}</span>`:""}
+function bigPic(t){const p=picFor(t);return p?`<img class="sitpic" src="${p}" alt="">`:""}
+function wsPic(t,big){const p=picFor(t);if(p)return `<img src="${p}" alt="" style="height:${big?60:22}px;vertical-align:middle;margin-right:6px;border-radius:4px">`;if(!AD.pics||big)return "";const a=autoIcon(t);return a?`<span style="display:inline-block;width:20px;height:20px;vertical-align:middle;margin-right:4px">${a}</span>`:""}
+function binsFor(d,g){return field(d,g.bins.map((_,k)=>k),d.a)}
+/* Field size: ISO (errorless, right answer only), FO2, FO3, FO4 or all. Distractors are picked once per item and size, so redraws stay steady. */
+function field(d,all,right){
+ const n=AD.fo==="all"?all.length:Math.min(+AD.fo,all.length);
+ if(n>=all.length)return all;
+ d.fx=d.fx||{};
+ if(!d.fx[n])d.fx[n]=shuf([right].concat(shuf(all.filter(k=>k!==right)).slice(0,n-1)));
+ return d.fx[n];
+}
+const FOS=[["1","ISO","Isolation (errorless): only the right answer shows."],["2","FO2","Field of 2: the right answer and 1 distractor."],["3","FO3","Field of 3: the right answer and 2 distractors."],["4","FO4","Field of 4: the right answer and 3 distractors."],["all","All","Every choice the question has (default)."]];
+const DI={read:'<svg viewBox="0 0 40 40"><path d="M4 20 Q20 4 36 20 Q20 36 4 20Z" fill="#fff" stroke="#13201f" stroke-width="3"/><circle cx="20" cy="20" r="6" fill="#13201f"/></svg>',think:'<svg viewBox="0 0 40 40"><path d="M8 20a10 9 0 0 1 12-12a9 8 0 0 1 14 6a8 8 0 0 1-4 14H12a7 7 0 0 1-4-8z" fill="#fff" stroke="#13201f" stroke-width="3"/><circle cx="10" cy="34" r="3" fill="#13201f"/></svg>',tap:'<svg viewBox="0 0 40 40"><path d="M16 36 L10 24 Q8 20 12 20 L16 24 V8 Q16 4 20 4 Q24 4 24 8 V18 L32 20 Q36 21 35 26 L33 36Z" fill="#fff" stroke="#13201f" stroke-width="3" stroke-linejoin="round"/></svg>',move:PERSON(0),check:'<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#a3cb38" stroke="#13201f" stroke-width="3"/><path d="M12 20 L18 26 L29 14" stroke="#13201f" stroke-width="4" fill="none" stroke-linecap="round"/></svg>'};
+function dirs(ty){if(!AD.steps)return "";const s=ty==="move"?[["read","Read it"],["think","Think"],["move","Stand or sit"],["check","Check"]]:[["read","Read or listen"],["think","Think"],["tap",ty==="sort"?"Tap the group":"Tap your answer"]];return `<div class="dirs" aria-label="Directions">${s.map((x,i)=>`<span><i>${i+1}</i>${DI[x[0]]}${x[1]}</span>`).join("")}</div>`}
+function editBar(){return AD.edit?`<div class="editbar">Picture mode is on. Tap the situation or any choice to add your own picture. Turn it off in Adapt to play.</div>`:""}
+const ADOPT=[["pics","Picture supports","Show feeling faces, thumbs and traffic lights next to choices."],["big","Bigger text and buttons","Larger words and touch targets."],["auto","Read aloud automatically","Reads each question when it appears (after the first tap)."],["font","Easy-to-read font","Switch to Atkinson Hyperlegible, a font made for low vision readers."],["steps","Visual directions","Show picture steps: read, think, tap."],["edit","Picture mode: add my own pictures","Tap any question or choice to add a photo or picture symbol. Turn off to play."]];
+function adOpen(){
+ $("#adbody").innerHTML=`<div class="tg" style="display:block" id="fobox"></div>`+(canSpeak?`<div class="tg" style="display:block"><b>Reading speed</b><small style="display:block;margin-bottom:8px">How fast "Read it to me" talks. Words light up as they're read.</small><div class="pills" role="radiogroup" aria-label="Reading speed">${RATES.map(r=>`<button class="pill" role="radio" data-rate="${r[0]}" aria-pressed="${String(rate())===r[0]}" aria-checked="${String(rate())===r[0]}">${r[1]}</button>`).join("")}<button class="pill" data-act="trysp">Try it</button></div></div>`:"")+ADOPT.map(o=>`<label class="tg"><input type="checkbox" data-ad="${o[0]}" ${AD[o[0]]?"checked":""}><span><b>${o[1]}</b><small>${o[2]}</small></span></label>`).join("")+
+ `<details style="margin-top:12px"><summary style="font-weight:900;cursor:pointer;min-height:44px">Back up or move my pictures (${Object.keys(PICS).length} saved)</summary><p class="note">Copy this backup and paste it into ycarehub on another device to bring your pictures along.</p><div class="row" style="margin-top:6px"><button class="btn alt" data-act="pcopy">Copy backup</button></div><textarea id="pin" placeholder="Paste a backup here"></textarea><div class="row" style="margin-top:6px"><button class="btn" data-act="prestore">Restore from backup</button></div><p class="note" id="pnote"></p></details>`;
+ drawFO();$("#adm").classList.add("on");$("#adm input").focus();
+}
+function adClose(){$("#adm").classList.remove("on");crumbsRefresh();if(redraw===step&&cur.done)return;(redraw||route)()}
+function setRate(v){AD.rate=+v;store.set("adapt",AD);document.querySelectorAll("[data-rate]").forEach(b=>{const on=b.dataset.rate===v;b.setAttribute("aria-pressed",on);b.setAttribute("aria-checked",on)});speak("This is how fast I will read.")}
+/* teacher-added wrong answers, saved on this device per question */
+const EXA=store.get("extra",{});
+const xKey=(l,g,q)=>l.n+"-"+g.id+"|"+q;
+function gameNow(){return redraw===step&&cur&&cur.items?cur:null}
+function drawFO(){
+ const box=$("#fobox");if(!box)return;
+ const c=gameNow(),d=c&&c.items[c.i],isQ=c&&c.g.ty==="quiz";
+ const max=!c?99:isQ?d.o.length:c.g.bins.length;
+ const mine=isQ?(EXA[xKey(c.l,c.g,d.s)]||[]):[];
+ box.innerHTML=`<b>Field of choices</b><small style="display:block;margin-bottom:8px">How many answer choices show. Changes the question on screen right away.${c?` <strong>This question has ${max} choice${max===1?"":"s"}</strong>, so bigger fields are greyed out.`:" Open a game to see which sizes each question can use."}</small>
+ <div class="pills" role="radiogroup" aria-label="Field of choices">${FOS.map(f=>{const n=f[0]==="all"?0:+f[0],off=n>max;return `<button class="pill" role="radio" data-fo="${f[0]}" aria-pressed="${AD.fo===f[0]}" aria-checked="${AD.fo===f[0]}" ${off?`disabled title="Only ${max} choices here"`:""}>${f[1]}</button>`}).join("")}</div>
+ <small style="display:block;margin-top:6px" id="fonote">${FOS.find(f=>f[0]===AD.fo)[2]}${c&&AD.fo!=="all"&&+AD.fo>max?` This question only has ${max}, so all ${max} show.`:""}</small>
+ ${isQ?`<details style="margin-top:10px" ${mine.length?"open":""}><summary style="font-weight:900;cursor:pointer;min-height:44px">Add more wrong answers to this question (${mine.length} added)</summary>
+ <small style="display:block">Make a bigger field. Your added answers are always wrong answers, stay on this device, and come back every time this question is played.</small>
+ ${mine.length?`<ul class="xlist">${mine.map((t,k)=>`<li><span>${esc(t)}</span><button data-xdel="${k}" aria-label="Remove ${esc(t)}">x</button></li>`).join("")}</ul>`:""}
+ <div class="row" style="margin-top:6px;flex-wrap:nowrap"><input type="text" id="xin" placeholder="Type a wrong answer" maxlength="80" style="flex:1;min-width:0"><button class="btn" data-act="xadd">Add</button></div></details>`:c?`<small style="display:block;margin-top:6px">Sorting games use their groups as the choices, so you can't add answers here.</small>`:""}`;
+}
+function addExtra(){
+ const c=gameNow(),inp=$("#xin");if(!c||!inp)return;const t=inp.value.trim();if(!t)return;
+ const d=c.items[c.i],k=xKey(c.l,c.g,d.s);
+ if(d.o.some(o=>o.t.toLowerCase()===t.toLowerCase())){inp.value="";return}
+ (EXA[k]=EXA[k]||[]).push(t);store.set("extra",EXA);
+ d.o.splice(Math.floor(Math.random()*(d.o.length+1)),0,{t,ok:false,mine:true});d.fx={};
+ if(!c.done)step();drawFO();const n=$("#xin");if(n)n.focus();
+}
+function delExtra(k){
+ const c=gameNow();if(!c)return;const d=c.items[c.i],key=xKey(c.l,c.g,d.s),t=(EXA[key]||[])[k];if(t===undefined)return;
+ EXA[key].splice(k,1);if(!EXA[key].length)delete EXA[key];store.set("extra",EXA);
+ d.o=d.o.filter(o=>!(o.mine&&o.t===t));d.fx={};if(!c.done)step();drawFO();
+}
+function setFO(v){AD.fo=v;store.set("adapt",AD);document.querySelectorAll("[data-fo]").forEach(b=>{const on=b.dataset.fo===v;b.setAttribute("aria-pressed",on);b.setAttribute("aria-checked",on)});if(redraw===step&&!cur.done)step();drawFO()}
+function crumbsRefresh(){const b=document.querySelector(".crumbs .adapt");if(b)b.textContent="Adapt"+(AD.edit?": picture mode on":"")}
+let PK="";
+function openPic(k){PK=k;$("#pik").textContent=k;$("#pimsg").textContent="Use a photo, a drawing, or a picture symbol you have saved. Pictures stay on this device.";drawPrev();$("#pim").classList.add("on")}
+function drawPrev(){const p=PICS[PK];$("#piprev").innerHTML=p?`<img src="${p}" alt="">`:`<span class="empty">No picture yet</span>`}
+function savePics(){try{localStorage.setItem("ych-pics",JSON.stringify(PICS));return true}catch(e){return false}}
+function loadPic(file){
+ const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const M=320,s=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);PICS[PK]=c.toDataURL("image/jpeg",.82);if(!savePics()){delete PICS[PK];$("#pimsg").textContent="This device is out of picture space. Remove a few pictures and try again."}drawPrev()};im.onerror=()=>{$("#pimsg").textContent="That file couldn't be opened as a picture."};im.src=r.result};r.readAsDataURL(file);
+}
+
+/* --- Cue and response cards --- */
+function cards(l,g,only){crumbs(l,g);const mv=only&&only.ty==="move";cur={l,g,only:mv?null:only,from:only,resp:true,cue:true,ss:!!mv,sz:"4",ans:false};drawCardsPage()}
+/* card sets for the activities that aren't quiz or sort */
+const FAIR=["Rock, paper, scissors","Flip a coin","Roll a die","Pick a number","Take turns","Who went last goes first"];
+const DQ=["How many pets are in our group?","What food does everyone like?","What book or story has everyone heard?","How many ride in a car? How many ride a van or bus?"];
+function otherSets(x){
+ if(x.ty==="maker")return {r:Object.values(CN).map(t=>({t,c:"#ffd60a"})),q:Object.keys(ST).flatMap(c=>ST[c].map(st=>({t:st.trim()+"...",a:CN[c]})))};
+ if(x.ty==="bag")return {r:[],q:IDEAS.map(t=>({t,a:""}))};
+ if(x.ty==="echo")return {r:WORDS.map(t=>({t,c:"#3dc1d3"})),q:[{t:"Look at the person who is talking.",a:""},{t:"Be quiet while the other person is talking.",a:""},{t:"Focus on what the person is telling you.",a:""}]};
+ if(x.ty==="first")return {r:FAIR.map(t=>({t,c:"#a3cb38"})),q:[]};
+ if(x.ty==="disc")return {r:[],q:DQ.map(t=>({t,a:""}))};
+ return {r:[],q:[]};
+}
+function respSet(l,only){const m=new Map();
+ if(only&&only.ty==="quiz"){only.items.forEach(d=>d.o.concat(EXA[xKey(l,only,d.s)]||[]).forEach((o,j)=>{const t=o.replace(/[“”"]/g,"").trim(),k=t.toLowerCase();if(!m.has(k))m.set(k,{t,c:"#ffd60a",i:""})}));return [...m.values()]}
+ if(only&&only.ty!=="sort")return otherSets(only).r;
+ (only?[only]:l.g).forEach(x=>{if(x.ty==="sort")x.bins.forEach(b=>{const k=b[0].toLowerCase();if(!m.has(k))m.set(k,{t:b[0],c:b[1],i:b[2]})});if(x.ty==="quiz")x.items.forEach(d=>d.o.forEach(o=>{let t=o.replace(/[“”".!]/g,"").trim();const yn=t.match(/^(yes|no)\b/i);if(yn)t=yn[1][0].toUpperCase()+yn[1].slice(1).toLowerCase();else if(t.split(/\s+/).length>2||!autoIcon(t))return;const k=t.toLowerCase();if(!m.has(k))m.set(k,{t:t,c:yn?(t==="Yes"?"#a3cb38":"#ff5a5f"):"#ffd60a",i:yn?(t==="Yes"?UP:DN):""})}))});return [...m.values()]}
+function hsh(t){let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
+function fixedOrder(arr,seed){return arr.map((x,i)=>[x,hsh(seed+"|"+x+i)]).sort((a,b)=>a[1]-b[1]).map(x=>x[0])}
+function cueSet(l,only){const a=[];if(only&&only.ty!=="sort"&&only.ty!=="quiz")return otherSets(only).q;(only?[only]:l.g.filter(CARDFIT)).forEach(x=>{if(x.ty==="sort")x.items.forEach(d=>a.push({t:d[0],a:x.bins[d[1]][0],bins:x.bins.map(b=>b[0])}));if(x.ty==="quiz")x.items.forEach(d=>{const o=fixedOrder(d.o,d.s);a.push({t:d.s,a:d.o[0],opts:o,ai:o.indexOf(d.o[0])})})});return a}
+/* how to answer, printed on each cue card, to match the Way to answer choice */
+let CARDX={k:"lesson"},CARDH="speak",CARDFIT=()=>true;
+function cueHow(q){const h=CARDH,b=q.bins,two=b&&b.length===2;
+ if(q.opts){const L=q.opts.map((o,i)=>`<span class="cl"><i style="background:${ABCDC[i%6]}">${ABCD[i]}</i>${esc(o)}</span>`).join("");
+  const n=q.opts.length,lead={fingers:ABCD.slice(0,n).map((a,i)=>(i+1)+" = "+a).join(", ")+" fingers",thermo:"Then show fist to five: how sure are you?",cards:"Hold up your letter card",move:"Move to the letter corner",doif:ACTS.slice(0,n).map((a,i)=>a+" = "+ABCD[i]).join(", "),finger:"Finger-write the letter",write:"Write the letter on your whiteboard",updown:n===2?"Stand / thumbs up = A, sit / thumbs down = B":"Point to the answer",point:"Point to the answer",click:"Tap the answer",sign:"Sign the letter",silent:"Say it in your head, then tell a partner",scale:"Show how sure you are, 0 to 10",speak:"Say the answer out loud"}[h]||"";
+  return `<div class="chow"><b>${lead}</b>${L}</div>`}
+ if(b){const C=two?[["#26de81","Green card"],["#ff5a5f","Red card"]]:b.map((_,i)=>[ABCDC[i%6],ABCD[i]]);
+  const tag=(i)=>h==="cards"?C[i][1]:h==="updown"&&two?(i?"Sit / thumbs down":"Stand / thumbs up"):h==="move"?(two?(i?"Right side":"Left side"):"Corner "+ABCD[i]):h==="doif"?ACTS[i]:h==="fingers"?(i+1)+" finger"+(i?"s":""):ABCD[i];
+  return `<div class="chow">${b.map((x,i)=>`<span class="cl"><i style="background:${C[i][0]}">${esc(tag(i))}</i>${esc(x)}</span>`).join("")}</div>`}
+ return ""}
+/* response cards that match the Way to answer choice */
+function respFor(l,only){const h=CARDH,acts=(only?[only]:l.g.filter(CARDFIT)).filter(x=>x.ty==="quiz"||x.ty==="sort"),out=[],seen=new Set(),add=(t,c,i,sub)=>{const k=t+"|"+(sub||"");if(!seen.has(k)){seen.add(k);out.push({t,c,i,sub})}};
+ const quiz=acts.some(x=>x.ty==="quiz"),n=Math.min(4,Math.max(0,...acts.filter(x=>x.ty==="quiz").flatMap(x=>x.items.map(d=>d.o.length)))),nb=Math.max(n,0,...acts.filter(x=>x.ty==="sort").map(x=>x.bins.length));
+ if(only&&!acts.length)return {set:otherSets(only).r,name:"Answer word cards"};
+ if(h==="cards"||h==="finger"||h==="write"){if(quiz)for(let i=0;i<n;i++)add(ABCD[i],ABCDC[i]);acts.filter(x=>x.ty==="sort").forEach(x=>x.bins.forEach((b,i)=>x.bins.length===2?add(b[0],i?"#ff5a5f":"#26de81",b[2],i?"Red card":"Green card"):add(ABCD[i],ABCDC[i],"",b[0])));return {set:out,name:h==="cards"?"Response cards (like the OTR kit ringlets)":"Letter and answer guides"}}
+ if(h==="updown"){add("Stand","#ffd60a",PERSON(0),"Thumbs up");add("Sit","#3dc1d3",PERSON(1),"Thumbs down");acts.filter(x=>x.ty==="sort"&&x.bins.length===2).forEach(x=>{add(x.bins[0][0],"#a3cb38",UP,"Stand / thumbs up");add(x.bins[1][0],"#ff5a5f",DN,"Sit / thumbs down")});return {set:out,name:"Stand or sit signs"}}
+ if(h==="move"){if(quiz)for(let i=0;i<n;i++)add(ABCD[i],ABCDC[i],"","Corner "+ABCD[i]);acts.filter(x=>x.ty==="sort").forEach(x=>x.bins.forEach((b,i)=>add(b[0],b[1],b[2],x.bins.length===2?(i?"Right side":"Left side"):"Corner "+ABCD[i])));return {set:out,name:"Corner and side signs to post in the room"}}
+ if(h==="doif"){ACTS.slice(0,Math.min(4,nb||2)).forEach((a,i)=>add(a,ABCDC[i],"",quiz||nb>2?"means "+ABCD[i]:i?"means the 2nd answer":"means the 1st answer"));return {set:out,name:"Action cards"}}
+ if(h==="fingers"){const hand=k=>`<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="22" y="52" width="56" height="40" rx="14" fill="#fff" stroke="#13201f" stroke-width="5"/>${Array.from({length:k},(_,j)=>`<rect x="${24+j*14}" y="${14+(j%2)*4}" width="11" height="44" rx="5" fill="#fff" stroke="#13201f" stroke-width="5"/>`).join("")}</svg>`;for(let i=0;i<Math.min(5,nb||2);i++)add(ABCD[i],ABCDC[i],hand(i+1),(i+1)+" finger"+(i?"s":""));return {set:out,name:"Finger cards (1 finger = A, 2 = B)"}}
+ if(h==="thermo"){[["Fist","I'm lost.","#c0392b"],["1","It's fuzzy.","#ff5a5f"],["2","I sort of get it.","#ff8a3d"],["3","I mostly get it.","#ffd23f"],["4","I got it.","#a3cb38"],["5","I could teach it!","#26de81"]].forEach(([a,b,c])=>add(a,c,"",b));return {set:out,name:"Fist to five cards"}}
+ if(h==="scale"){for(let i=0;i<=10;i++)add(String(i),i<4?"#ff5a5f":i<7?"#ffd23f":"#26de81","",i===0?"Not sure":i===10?"Very sure":"");return {set:out,name:"0 to 10 scale cards"}}
+ return {set:respSet(l,only),name:"Answer word cards"}}
+function rcard(t,c,ic,sub){const big=/^([A-F]|\d{1,2})$/.test(t),p=big?"":picFor(t);const art=p?`<img src="${p}" alt="">`:big?(ic||""):(ic||autoIcon(t));return `<div class="rc"><div class="in" style="border-color:${c||"#111"};${big?`background:${c}`:""}">${art?`<div class="ic">${art}</div>`:""}<b${big?' class="huge"':""}>${esc(t)}</b>${sub?`<small class="rsub">${esc(sub)}</small>`:""}</div></div>`}
+function drawCardsPage(){
+ const {l,g,only}=cur;redraw=drawCardsPage;
+ CARDX=only?ctxOf(only,l):{k:"lesson"};CARDH=HOW(CARDX);CARDFIT=x=>["thermo","scale","speak","silent","sign","write","finger","point","click"].includes(CARDH)||(x.ty!=="quiz"&&x.ty!=="sort")||!!WF[CARDH](ctxOf(x,l));
+ const skip=only?[]:l.g.filter(x=>(x.ty==="quiz"||x.ty==="sort")&&!CARDFIT(x));
+ const RF=respFor(l,only),R=RF.set,Q=cueSet(l,only);
+ const cols=cur.sz==="2"?"c1":"c2";
+ let out="";
+ if(cur.resp)out+=`<div class="secth">${esc(RF.name)}</div><div class="cgrid ${cols} sz-${cur.sz}">${R.map(r=>rcard(r.t,r.c,r.i,r.sub)).join("")}</div>`;
+ if(cur.ss)out+=`<div class="secth">Stand and Sit signs</div><div class="cgrid c1 sz-2">${rcard("Stand","#ffd60a",PERSON(0))}${rcard("Sit","#3dc1d3",PERSON(1))}</div>`;
+ if(cur.cue)out+=`<div class="secth">Cue cards</div><div class="cgrid c2 cue">${Q.map((q,i)=>{const p=picFor(q.t);return `<div class="rc"><div class="in"><span class="num">${i+1}</span>${p?`<img src="${p}" alt="">`:""}<p>${esc(q.t)}</p>${cueHow(q)}${cur.ans&&q.a?`<span class="ans">Answer: ${q.opts?ABCD[q.ai]+". ":""}${esc(q.a)}</span>`:""}</div></div>`}).join("")}</div>`;
+ const way=`<div class="cway"><b>1. Who answers?</b><div class="owho cwho">${OTR_WHOX.map(([v,t,d])=>`<button class="owc${OTR.who===v?" on":""}" data-cwho="${v}" aria-pressed="${OTR.who===v}">${whoSketch(v)}<span><b>${t}</b><small>${d}</small></span></button>`).join("")}</div><b style="display:block;margin-top:10px">2. How ${OTR.who==="solo"?"does the student":OTR.who==="combo"?"do the partners or groups":"does everyone"} show the answer?</b><p class="note" style="margin:2px 0 8px">The cards below change to match. This is the same choice as "How students answer" in the games.</p>${otrWays("data-cway",CARDX)}${skip.length?`<p class="oswap">"${esc(OTR_SHORT[CARDH])}" only fits some of this lesson's activities, so these cards leave out: ${esc(skip.map(x=>x.t).join(", "))}. Pick a different way above to include them.</p>`:""}</div>`;
+ const lib=cur.lib?`<div class="otrrow" style="margin:0 0 10px"><span>Cards for</span><select data-clu>${PE.map(u=>`<option value="${u.n}"${u.n===l.u.n?" selected":""}>Unit ${u.n}: ${esc(u.t)}</option>`).join("")}</select><select data-cll>${l.u.lessons.map(x=>`<option value="${x.n}"${x===l?" selected":""}>Lesson ${x.n}: ${esc(x.t)}</option>`).join("")}</select><select data-cla><option value="">The whole lesson</option>${l.g.map(x=>`<option value="${x.id}"${only===x?" selected":""}>${esc(x.t)}</option>`).join("")}</select></div>`:"";
+ V().innerHTML=`<section class="card"><div class="noprint">${head(l,g)}${lib}${way}
+ ${cur.from?`<p class="note" style="margin:0 0 6px">Cards for <b>${esc(cur.from.t)}</b>${only?"":" (it uses the whole lesson's questions)"}. <button class="say" data-go="l${l.n}-cards" style="min-height:36px;padding:2px 10px">Use the whole lesson</button> <button class="say" data-go="l${l.n}-${cur.from.id}" style="min-height:36px;padding:2px 10px">Back to the activity</button></p>`:""}
+ <div class="opts-ws"><label><input type="checkbox" data-cd="resp" ${cur.resp?"checked":""}> Response cards (${R.length})</label><label><input type="checkbox" data-cd="cue" ${cur.cue?"checked":""}> Cue cards (${Q.length})</label><label><input type="checkbox" data-cd="ss" ${cur.ss?"checked":""}> Stand and Sit signs</label><label><input type="checkbox" data-cd="ans" ${cur.ans?"checked":""}> Show answers on cue cards</label></div>
+ <div class="pills" role="group" aria-label="Response card size" style="margin-bottom:8px">${[["2","Large: 2 per page"],["4","Medium: 4 per page"],["6","Small: 6 per page"]].map(s=>`<button class="pill" data-csz="${s[0]}" aria-pressed="${cur.sz===s[0]}">${s[1]}</button>`).join("")}</div>
+ <div class="row" style="margin:0 0 8px"><button class="btn" data-act="print">Print cards</button></div>
+ <p class="note" id="pmsg">Print on card stock, cut on the dashed lines, then laminate. Want a different picture on a card? Turn on picture mode in Adapt and add it in a game; your picture shows up here too. Printing works on the GitHub link.</p></div>${out}</section>`;
+}
+
+/* --- Lesson resources (from the Canva decks) --- */
+function resView(l,g){
+ crumbs(l,g);redraw=null;
+ const r=RES[l.n]||{},sl=SLIDE[l.n],du=sl?sl[0]:l.u.n,books=r.books||[],links=r.links||[];
+ const ext=(u,t,cls)=>`<a class="${cls||"btn ghost"}" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`;
+ V().innerHTML=`<section class="card">${head(l,g)}
+ <div class="box"><h3>Lesson slides</h3><p style="margin:4px 0 10px;font-weight:700">${esc(DECKNAME[du]||"Unit "+du)}${sl?`: this lesson starts on <b>slide ${sl[1]}</b>.`:"."}</p>
+ <div class="row" style="margin-top:0">${ext(DECKS[du],"Open the slides in Canva","btn")}</div>
+ <p class="note">The link opens your Canva deck. Other teachers can only see it if the deck is shared in Canva ("Anyone with the link").</p></div>
+ ${books.length?`<div class="box"><h3>Books for this lesson <span class="chip">${books.length}</span></h3><ul class="reslist">${books.map(b=>`<li><span><b>${esc(b[0])}</b>${b[1]?`<small>by ${esc(b[1])}</small>`:""}</span>${b[2]?ext(YT(b[2]),"Read-aloud video","say"):`<small class="none">Read from your copy</small>`}</li>`).join("")}</ul>
+ <div class="row"><button class="btn ghost" data-act="copybooks">Copy the book list</button></div><p class="note" id="bmsg">Read-aloud videos are the YouTube links from your slides. Preview them before showing the class.</p></div>`:""}
+ ${links.length?`<div class="box"><h3>Videos and activities</h3><ul class="reslist">${links.map(k=>`<li><span><b>${esc(k[0])}</b></span>${ext(k[1],k[1].includes("youtube")?"Watch":"Open","say")}</li>`).join("")}</ul></div>`:""}
+ ${!books.length&&!links.length?`<p class="note">No books or links were in the slides for this lesson.</p>`:""}
+ </section>`;
+}
+
+/* ---------- Lesson Planner link ----------
+   Opens the Lesson Planner with this lesson ready to add (the planner's PATHS add-on).
+   Using your own copy of the planner? Open this site once with
+   ?planner=https://YOURNAME.github.io/LessonPlanner/ and it remembers it. */
+const PLANNER_URL="https://cap136.github.io/LessonPlanner/";
+(function(){const p=new URLSearchParams(location.search).get("planner");if(p&&/^https:\/\//.test(p))store.set("planner",p)})();
+function planLink(l){return (store.get("planner","")||PLANNER_URL).replace(/\/?$/,"/")+"?paths="+l.n}
+
+/* ---------- Ways to respond (Opportunities to Respond) ----------
+   Built from the OTR Mini Poster (St. Croix River Education District, CC BY-NC-SA 4.0)
+   and the OTR Classroom Kit. Every activity shows this panel. The choice is saved on
+   this device and used in every game until it is changed. */
+const OTR_HOW=[
+ ["speak","Say it out loud"],["cards","Response cards"],["updown","Stand or sit / thumbs"],["point","Point to it"],
+ ["move","Move to it"],["write","Whiteboard"],["finger","Finger write"],["silent","Silently say it"],
+ ["sign","Sign it"],["doif","Do X if you..."],["scale","Scale 0 to 10"],["fingers","Fingers 1 to 4 (A to D)"],["thermo","Fist to five"],["click","Tap the screen"]];
+const OTR_WHO=[["all","All-Go: everyone at once"],["combo","Combo: partners or small groups"],["solo","Solo: one student"]];
+const OTR_PAIR=["by shirt color","by birthday month","with someone you have not worked with today","with the person beside you","in groups of 3","in groups of 4","by the first letter of your name"];
+let OTR=Object.assign({how:"speak",who:"all",names:"",pick:"random",used:[],idx:0,pass:true,size:20},store.get("otr",{}),{open:false});
+function otrSave(){const {open,...keep}=OTR;store.set("otr",keep)}
+const ABCD=["A","B","C","D","E","F"],ABCDC=["#4b8bff","#ffd23f","#ff5a5f","#26de81","#9b6bff","#ff8a3d"];
+function otrNames(){return OTR.names.split(/[\n,]+/).map(s=>s.trim()).filter(Boolean)}
+/* what to say for this item, by response way */
+let OG={};
+function otrPrompt(){const g=OG.g,ty=g&&g.ty,how=HOW();
+ const bins=ty==="sort"?g.bins.map(b=>b[0]):ty==="move"?["Stand","Sit"]:null,two=bins&&bins.length===2;
+ const n=ty==="quiz"?(OG.shown||CTX().max||3):bins?bins.length:0,LT=ABCD.slice(0,n);
+ const L=bins&&!two?bins.map((b,i)=>ABCD[i]+" = "+b).join(", "):"";
+ const P={
+  speak:OTR.who==="all"?"Say the answer out loud, all together.":OTR.who==="combo"?"Say your group's answer out loud.":"Say your answer out loud.",
+  cards:ty==="quiz"?`Hold up your ${orList(LT)} card.`:two?`Green card for "${bins[0]}". Red card for "${bins[1]}".`:bins?`Hold up the letter card: ${L}.`:"Hold up your response card.",
+  updown:ty==="move"?"Stand up (or thumbs up) for the Stand answer. Sit down (or thumbs down) for the Sit answer.":two?`Stand up (thumbs up) for "${bins[0]}". Sit down (thumbs down) for "${bins[1]}".`:ty==="quiz"?"Stand up (thumbs up) for A. Sit down (thumbs down) for B.":"Thumbs up if you agree. Thumbs down if you don't.",
+  point:"Point to your answer on the board.",
+  move:ty==="quiz"?`Move to the ${orList(LT)} corner of the room.`:two?`Move to the "${bins[0]}" side or the "${bins[1]}" side.`:bins?`Move to a corner: ${L}.`:"Move to your answer.",
+  write:"Write or draw your answer on your whiteboard. Show it when I say \"Boards up!\"",
+  finger:ty==="quiz"||(bins&&!two)?"Finger-write the letter on your palm or desk.":"Finger-write your answer on your palm or desk.",
+  silent:"Say your answer silently in your head. Then tell your partner.",
+  sign:two?`Sign yes for "${bins[0]}" and no for "${bins[1]}".`:ty==="quiz"||bins?"Sign the letter of your answer.":"Sign your answer.",
+  doif:ty==="quiz"?ACTS.slice(0,n).map((a,i)=>`${a} for ${ABCD[i]}.`).join(" "):bins?bins.map((b,i)=>`${ACTS[i]} for "${b}".`).join(" "):"Do the action if you agree.",
+  scale:"Show 0 to 10 on your fingers: how sure are you?",
+  fingers:ty==="quiz"?LT.map((a,i)=>`${i+1} finger${i?"s":""} for ${a}`).join(", ")+".":bins?bins.map((b,i)=>`${i+1} finger${i?"s":""} for "${b}"`).join(", ")+".":"Hold up fingers to show your answer.",
+  thermo:"Fist to five: how well do you get it? Fist = lost, 5 = I could teach it.",
+  click:"Come up and tap the answer on the screen."}[how]||"";
+ const W={all:"Everyone answers at the same time.",combo:"Talk it over with your partner or group first, then answer together.",solo:"One student answers. Then a classmate says it again in their own words."}[OTR.who];
+ return P+" "+W}
+/* ---------- sketches: what each way of answering looks like ----------
+   Simple line drawings. otrSketch(how,big) uses the real answer choices of the
+   activity that is open (OG) when big is true. */
+const SK={ink:"#13201f",skin:"#ffd9b3",shirt:["#4b8bff","#ff8a3d","#26de81","#9b6bff","#f78fb3"]};
+function skTxt(t,n){t=String(t);return t.length>n?t.slice(0,n-1)+"…":t}
+function kid(x,y,o){o=o||{};const s=o.s||1,c=o.c||SK.shirt[0],L=[];
+ const T=(a,b)=>`translate(${x} ${y}) scale(${s})`;
+ const arm=(x1,y1,x2,y2)=>`<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${SK.ink}" stroke-width="4" stroke-linecap="round"/>`;
+ let arms="";const p=o.pose||"down";
+ if(p==="down")arms=arm(-10,26,-16,48)+arm(10,26,16,48);
+ else if(p==="up")arms=arm(-10,24,-20,2)+arm(10,24,20,2);
+ else if(p==="one")arms=arm(-10,26,-16,48)+arm(10,24,22,0);
+ else if(p==="hold")arms=arm(-10,26,-6,10)+arm(10,26,6,10);
+ else if(p==="point")arms=arm(-10,26,-16,48)+arm(10,24,32,16);
+ else if(p==="nose")arms=arm(-10,26,-16,48)+arm(10,26,2,8);
+ const body=o.sit?`<rect x="-12" y="20" width="24" height="24" rx="8" fill="${c}" stroke="${SK.ink}" stroke-width="3"/><path d="M-8 44 h16 v12 M-8 44 v12" stroke="${SK.ink}" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="-20" y="50" width="40" height="6" rx="2" fill="#b07a45"/>`
+  :`<rect x="-12" y="20" width="24" height="32" rx="8" fill="${c}" stroke="${SK.ink}" stroke-width="3"/><path d="M-6 52 v20 M6 52 v20" stroke="${SK.ink}" stroke-width="4" stroke-linecap="round"/>`;
+ const mouth=o.mouth==="open"?`<ellipse cx="0" cy="8" rx="4" ry="3" fill="${SK.ink}"/>`:o.mouth==="shut"?`<path d="M-4 8 h8" stroke="${SK.ink}" stroke-width="2.5" stroke-linecap="round"/>`:`<path d="M-5 6 q5 5 10 0" stroke="${SK.ink}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+ return `<g transform="${T()}">${body}${arms}<circle cx="0" cy="0" r="14" fill="${SK.skin}" stroke="${SK.ink}" stroke-width="3"/><circle cx="-5" cy="-2" r="2" fill="${SK.ink}"/><circle cx="5" cy="-2" r="2" fill="${SK.ink}"/>${mouth}${o.extra||""}</g>`}
+function card(x,y,w,h,fill,label,fs){return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${fill}" stroke="${SK.ink}" stroke-width="3"/><text x="${x+w/2}" y="${y+h/2+fs*.35}" font-size="${fs}" font-family="Lilita One,Impact,sans-serif" text-anchor="middle" fill="${SK.ink}">${esc(label)}</text>`}
+function bubble(x,y,w,txt,fs){return `<rect x="${x}" y="${y}" width="${w}" height="${fs+12}" rx="10" fill="#fff" stroke="${SK.ink}" stroke-width="2.5"/><path d="M${x+14} ${y+fs+12} l-4 9 l12 -9" fill="#fff" stroke="${SK.ink}" stroke-width="2.5" stroke-linejoin="round"/><text x="${x+w/2}" y="${y+fs+3}" font-size="${fs}" font-weight="800" font-family="Nunito,sans-serif" text-anchor="middle" fill="${SK.ink}">${esc(txt)}</text>`}
+function hand(x,y,n,c,s){s=s||1;const f=n===0?`<rect x="-14" y="-8" width="28" height="12" rx="6" fill="${SK.skin}" stroke="${SK.ink}" stroke-width="2.5"/>`:Array.from({length:Math.min(n,5)},(_,j)=>j===4?`<rect x="13" y="2" width="8" height="18" rx="4" transform="rotate(35 17 11)" fill="${SK.skin}" stroke="${SK.ink}" stroke-width="2.5"/>`:`<rect x="${-14+j*7.5}" y="-20" width="7" height="26" rx="3.5" fill="${SK.skin}" stroke="${SK.ink}" stroke-width="2.5"/>`).join("");
+ return `<g transform="translate(${x} ${y}) scale(${s})">${c?`<circle cx="0" cy="8" r="26" fill="${c}"/>`:""}${f}<rect x="-15" y="2" width="30" height="24" rx="8" fill="${SK.skin}" stroke="${SK.ink}" stroke-width="2.5"/></g>`}
+function thumb(x,y,up,c){return `<g transform="translate(${x} ${y})${up?"":" rotate(180)"}"><circle cx="0" cy="0" r="17" fill="${c}" stroke="${SK.ink}" stroke-width="2.5"/><rect x="-8" y="-2" width="14" height="12" rx="3" fill="${SK.skin}" stroke="${SK.ink}" stroke-width="2"/><rect x="-6" y="-13" width="6" height="13" rx="3" fill="${SK.skin}" stroke="${SK.ink}" stroke-width="2"/></g>`}
+/* choices for the open activity */
+function skChoices(){const g=OG.g;if(g&&g.ty==="sort")return {kind:g.bins.length===2?"two":"many",list:g.bins.map(b=>b[0])};
+ if(g&&g.ty==="quiz"){const n=OG.shown||CTX().max;return {kind:n===2?"abcd2":"abcd",list:["A","B","C","D"].slice(0,Math.min(4,n))}}
+ if(g&&g.ty==="move")return {kind:"two",list:["Stand","Sit"]};
+ return {kind:"abcd",list:["A","B","C","D"]}}
+function otrSketch(how,big){const W=280,H=150,C=big?skChoices():{kind:"abcd",list:["A","B","C","D"]},two=C.kind==="two";let b="";
+ const lab=(i)=>two?skTxt(C.list[i],12):C.kind==="many"?ABCD[i]:C.list[i];
+ const col=(i)=>two?(i?"#ff5a5f":"#26de81"):ABCDC[i%6];
+ const n=two?2:Math.min(C.list.length,4);
+ const who=OTR.who;
+ if(how==="speak")b=(who==="solo"?kid(140,74,{c:SK.shirt[1],mouth:"open",pose:"one"}):who==="combo"?kid(110,74,{c:SK.shirt[0],mouth:"open"})+kid(170,74,{c:SK.shirt[1],mouth:"open"}):[0,1,2].map(i=>kid(50+i*90,74,{c:SK.shirt[i],mouth:"open"})).join(""))+bubble(40,8,200,big&&two?"\""+skTxt(C.list[0],14)+"!\"":"\"The answer is B!\"",15);
+ else if(how==="silent")b=kid(70,56,{mouth:"shut",extra:`<path d="M18 -14 q14 -10 28 0" stroke="${SK.ink}" stroke-width="2" fill="none" stroke-dasharray="3 4"/>`})+`<circle cx="120" cy="30" r="5" fill="#fff" stroke="${SK.ink}" stroke-width="2"/><circle cx="132" cy="18" r="8" fill="#fff" stroke="${SK.ink}" stroke-width="2"/>`+bubble(138,0,70,"B...",14)+`<path d="M110 86 h40" stroke="${SK.ink}" stroke-width="3" marker-end="url(#ar)"/>`+kid(200,56,{c:SK.shirt[1],mouth:"open"})+`<text x="140" y="150" font-size="13" font-weight="800" text-anchor="middle" font-family="Nunito,sans-serif">think, then tell a partner</text>`;
+ else if(how==="sign")b=who==="solo"?kid(140,54,{pose:"one",extra:hand(24,-6,2,null,.6)}):kid(90,54,{pose:"one",extra:hand(24,-6,2,null,.6)})+kid(190,54,{c:SK.shirt[1],pose:"one",extra:hand(24,-6,1,null,.6)})+`<text x="140" y="150" font-size="13" font-weight="800" text-anchor="middle" font-family="Nunito,sans-serif">${big&&two?esc("yes = "+skTxt(C.list[0],10)+" · no = "+skTxt(C.list[1],10)):"sign your answer"}</text>`;
+ else if(how==="cards"||how==="write"){const k=how==="write"?(who==="solo"?1:who==="combo"?2:3):Math.min(n,4);b=Array.from({length:k},(_,i)=>{const x=k===1?140:k===2?90+i*100:40+i*(200/Math.max(k-1,1)),j=how==="write"?[1,1,0][i]:i,cc=how==="write"?"#fff":col(j);return kid(two&&how!=="write"?[70,210][i]:x,82,{c:SK.shirt[i],pose:"hold",extra:two&&how!=="write"?card(-50,-50,100,36,cc,lab(j),12):card(-22,-46,44,32,cc,how==="write"?["B","B","A"][i]:lab(j),20)})}).join("")+(how==="write"?`<text x="140" y="16" font-size="13" font-weight="800" text-anchor="middle" font-family="Nunito,sans-serif">"Boards up!"</text>`:"")}
+ else if(how==="fingers")b=Array.from({length:Math.min(n,4)},(_,i)=>hand(two?80+i*120:45+i*63,62,i+1,col(i),1)+`<text x="${two?80+i*120:45+i*63}" y="122" font-size="${two?14:18}" font-family="Lilita One,Impact,sans-serif" text-anchor="middle">${esc(two?skTxt(C.list[i],10):ABCD[i])}</text>`).join("");
+ else if(how==="updown")b=kid(80,60,{pose:"up",c:"#26de81",extra:thumb(26,-8,true,"#a3cb38")})+kid(200,70,{sit:true,c:"#ff5a5f",extra:thumb(26,24,false,"#ff5a5f")})+`<text x="80" y="146" font-size="13" font-weight="800" text-anchor="middle" font-family="Nunito,sans-serif">stand: ${esc(big&&two?skTxt(C.list[0],12):"yes")}</text><text x="200" y="146" font-size="13" font-weight="800" text-anchor="middle" font-family="Nunito,sans-serif">sit: ${esc(big&&two?skTxt(C.list[1],12):"no")}</text>`;
+ else if(how==="thermo")b=[0,1,2,3,4,5].map(i=>hand(28+i*45,60,i,["#c0392b","#ff5a5f","#ff8a3d","#ffd23f","#a3cb38","#26de81"][i],.8)+`<text x="${28+i*45}" y="116" font-size="12" font-weight="800" text-anchor="middle" font-family="Nunito,sans-serif">${["lost","fuzzy","sort of","mostly","got it","teach it"][i]}</text>`).join("");
+ else if(how==="scale")b=Array.from({length:11},(_,i)=>`<rect x="${10+i*24}" y="20" width="24" height="30" fill="${i<4?"#ffd9d4":i<7?"#fff4c2":"#d4f5c6"}" stroke="${SK.ink}" stroke-width="2"/><text x="${22+i*24}" y="41" font-size="14" font-weight="900" text-anchor="middle" font-family="Nunito,sans-serif">${i}</text>`).join("")+kid(200,86,{pose:"up",extra:hand(22,-14,5,null,.5)+hand(-22,-14,3,null,.5)})+`<text x="90" y="110" font-size="13" font-weight="800" text-anchor="middle" font-family="Nunito,sans-serif">"I'm an 8: pretty sure!"</text>`;
+ else if(how==="move"){b=`<rect x="8" y="6" width="264" height="138" rx="6" fill="#f5efe4" stroke="${SK.ink}" stroke-width="3"/>`;const pos=two?[[50,40],[230,40]]:[[44,30],[236,30],[44,118],[236,118]];
+  pos.slice(0,two?2:Math.min(n,4)).forEach((p,i)=>{b+=card(p[0]-(two?40:18),p[1]-14,two?80:36,26,col(i),lab(i),two?11:18)});
+  b+=kid(120,70,{s:.7,c:SK.shirt[0]})+kid(160,74,{s:.7,c:SK.shirt[1]})+`<path d="M110 62 L64 40 M172 66 L220 42" stroke="${SK.ink}" stroke-width="2.5" stroke-dasharray="5 5" marker-end="url(#ar)"/>`}
+ else if(how==="point"){b=`<rect x="120" y="10" width="150" height="100" rx="6" fill="#fff" stroke="${SK.ink}" stroke-width="3"/>`+Array.from({length:two?2:Math.min(n,4)},(_,i)=>card(130,18+i*(two?44:22),130,two?36:18,col(i),two?skTxt(C.list[i],16):lab(i),two?11:12)).join("")+kid(60,70,{pose:"point",extra:`<path d="M32 16 L56 ${two?-34:-30}" stroke="${SK.ink}" stroke-width="2" stroke-dasharray="3 4"/>`})}
+ else if(how==="doif")b=kid(two?70:60,64,{pose:"nose"})+`<text x="${two?70:60}" y="150" font-size="13" font-weight="800" text-anchor="middle" font-family="Nunito,sans-serif">nose = ${esc(two?skTxt(C.list[0],9):"A")}</text>`+kid(two?210:140,64,{c:SK.shirt[1],pose:"hold",extra:`<path d="M-10 4 l-6 -6 M10 4 l6 -6" stroke="${SK.ink}" stroke-width="2"/>`})+`<text x="${two?210:140}" y="150" font-size="13" font-weight="800" text-anchor="middle" font-family="Nunito,sans-serif">clap = ${esc(two?skTxt(C.list[1],9):"B")}</text>`+(two?"":kid(220,64,{c:SK.shirt[2],pose:"up"})+`<text x="220" y="150" font-size="13" font-weight="800" text-anchor="middle" font-family="Nunito,sans-serif">head = C</text>`);
+ else if(how==="finger")b=hand(90,70,1,null,1.4)+`<path d="M150 40 q30 -30 50 0 t40 10" stroke="#4b8bff" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="2 8"/><text x="200" y="110" font-size="46" font-family="Lilita One,Impact,sans-serif" text-anchor="middle" fill="#4b8bff" opacity=".7">${esc(two?"✓":"B")}</text><text x="140" y="144" font-size="13" font-weight="800" text-anchor="middle" font-family="Nunito,sans-serif">write it on your palm or in the air</text>`;
+ else if(how==="click")b=`<rect x="70" y="8" width="160" height="104" rx="8" fill="#fff" stroke="${SK.ink}" stroke-width="3"/>`+Array.from({length:two?2:Math.min(n,4)},(_,i)=>card(two?82+i*74:80+i*36,two?40:46,two?66:32,40,col(i),two?skTxt(C.list[i],8):lab(i),two?11:16)).join("")+kid(40,74,{pose:"point"})+`<circle cx="${two?115:96}" cy="60" r="10" fill="none" stroke="#ff5a5f" stroke-width="3"/>`;
+ return `<svg viewBox="0 0 ${W} ${H+6}" class="sketch" role="img" aria-label="${esc(OTR_SHORT[how]||how)}"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="${SK.ink}"/></marker></defs>${b}</svg>`}
+function whoSketch(w){let b="";
+ if(w==="all")b=[0,1,2,3].map(i=>kid(36+i*70,64,{c:SK.shirt[i],pose:"up",mouth:"open",s:.9})).join("");
+ else if(w==="combo")b=kid(40,64,{s:.85})+kid(90,64,{c:SK.shirt[1],s:.85,mouth:"open"})+`<path d="M52 30 q14 -16 26 0" stroke="${SK.ink}" stroke-width="2" fill="none"/>`+kid(190,64,{c:SK.shirt[2],s:.85,mouth:"open"})+kid(240,64,{c:SK.shirt[3],s:.85})+`<path d="M202 30 q14 -16 26 0" stroke="${SK.ink}" stroke-width="2" fill="none"/>`;
+ else b=[0,1,3].map(i=>kid(36+i*70,70,{c:"#cfd8dc",s:.8})).join("")+`<circle cx="176" cy="58" r="44" fill="#ffd60a" opacity=".55"/>`+kid(176,58,{c:SK.shirt[1],pose:"one",mouth:"open"});
+ return `<svg viewBox="0 0 280 130" class="sketch sm" aria-hidden="true">${b}</svg>`}
+const OTR_GROUPS=[["Say it",["speak","silent","sign"]],["Hold it up",["cards","fingers","updown","thermo","scale"]],["Move or point",["move","point","doif"]],["Write it",["write","finger"]],["On the screen",["click"]]];
+const OTR_SHORT={speak:"Say it out loud",silent:"Silently, then tell a partner",sign:"Sign it",cards:"Response cards",fingers:"Hold up fingers (1 = A, 2 = B)",updown:"Thumbs / stand or sit",thermo:"Fist to five",scale:"0 to 10 scale",move:"Move to a corner",point:"Point to it",doif:"Do an action",write:"Whiteboard",finger:"Finger-write",click:"Tap the screen"};
+const OTR_WHOX=[["all","Everyone","All-Go: the whole class answers at the same time."],["combo","Partners or groups","Combo: talk it over first, then answer together."],["solo","One student","Solo: one student answers, a classmate says it again."]];
+/* which ways fit each "who answers" choice */
+const OTR_FOR={speak:["all","combo","solo"],silent:["all","combo"],sign:["all","solo"],cards:["all","combo"],fingers:["all","solo"],updown:["all"],thermo:["all","solo"],scale:["all","solo"],move:["all","combo"],point:["all","solo"],doif:["all"],write:["all","combo","solo"],finger:["all","solo"],click:["combo","solo"]};
+function otrFits(k,w){return (OTR_FOR[k]||[]).includes(w||OTR.who)}
+/* ---------- which ways to answer fit THIS activity ----------
+   A way only shows when it works for every question in the activity:
+   thumbs / stand or sit = 2 answers only; fingers = up to 5; actions and
+   corners = up to 4; letter cards = up to 6. Fist to five and 0 to 10 show how
+   sure students are, so they are for lesson check-ins and open activities,
+   not for picking an answer. */
+const ACTS=["Touch your nose","Clap once","Pat your head","Stay still"];
+function ctxOf(g,l){if(!g)return {k:"lesson"};
+ if(g.ty==="sort"){const n=g.bins.length;return {k:"choice",c:[n],max:n,two:n===2}}
+ if(g.ty==="quiz"){const c=[...new Set(g.items.map(d=>d.o.length+(l?(EXA[xKey(l,g,d.s)]||[]).length:0)))],max=Math.max(...c);return {k:"choice",c,max,two:max===2}}
+ if(g.ty==="move")return {k:"stand",c:[2],max:2,two:true};
+ return {k:"open"}}
+const WF0={speak:()=>1,silent:()=>1,sign:()=>1,write:()=>1,finger:()=>1,point:()=>1,click:()=>1,
+ cards:x=>x.k!=="choice"||x.max<=6,fingers:x=>x.k==="lesson"||x.k==="choice"&&x.max<=5,updown:x=>x.k==="lesson"||x.k==="choice"&&x.two,
+ doif:x=>x.k==="lesson"||x.k==="choice"&&x.max<=4,move:x=>x.k==="lesson"||x.k==="choice"&&x.max<=4,thermo:x=>x.k!=="choice",scale:x=>x.k!=="choice"};
+/* Stand or Sit is answered by standing or sitting (or thumbs), nothing else */
+const WF=Object.fromEntries(Object.entries(WF0).map(([k,f])=>[k,x=>x.k==="stand"?k==="updown":f(x)]));
+function wayWhy(k,x){if(x.k==="open")return "this activity has no set answers to pick from";if(x.k==="stand")return "this game is answered by standing or sitting";
+ return {updown:"only for activities with 2 answers",fingers:"only up to 5 answers",doif:"only up to 4 answers",move:"only up to 4 answers",cards:"only up to 6 answers",thermo:"shows how sure students are, not which answer they pick",scale:"shows how sure students are, not which answer they pick"}[k]||""}
+function CTX(){return ctxOf(OG.g,OG.l)}
+function wayOK(k,x){return otrFits(k)&&!!WF[k](x||CTX())}
+/* the way this activity actually uses: the teacher's pick if it fits, otherwise the closest one that does */
+function HOW(x){x=x||CTX();if(wayOK(OTR.how,x))return OTR.how;return ["cards","fingers","point","speak","write","updown"].find(k=>wayOK(k,x))||(x.k==="stand"?"updown":"speak")}
+function orList(a){return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" or "+a[a.length-1]}
+function ctxName(x){return x.k==="open"||x.k==="stand"?"this activity":x.two?"this activity (2 answers)":"this activity ("+x.max+" answers)"}
+function otrFix(){if(!otrFits(OTR.how)){const k=OTR_GROUPS.flatMap(g=>g[1]).find(k=>otrFits(k));if(k)OTR.how=k}}
+otrFix();
+function otrWays(attr,x){x=x||CTX();const h=HOW(x),all=OTR_GROUPS.flatMap(g=>g[1]),hid=all.filter(k=>otrFits(k)&&!WF[k](x));
+ return OTR_GROUPS.map(([g,ks])=>[g,ks.filter(k=>otrFits(k)&&WF[k](x))]).filter(y=>y[1].length).map(([g,ks])=>`<div class="ogrp"><span>${g}</span><div class="oskg">${ks.map(k=>`<button class="osk${h===k?" on":""}" ${attr}="${attr==="data-otr"?"how:"+k:k}" aria-pressed="${h===k}">${otrSketch(k,false)}<span>${OTR_SHORT[k]}</span></button>`).join("")}</div></div>`).join("")+
+ (hid.length?`<p class="ocred ohid"><b>Not shown for ${esc(ctxName(x))}:</b> ${hid.map(k=>esc(OTR_SHORT[k])+" ("+esc(wayWhy(k,x))+")").join("; ")}.</p>`:"")}
+/* ---------- one student at a time: ways to pick ---------- */
+const OTR_PICKS=[["random","Random, no repeats","Everyone gets a turn before anyone goes twice."],["any","Random, anyone","Any student can come up, even twice."],["order","In order","Go down the class list, one after another."],["volunteer","Volunteers","Hands up. Tap the name of the student you call on."],["piece","Talking piece","Pass an object around. Only the holder talks."],["number","Pick a number","No names. Count off, then a number is picked."]];
+function roster(){const n=otrNames();return n.length?n:Array.from({length:Math.max(2,+OTR.size||20)},(_,i)=>"Student "+(i+1))}
+function pickNow(){const R=roster();let who="",pool;
+ if(OTR.pick==="random"){pool=R.filter(x=>!OTR.used.includes(x));if(!pool.length){OTR.used=[];pool=R.slice()}who=pool[Math.floor(Math.random()*pool.length)];OTR.used.push(who)}
+ else if(OTR.pick==="any")who=R[Math.floor(Math.random()*R.length)];
+ else if(OTR.pick==="order"||OTR.pick==="piece"){who=R[(OTR.idx||0)%R.length];OTR.idx=(OTR.idx||0)+1;if(!OTR.used.includes(who))OTR.used.push(who)}
+ else if(OTR.pick==="number")who="Number "+(1+Math.floor(Math.random()*Math.min(R.length,6)));
+ otrSave();return who}
+function pickerBox(){const R=roster(),done=OTR.used.filter(x=>R.includes(x)).length,mode=OTR_PICKS.find(x=>x[0]===OTR.pick)||OTR_PICKS[0];
+ const btn=OTR.pick==="volunteer"?"":`<button class="btn opbtn" data-opk="1">${OTR.pick==="order"?"Next student":OTR.pick==="piece"?"Pass the talking piece":OTR.pick==="number"?"Pick a number":"Pick a student"}</button>`;
+ return `<div class="opick"><div class="ophead"><b>${esc(mode[1])}</b>${OTR.pick==="number"?"":`<span class="ocount">${done} of ${R.length} have had a turn</span>`}</div>
+ <div class="opname" id="opName" aria-live="polite">${OTR_LAST?esc(OTR_LAST):OTR.pick==="volunteer"?"Hands up! Tap who answers.":OTR.pick==="piece"?"Start with whoever holds the piece.":"Ready"}</div>
+ <div class="otools">${btn}${OTR.pass?`<button class="oc" data-opass="1">Pass</button><button class="oc" data-ofriend="1">Phone a friend</button>`:""}<button class="oc" data-oreset="1">Start over</button></div>
+ ${OTR.pick==="number"?"":`<details class="oplist"${OTR.pick==="volunteer"?" open":""}><summary>Class list (tap a name to call on them)</summary><div>${R.map(n=>`<button class="ochip${OTR.used.includes(n)?" did":""}" data-oname="${esc(n)}">${esc(n)}</button>`).join("")}</div></details>`}</div>`}
+function showPick(name,spin){const el=$("#opName");if(!el)return;if(!spin){el.textContent=name;el.classList.add("pop");return}
+ const R=roster();let i=0;el.classList.remove("pop");const t=setInterval(()=>{el.textContent=R[Math.floor(Math.random()*R.length)];if(++i>12){clearInterval(t);el.textContent=name;el.classList.add("pop");const o=V().querySelector(".otr");if(o){const c=o.querySelector(".ocount");if(c){const RR=roster();c.textContent=OTR.used.filter(x=>RR.includes(x)).length+" of "+RR.length+" have had a turn"}o.querySelectorAll(".ochip").forEach(b=>b.classList.toggle("did",OTR.used.includes(b.dataset.oname)))}}},70)}
+let OTR_LAST="";
+let OTR_STEPQ=()=>"";
+function otrModal(){let m=document.getElementById("omod");if(!OTR.open){if(m)m.remove();return}
+ otrPanel();const who=OTR_WHOX.find(x=>x[0]===OTR.who)||OTR_WHOX[0];
+ const html=`<div class="ombox otr" role="dialog" aria-modal="true" aria-labelledby="omh"><div class="omtop"><h2 id="omh">Set up how students answer</h2><button class="btn" data-otrtoggle="1">Done</button></div>
+ <div class="omgrid"><div class="omq">${OTR_STEPQ()}</div><aside class="omprev"><b>Preview</b><div class="osum"><span class="otag">${esc(who[1])}</span><span class="otag">${esc(OTR_SHORT[HOW()]||"")}</span></div><div class="oview">${otrSketch(HOW(),true)}</div><div class="osay"><small>Read to the class</small><p>${esc(otrPrompt())}</p></div></aside></div></div>`;
+ if(!m){m=document.createElement("div");m.id="omod";m.className="omodal";document.body.appendChild(m);m.addEventListener("click",e=>{if(e.target===m){OTR.open=false;otrModal()}})}
+ const sc=m.querySelector(".omq")?m.querySelector(".omq").scrollTop:0;m.innerHTML=html;m.querySelector(".omq").scrollTop=sc}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&OTR.open){OTR.open=false;otrModal()}});
+function otrPanel(){const who=OTR_WHOX.find(x=>x[0]===OTR.who)||OTR_WHOX[0];
+ const cardsLink=OG.l&&OG.g&&OG.g.ty!=="move"?`<button class="oc" data-go="l${OG.l.n}-cards-${OG.g.id}">Cards for this activity</button>`:OG.l?`<button class="oc" data-go="l${OG.l.n}-cards">Cards for this lesson</button>`:"";
+ OTR_STEPQ=()=>stepq;
+ const stepq=`<h5>1. Who answers?</h5><div class="owho">${OTR_WHOX.map(([v,t,d])=>`<button class="owc${OTR.who===v?" on":""}" data-otr="who:${v}" aria-pressed="${OTR.who===v}">${whoSketch(v)}<span><b>${t}</b><small>${d}</small></span></button>`).join("")}</div>
+  ${OTR.who==="solo"?`<h5>How do you pick the student?</h5><div class="opgrid">${OTR_PICKS.map(([v,t,d])=>`<button class="owc opc${OTR.pick===v?" on":""}" data-otr="pick:${v}" aria-pressed="${OTR.pick===v}"><span><b>${t}</b><small>${d}</small></span></button>`).join("")}</div>
+  <div class="opset"><label class="onames"><span>Class names (one per line). Leave blank to use numbers.</span><textarea id="otrNames" rows="4">${esc(OTR.names)}</textarea></label>
+  <div><label class="onames"><span>Class size (when no names)</span><input id="otrSize" type="number" min="2" max="60" value="${+OTR.size||20}"></label>
+  <label class="ock"><input type="checkbox" id="otrPass" ${OTR.pass?"checked":""}> Students can say "Pass" or "Phone a friend"</label></div></div>`:""}
+  <h5>2. How ${OTR.who==="solo"?"does the student":OTR.who==="combo"?"do the partners or groups":"does everyone"} show the answer?</h5><p class="ocred" style="margin:0 0 4px">Only the ways that fit "${esc(who[1])}" are shown.</p>${otrWays("data-otr")}
+  <h5>Cards to print</h5><div class="otools">${cardsLink}<button class="oc" data-go="cards">Card library</button><button class="oc" data-go="otr-cards">Response card set</button></div>
+  <p class="ocred">Ways to respond adapted from the OTR Mini Poster by the St. Croix River Education District (CC BY-NC-SA 4.0).</p>`;
+ return `<div class="otr noprint">
+ <section class="obox oset" aria-label="Set up how students answer">
+  <div class="otrhead"><b>How students answer</b><button class="oc ochg" data-otrtoggle="1" aria-haspopup="dialog">Change</button></div>
+  <p class="otip">Pick once and it carries into every game. Only ways that fit the open activity are offered.</p>
+  <div class="osum"><span class="olab">Who:</span><span class="otag">${esc(who[1])}</span><span class="olab">How:</span><span class="otag">${esc(OTR_SHORT[HOW()]||"")}</span></div>
+ </section>
+ ${OG.g?"":OTR.who==="solo"?`<section class="obox odemo" aria-label="Pick a student">${pickerBox()}</section>`:""}
+ ${OG.g?`<section class="obox odemo" aria-label="Show the class">
+  <div class="otrhead"><b>Show the class</b></div>${OG.g&&HOW()!==OTR.how?`<p class="oswap">You picked "${esc(OTR_SHORT[OTR.how]||"")}". It doesn't fit ${esc(ctxName(CTX()))}, so this one uses "${esc(OTR_SHORT[HOW()])}". Your pick comes back on activities where it fits.</p>`:""}
+  <div class="oview"><small>What it looks like</small>${otrSketch(HOW(),true)}</div>
+  <div class="osay"><small>Read to the class</small><p id="otrSay">${esc(otrPrompt())}</p></div>
+  <div class="otools"><button class="oc" data-otrthink="5">Think time (5 sec)</button>${OTR.who==="combo"?`<button class="oc" data-otrpair="1">New partners</button>`:""}</div>
+  <div id="otrOut" class="otrout" hidden></div>
+  ${OTR.who==="solo"?pickerBox():""}
+ </section>`:""}</div>`}
+function otrMount(){const v=V();if(!v)return;
+ const m=(location.hash||"").match(/^#l(\d+)-(\w+)$/),sec=v.querySelector("section.card");
+ const l=m&&LN(+m[1]),g=l&&l.g.concat(EXTRA).find(x=>x.id===m[2]);
+ if(!g||!sec||["sheet","cards","res"].includes(g.ty))return;OG={l,g};OG.shown=g.ty==="quiz"?sec.querySelectorAll(".opts .opt").length:0;
+ if(!sec.querySelector(".otr")){sec.classList.add("hasotr");sec.insertAdjacentHTML("afterbegin",otrPanel())}
+ const how=HOW(),opts=[...sec.querySelectorAll(".opts .opt")],bins=[...sec.querySelectorAll(".bins .opt")];
+ OG.shown=g.ty==="quiz"&&opts.length?opts.length:0;
+ const say=sec.querySelector("#otrSay");if(say)say.textContent=otrPrompt();
+ const isq=opts.length>0,list=isq?opts:bins,n=list.length,two=n===2;
+ const tag=i=>how==="cards"?(!isq&&two?(i?"Red card":"Green card"):ABCD[i]):how==="updown"&&two?(i?"Sit / thumbs down":"Stand / thumbs up"):how==="move"?(!isq&&two?(i?"Right side":"Left side"):"Corner "+ABCD[i]):how==="doif"?ACTS[i]:how==="fingers"?(i+1)+" finger"+(i?"s":""):["finger","point","write","sign"].includes(how)&&(isq||!two)?ABCD[i]:"";
+ list.forEach((b,i)=>{const t=b.querySelector(".abcd");if(t)t.remove();const lab=tag(i)||"";if(lab)b.insertAdjacentHTML("afterbegin",`<span class="abcd${lab.length>1?" tag":""}" style="${lab.length>1?"":"background:"+ABCDC[i%6]}">${esc(lab)}</span>`)})}
+function otrAfterChange(){const o=V().querySelector(".otr");if(o)o.outerHTML=otrPanel();otrMount();otrModal()}
+let otrTimer=null;
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t||!t.closest(".otr"))return;
+ const out=()=>{const o=$("#otrOut");o.hidden=false;return o};
+ if(t.dataset.otr){const [k,v]=t.dataset.otr.split(":");OTR[k]=v;if(k==="who")otrFix();otrSave();otrAfterChange();e.stopPropagation();return}
+ if(t.dataset.otrtoggle){OTR.open=!OTR.open;otrSave();otrAfterChange();return}
+ if(t.dataset.otrthink){clearInterval(otrTimer);let n=+t.dataset.otrthink;const o=out();o.innerHTML=`<span class="big">${n}</span> Think quietly...`;
+  otrTimer=setInterval(()=>{n--;if(n>0)o.innerHTML=`<span class="big">${n}</span> Think quietly...`;else{clearInterval(otrTimer);o.innerHTML=`<span class="big">Go!</span> ${esc(otrPrompt().split(". ")[0])}.`}},1000);return}
+ if(t.dataset.otrpick){const ns=otrNames(),o=out();o.innerHTML=ns.length?`<span class="big">${esc(ns[Math.floor(Math.random()*ns.length)])}</span> answers. Then someone says it again in their own words.`:`<span class="big">#${1+Math.floor(Math.random()*24)}</span> answers (add class names under Change to pick by name).`;return}
+ if(t.dataset.otrpair){out().innerHTML=`<span class="big">Find a partner</span> ${OTR_PAIR[Math.floor(Math.random()*OTR_PAIR.length)]}.`;return}
+});
+document.addEventListener("change",e=>{const id=e.target.id;
+ if(id==="otrNames"){OTR.names=e.target.value;otrSave();otrAfterChange()}
+ else if(id==="otrSize"){OTR.size=Math.max(2,Math.min(60,+e.target.value||20));otrSave();otrAfterChange()}
+ else if(id==="otrPass"){OTR.pass=e.target.checked;otrSave();otrAfterChange()}});
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t||!t.closest(".opick"))return;
+ if(t.dataset.opk){OTR_LAST=pickNow();showPick(OTR_LAST,OTR.pick==="random"||OTR.pick==="any"||OTR.pick==="number");return}
+ if(t.dataset.oname){const n=t.dataset.oname;if(!OTR.used.includes(n))OTR.used.push(n);otrSave();OTR_LAST=n;t.classList.add("did");showPick(n,false);const c=t.closest(".opick").querySelector(".ocount");if(c){const R=roster();c.textContent=OTR.used.filter(x=>R.includes(x)).length+" of "+R.length+" have had a turn"}return}
+ if(t.dataset.opass){if(OTR_LAST&&OTR.pick==="random"){OTR.used=OTR.used.filter(x=>x!==OTR_LAST)}OTR_LAST=pickNow();showPick(OTR_LAST,OTR.pick!=="order"&&OTR.pick!=="piece");return}
+ if(t.dataset.ofriend){if(!OTR_LAST)return;const R=roster().filter(x=>x!==OTR_LAST);const f=R[Math.floor(Math.random()*R.length)];const el=$("#opName");el.textContent=OTR_LAST+" + friend: "+f;el.classList.add("pop");return}
+ if(t.dataset.oreset){OTR.used=[];OTR.idx=0;OTR_LAST="";otrSave();otrAfterChange();return}
+});
+new MutationObserver(()=>{otrMount()}).observe(document.getElementById("view"),{childList:true});
+
+/* printable response card set (#otr-cards), like the OTR Classroom Kit ringlets */
+function otrCards(){crumbs();const card=(txt,bg,sub)=>`<div class="rcard" style="background:${bg}"><b>${txt}</b>${sub?`<small>${sub}</small>`:""}</div>`;
+ V().innerHTML=`<section class="card"><h2>Response card set</h2><p class="lede">Print on card stock, cut, laminate and put on a ring for each student. Back-to-back pairs print next to each other.</p><div class="row noprint"><button class="btn" onclick="print()">Print</button></div>
+ <h3 class="lsec">A B C D</h3><div class="rgrid">${ABCD.slice(0,4).map((a,i)=>card(a,ABCDC[i])).join("")}</div>
+ <h3 class="lsec">Yes / No</h3><div class="rgrid">${card("Yes","#26de81")}${card("No","#ff5a5f")}</div>
+ <h3 class="lsec">True / False</h3><div class="rgrid">${card("True","#26de81")}${card("False","#ff5a5f")}</div>
+ <h3 class="lsec">Thumbs</h3><div class="rgrid">${card(UP,"#a3cb38","Thumbs up")}${card(DN,"#ff8a3d","Thumbs down")}</div>
+ <h3 class="lsec">How sure am I? 0 to 10</h3><div class="rscale">${Array.from({length:11},(_,i)=>`<span>${i}</span>`).join("")}</div></section>`}
+
+/* ---------- Warm-ups, partner routines and closings ----------
+   Ideas from the OTR Slide Template Menu (St. Croix River Education District,
+   CC BY-NC-SA 4.0), rewritten for PATHS lessons and filled in with each lesson's
+   big question, words and games. Open one with #l12-r-tps. */
+function lwords(l){const w=new Set();l.t.split(/,| and | or /i).map(s=>s.trim()).filter(s=>s&&s.length<22).forEach(s=>w.add(s));l.g.forEach(x=>{if(x.ty==="sort")x.bins.forEach(b=>w.add(b[0]))});return [...w].slice(0,8)}
+function lstatement(l){const x=l.g.find(x=>x.ty==="sort"&&x.bins.length===2);if(x){const d=x.items[Math.floor(x.items.length/2)];return `${d[0]} That is "${x.bins[0][0]}."`}return `I know a lot about ${l.t.toLowerCase()}.`}
+function lquiz(l){const x=l.g.find(x=>x.ty==="quiz"&&x.items.some(d=>d.o.length>=3));if(!x)return null;const d=x.items.find(d=>d.o.length>=3);return {s:d.s,o:fixedOrder(d.o,d.s).slice(0,4)}}
+const ROUT=[
+ {id:"whip",when:"Welcome",t:"Two-Word Whip Around",time:60,steps:l=>["Think of two words that tell how you are feeling today.","A volunteer starts and picks which way we go around the circle.","It is OK to say \"Pass.\"","Talk about it: did you hear any feelings that were the same?"]},
+ {id:"greet",when:"Welcome",t:"Greeting Frenzy",time:60,steps:l=>["When the timer starts, greet as many classmates as you can.","Look at them, say their name, and pick a greeting: wave, high five, elbow bump, or hand on your heart.","If moving is hard, stay in your spot. Classmates will come to you.","Talk about it: how does your body feel now?"]},
+ {id:"fist",when:"Welcome",t:"Fist to Five Check-in",time:0,way:"thermo",steps:l=>["Show how you are feeling on one hand.","Fist = I am having a hard time. 1 = not great. 2 = a little off. 3 = OK. 4 = good. 5 = great!","Look around. If someone has a low number, how could we help?"]},
+ {id:"tps",when:"During",t:"Think-Pair-Share",time:30,steps:l=>["Think by yourself: "+l.q,"When I say \"Pair,\" turn to your partner. Take turns sharing.","A few pairs share with the whole class."]},
+ {id:"corners",when:"During",t:"Four Corners",time:0,way:"move",steps:l=>{const q=lquiz(l);return q?["Listen: "+q.s,...q.o.map((o,i)=>`Corner ${ABCD[i]}: ${o}`),"Move to your corner. Talk with your corner: why did you pick it?","Each corner shares out."]:["Each corner of the room is one answer.","Move to your corner and talk about why you picked it.","Each corner shares out."]}},
+ {id:"bar",when:"During",t:"Human Bar Graph",time:0,way:"move",steps:l=>["Listen to this: "+lstatement(l),"Make a line in front of the sign you agree with: Strongly agree, Agree a little, Disagree a little, Strongly disagree.","What do you notice about our lines? Why did you pick your line?"]},
+ {id:"agree",when:"During",t:"Agreement Fingers",time:0,way:"fingers",steps:l=>["Listen to this: "+lstatement(l),"Show how much you agree: 1 finger = strongly disagree, 2 = disagree, 3 = not sure, 4 = agree, 5 = strongly agree.","Ask a 1 and a 5 to tell us why."]},
+ {id:"act",when:"During",t:"Acting Challenge",time:120,steps:l=>["Find a partner or small group.","I will give your group one of these: "+lwords(l).join(", ")+".","Act it out without saying the word. Use your face and body, like charades.","The class guesses your word."]},
+ {id:"draw",when:"During",t:"Quick Draw or Quick Write",time:120,way:"write",steps:l=>["Get your paper or whiteboard.","Draw or write your answer: "+l.q,"It is not an art contest!","Share with a partner, or hold it up when I say \"Boards up!\""]},
+ {id:"roulette",when:"During",t:"Speaker Roulette",time:0,steps:l=>["Count off 1, 2, 3, 4 in your group. Every group needs every number.","Talk about it in your group: "+l.q,"I will pick a random number. That number shares for the group."],pick:4},
+ {id:"rotate",when:"During",t:"Partner Rotation",time:60,steps:l=>["Make two circles (or two lines) facing each other.","Talk with the partner in front of you: "+l.q,"When I say \"Rotate,\" the outside circle moves one step. Talk with your new partner."]},
+ {id:"serve",when:"During",t:"Serve and Return",time:0,steps:l=>["Talk with a partner about: "+l.q,"Build on it: \"That reminds me of...\" or \"I agree, because...\"","Say it back: \"So you think...\"","Ask more: \"Can you tell me more about...?\""]},
+ {id:"bucket",when:"During",t:"Bucket Ball",time:0,steps:l=>["Write your answer on a piece of paper: "+l.q,"Crumple it up.","Stay in your seat and try to make it in the bucket.","I will read the papers that make it in!"]},
+ {id:"curious",when:"Closing",t:"I Am Curious...",time:60,steps:l=>["Finish this sentence on a sticky note: \"I am curious about...\"","Share with a partner or stick it on the board.","Put your name on it so I can use it next time."]},
+ {id:"learned",when:"Closing",t:"One Thing I Learned",time:60,steps:l=>["Finish this sentence: \"One thing I learned about "+l.t.toLowerCase()+" is...\"","Share with a partner, or stick it on the board.","Pass it right three times and read your classmates' notes."]},
+ {id:"nextstep",when:"Closing",t:"Next Time I Will...",time:60,steps:l=>["Think about: "+l.q,"Finish this sentence: \"Next time I will...\"","Share with a partner."]},
+ {id:"relay",when:"Closing",t:"Time-Limit Relay",time:60,steps:l=>["Think of something you learned or liked today.","Raise your hand when you are ready.","When the timer starts, see how many classmates can share before it ends!"]},
+ {id:"thermo",when:"Closing",t:"Learning Thermometer",time:0,way:"thermo",steps:l=>["How well do you understand "+l.t.toLowerCase()+"? Hold up fingers.","1 = I'm lost. 2 = It's fuzzy. 3 = I mostly get it. 4 = I got it. 5 = I could teach it to a friend!"]}
+];
+function routineCard(l,r,i){const T=UT[l.u.n]||UT[1],c=T.pal[(i+l.n)%T.pal.length],rr=(((i+l.n)*37)%7-3)*.8;
+ return `<button class="lk" data-go="l${l.n}-r-${r.id}" style="--c:${c};--r:${rr}deg;animation-delay:${i*.04}s"><span class="n">${T.look==="notebook"?i+1:r.when}</span><h4>${esc(r.t)}</h4><p>${esc(r.steps(l)[0])}</p><div class="meta">${r.time?fmtT(r.time):"Whole class"}</div></button>`}
+function fmtT(s){return s>=3600?Math.floor(s/3600)+" hr "+Math.round(s%3600/60)+" min":s>=60?Math.round(s/60)+" min":s+" sec"}
+function routineView(l,r){crumbs(l,{t:r.t,ty:"res"});redraw=null;const T=UT[l.u.n]||UT[1],steps=r.steps(l); const i=ROUT.indexOf(r),same=ROUT.filter(x=>x.when===r.when),k=same.indexOf(r),nx=same[k+1];
+ V().innerHTML=`<section class="card rslide" id="rslide" style="background:${T.bg};color:#13201f"><span class="chip">${esc(r.when)} · Lesson ${l.n}: ${esc(l.t)}</span><h2 style="font-size:clamp(34px,6vw,58px);margin:8px 0 12px">${esc(r.t)}</h2>
+ <ol class="rsteps">${steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol><span class="art" aria-hidden="true">${T.art}</span>
+ <div class="row noprint" style="margin-top:14px">${r.time?`<button class="btn" data-rtimer="${r.time}">Start timer: ${fmtT(r.time)}</button>`:""}<button class="btn" data-otrthink="5">Think time: 5 seconds</button>${r.pick?`<button class="btn" data-rpick="${r.pick}">Pick a number</button>`:""}<button class="btn ghost" data-rfull="1">Show on the big screen</button>${nx?`<button class="btn ghost" data-go="l${l.n}-r-${nx.id}">Next idea: ${esc(nx.t)}</button>`:""}<button class="btn ghost" data-go="l${l.n}">Back to the lesson</button></div>
+ <div id="rOut" class="otrout"></div><p class="note" style="font-size:12px;color:#2a3534">Idea adapted from the OTR Slide Template Menu by the St. Croix River Education District (CC BY-NC-SA 4.0).</p></section>`}
+let rTimer=null;
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t||!t.closest(".rslide"))return;const o=$("#rOut");
+ if(t.dataset.rtimer){clearInterval(rTimer);let n=+t.dataset.rtimer;const show=()=>o.innerHTML=`<span class="big">${n>=60?Math.floor(n/60)+":"+("0"+n%60).slice(-2):n}</span>`;show();rTimer=setInterval(()=>{n--;if(n>0)show();else{clearInterval(rTimer);o.innerHTML='<span class="big">Time!</span>'}},1000);return}
+ if(t.dataset.otrthink){clearInterval(rTimer);let n=5;o.innerHTML=`<span class="big">${n}</span> Think quietly...`;rTimer=setInterval(()=>{n--;if(n>0)o.innerHTML=`<span class="big">${n}</span> Think quietly...`;else{clearInterval(rTimer);o.innerHTML='<span class="big">Go!</span>'}},1000);return}
+ if(t.dataset.rpick){o.innerHTML=`<span class="big">Number ${1+Math.floor(Math.random()*+t.dataset.rpick)}</span> shares for the group.`;return}
+ if(t.dataset.rfull){const el=$("#rslide");try{document.fullscreenElement?document.exitFullscreen():(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch(x){}return}
+});
+
+/* ---------- routing ---------- */
+function route(){
+ const h=(location.hash||"").slice(1),mu=h.match(/^u(\d+)(?:-(\w+))?$/);
+ if(h==="otr-cards"){otrCards();window.scrollTo(0,0);return}
+ if(h==="help"){helpPage();if(!TOUR.on)window.scrollTo(0,0);return}
+ const mr=h.match(/^l(\d+)-r-(\w+)$/);if(mr){const l=LN(+mr[1]),r=ROUT.find(x=>x.id===mr[2]);if(l&&r){try{speechSynthesis.cancel()}catch(e){}routineView(l,r);window.scrollTo(0,0);return}}
+ if(h==="cards"){crumbs();const l0=(cur&&cur.lib&&cur.l)||L[0];cur={l:l0,g:{t:"Card library",d:"Every cue and response card for every lesson, in one place. Pick a lesson and how students will answer."},only:null,from:null,lib:true,resp:true,cue:true,ss:false,sz:"4",ans:false};drawCardsPage();window.scrollTo(0,0);return}
+ if(mu){const u=PE.find(x=>x.n===+mu[1]);if(u){try{speechSynthesis.cancel()}catch(e){}unit(u,mu[2]);window.scrollTo(0,0);return}}
+ const m=h.match(/^l(\d+)(?:-(\w+))?(?:-(\w+))?$/),l=m&&LN(+m[1]);
+ try{speechSynthesis.cancel()}catch(e){}
+ if(!l){home();return}
+ const g=m[2]&&l.g.concat(EXTRA).find(x=>x.id===m[2]);
+ if(!g){lesson(l);window.scrollTo(0,0);return}
+ ({quiz:play,sort:play,maker,bag:bagView,echo,disc,first,move,sheet,cards,res:resView})[g.ty](l,g,m[3]&&l.g.concat(EXTRA).find(x=>x.id===m[3]));
+ window.scrollTo(0,0);
+}
+document.addEventListener("click",e=>{
+ document.querySelectorAll(".pmenu[open]").forEach(d=>{if(!d.contains(e.target))d.open=false});
+ if(e.target.classList&&e.target.classList.contains("modal")){e.target.classList.remove("on");if(e.target.id==="wel"){store.set("seen",1);return}if(e.target.id==="adm")adClose();else (redraw||route)();return}
+ if(AD.edit&&!e.target.closest(".modal")&&!e.target.closest(".crumbs")&&!e.target.closest(".say")){const k=e.target.closest("[data-k]");if(k){e.preventDefault();openPic(k.dataset.k);return}}
+ const t=e.target.closest("button");if(!t)return;
+ if(t.dataset.jump){const el=document.getElementById(t.dataset.jump);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});t.parentNode.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b===t));return}
+ if(t.dataset.act==="readall"){readAll(t);return}
+ if(t.dataset.act==="trysp"){speak("This is how fast I will read.");return}
+ if(t.dataset.rate){setRate(t.dataset.rate);return}
+ if(t.dataset.fo){setFO(t.dataset.fo);return}
+ if(t.dataset.act==="xadd"){addExtra();return}
+ if(t.dataset.xdel!==undefined){delExtra(+t.dataset.xdel);return}
+ if(t.dataset.csz){cur.sz=t.dataset.csz;drawCardsPage();return}
+ if(t.dataset.cway){OTR.how=t.dataset.cway;otrSave();drawCardsPage();return}
+ if(t.dataset.cwho){OTR.who=t.dataset.cwho;otrFix();otrSave();drawCardsPage();return}
+ if(t.dataset.go!==undefined){const h=t.dataset.go;if(t.dataset.again&&location.hash.slice(1)===h)route();else location.hash=h;return}
+ if(t.dataset.say!==undefined){speak(t.dataset.say);return}
+ if(t.dataset.pick!==undefined){stopRead();pick(+t.dataset.pick);return}
+ if(t.dataset.cat){cur.cat=t.dataset.cat;cur.st=ST[cur.cat][0];prev();drawMaker(...curLG());return}
+ if(t.dataset.st){cur.st=t.dataset.st;prev();drawMaker(...curLG());return}
+ if(t.dataset.idea){addBag(t.dataset.idea);drawBag();return}
+ if(t.dataset.del!==undefined){bag.splice(+t.dataset.del,1);store.set("bag",bag);drawBag();return}
+ if(t.dataset.w){tapW(t.dataset.w,t);return}
+ if(t.dataset.cnt){const D=cur.D,k=t.dataset.cnt;D[k]=Math.max(0,D[k]+ +t.dataset.d);$("#"+k).textContent=D[k];saveDisc();return}
+ if(t.dataset.rps){rpsPlay(t.dataset.rps);return}
+ const a=t.dataset.act;
+ if(a==="tour"||a==="weltour"){$("#wel").classList.remove("on");store.set("seen",1);tourStart();return}
+ if(a==="weloff"){$("#wel").classList.remove("on");store.set("seen",1);return}
+ if(a==="hidestart"){store.set("hidestart",true);route();return}
+ if(a==="showstart"){store.set("hidestart",false);route();return}
+ if(a==="adopen"){adOpen();return}
+ if(a==="adclose"){adClose();return}
+ if(a==="piclose"){$("#pim").classList.remove("on");(redraw||route)();return}
+ if(a==="pirm"){delete PICS[PK];savePics();drawPrev();return}
+ if(a==="pcopy"){copy(JSON.stringify(PICS),t);return}
+ if(a==="prestore"){try{const o=JSON.parse($("#pin").value);Object.assign(PICS,o);$("#pnote").textContent=savePics()?`Restored ${Object.keys(o).length} pictures.`:"Not enough space on this device for all of them."}catch(err){$("#pnote").textContent="That backup couldn't be read. Copy it again and paste the whole thing."}return}
+ if(a==="next"){cur.i++;cur.i<cur.items.length?step():finish()}
+ else if(a==="addbag"){const txt=prev();if(cur.end&&cur.end.trim()){addBag(txt);$("#msg").textContent="Added! It's in the Student of the Week bag (Lesson 3).";cur.end="";$("#end").value="";prev()}else $("#msg").textContent="Finish the compliment first."}
+ else if(a==="addc"){if(addBag($("#nc").value)){$("#nc").value="";drawBag()}}
+ else if(a==="copybooks"){const l=LN(+location.hash.match(/^#l(\d+)/)[1]);copy(`Lesson ${l.n}: ${l.t} - books\n`+(RES[l.n].books||[]).map(b=>"- "+b[0]+(b[1]?" by "+b[1]:"")+(b[2]?" ("+YT(b[2])+")":"")).join("\n"),t)}
+ else if(a==="copybag"){copy((sotw?`Compliments for ${sotw}:\n`:"")+bag.map(x=>"- "+x).join("\n"),t)}
+ else if(a==="clearbag"){if(t.dataset.sure){bag=[];store.set("bag",bag);drawBag();t.textContent="Empty the bag";delete t.dataset.sure}else{t.dataset.sure=1;t.textContent="Tap again to empty"}}
+ else if(a==="reveal")reveal();
+ else if(a==="mnext"){cur.i++;mstep()}
+ else if(a==="mdone")mdone();
+ else if(a==="print"){try{window.print()}catch(e){$("#pmsg").textContent="Printing is blocked in this preview. Open the GitHub link to print."}}
+ else if(a==="hear")hear();
+ else if(a==="show")show();
+ else if(a==="nextecho"){cur.round++;newEcho()}
+ else if(a==="addpet"){const v=parseInt($("#pn").value,10);if(v>=0){cur.D.pets.push(v);$("#pn").value="";drawPets();saveDisc()}}
+ else if(a==="clrpet"){cur.D.pets=[];drawPets();saveDisc()}
+ else if(a==="copydisc"){saveDisc();copy(discText(),t)}
+ else if(a==="clrdisc"){if(t.dataset.sure){store.set("disc",{pets:[],food:"",foodAll:false,book:"",car:0,bus:0});route()}else{t.dataset.sure=1;t.textContent="Tap again to clear"}}
+ else if(a==="coin"){const h=Math.random()<.5;$("#coin").textContent=h?`Heads! ${nm("p1")} goes first.`:`Tails! ${nm("p2")} goes first.`}
+ else if(a==="dice"){let x,y;do{x=1+Math.floor(Math.random()*6);y=1+Math.floor(Math.random()*6)}while(x===y&&Math.random()<.5);$("#dice").innerHTML=`<div style="text-align:center;font-weight:900">${die(x)}${esc(nm("p1"))}</div><div style="text-align:center;font-weight:900">${die(y)}${esc(nm("p2"))}</div>`;$("#dres").textContent=x===y?"A tie! Roll again.":`${x>y?nm("p1"):nm("p2")} goes first!`}
+});
+function curLG(){const m=location.hash.slice(1).match(/^l(\d+)-(\w+)/),l=LN(+m[1]);return [l,l.g.concat(EXTRA).find(x=>x.id===m[2])]}
+document.addEventListener("input",e=>{
+ const id=e.target.id;
+ if(id==="to"||id==="end")prev();
+ else if(id==="sotw"){sotw=e.target.value;store.set("sotw",sotw)}
+ else if(id==="food"||id==="book")saveDisc();
+});
+document.addEventListener("change",e=>{
+ if(e.target.dataset.ad){AD[e.target.dataset.ad]=e.target.checked;store.set("adapt",AD);applyAD();return}
+ if(e.target.id==="pifile"&&e.target.files[0]){loadPic(e.target.files[0]);e.target.value="";return}
+ if(e.target.dataset.cd){cur[e.target.dataset.cd]=e.target.checked;drawCardsPage();return}
+ if(e.target.matches("[data-clu]")){const u=PE.find(x=>x.n===+e.target.value);cur.l=u.lessons[0];cur.only=null;drawCardsPage();return}
+ if(e.target.matches("[data-cll]")){cur.l=LN(+e.target.value);cur.only=null;drawCardsPage();return}
+ if(e.target.matches("[data-cla]")){cur.only=cur.l.g.find(x=>x.id===e.target.value)||null;drawCardsPage();return}if(e.target.id==="fall")saveDisc();else if(e.target.dataset.part!==undefined){cur.on[+e.target.dataset.part]=e.target.checked;drawSheet()}else if(e.target.id==="keyon"){cur.key=e.target.checked;drawSheet()}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"){if(e.target.id==="xin"){e.preventDefault();addExtra();return}if(e.target.id==="nc")document.querySelector('[data-act="addc"]').click();if(e.target.id==="pn")document.querySelector('[data-act="addpet"]').click();if(e.target.id==="end")document.querySelector('[data-act="addbag"]').click()}});
+window.addEventListener("hashchange",()=>{if(OTR.open){OTR.open=false;otrModal()}stopRead();redraw=null;route()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("#adm").classList.contains("on"))adClose();else if($("#pim").classList.contains("on")){$("#pim").classList.remove("on");(redraw||route)()}}});
+/* ---------- 1-minute tour: spotlights the real page, one step at a time ---------- */
+const TOUR={on:false,i:0,steps:[
+ {go:"",sel:".start",t:"Start here",x:"New teachers start here. Pick what you want to do today. You can hide this box once you know your way around."},
+ {go:"",sel:".grid .utile",t:"Pick a unit",x:"Each tile is a PATHS unit. Units 1 to 10 follow your PATHS order."},
+ {go:"u1",sel:".umenu",t:"Every unit has a menu",x:"Lessons, your slides, all the games, things to print, read-aloud books and the Lesson Planner."},
+ {go:"u1",sel:".upanel .lk",t:"Pick a lesson",x:"Tap the lesson you are teaching. Each card shows the lesson's big question."},
+ {go:"l1",sel:".lcover",t:"The lesson page",x:"The top shows the lesson's big question. Everything for this lesson is on this one page."},
+ {go:"l1",sel:".lside .otr",t:"How students answer",x:"Choose who answers and how they show it: say it, cards, thumbs, fingers, corners and more. Set it once. Each game only offers the ways that fit it."},
+ {go:"l1",sel:".lmain .umenu",t:"Jump around the lesson",x:"Activities, warm-ups and closings, things to print, and a button that opens your slides at this lesson."},
+ {go:"l1",sel:"#ls-play + div",t:"Activities",x:"Games for the big screen or a tablet, plus Stand or Sit for the whole class. Tap one to play."},
+ {go:"l1",sel:"#ls-rout",t:"Warm-ups and closings",x:"Quick routines like Think-Pair-Share and Fist to Five, already filled in with this lesson's words. Each has a timer."},
+ {go:"l1",sel:"#ls-print",t:"Print",x:"A worksheet with an answer key, and cue and answer cards to laminate. The cards match how students answer."},
+ {go:"l1",sel:".crumbs .adapt",t:"Adapt for your students",x:"Picture supports, bigger text, read aloud, an easy-to-read font, and fewer choices (field of 2, 3 or 4)."},
+ {go:"l1",sel:".crumbs .helpb",t:"Help is always here",x:"Explanations and answers to common questions. You can take this tour again from there."}]};
+function tourStart(){TOUR.on=true;TOUR.i=0;tourGo()}
+function tourEnd(){TOUR.on=false;const t=$("#tour");if(t)t.remove();store.set("seen",1)}
+function tourGo(){const st=TOUR.steps[TOUR.i];if(st.go===""&&store.get("hidestart",false)&&st.sel===".start"){TOUR.i++;return tourGo()}
+ if(location.hash.slice(1)!==st.go){location.hash=st.go;setTimeout(tourDraw,160)}else tourDraw()}
+function tourDraw(){if(!TOUR.on)return;const st=TOUR.steps[TOUR.i],el=document.querySelector(st.sel);
+ let t=$("#tour");if(!t){t=document.createElement("div");t.id="tour";t.className="tour";t.setAttribute("role","dialog");t.setAttribute("aria-modal","true");t.setAttribute("aria-labelledby","tourh");document.body.appendChild(t)}
+ const n=TOUR.steps.length,last=TOUR.i===n-1;
+ t.innerHTML=`<div class="tspot${el?"":" none"}"></div><div class="ttip"><span class="tcount">${TOUR.i+1} of ${n}</span><h3 id="tourh">${esc(st.t)}</h3><p>${esc(st.x)}</p><div class="row">${TOUR.i?`<button class="btn ghost" data-tour="back">Back</button>`:""}<button class="btn" data-tour="next">${last?"Finish":"Next"}</button><button class="tskip" data-tour="end">${last?"":"Skip the tour"}</button></div></div>`;
+ if(el){const r0=el.getBoundingClientRect();if(r0.top<70||r0.bottom>innerHeight-40)el.scrollIntoView({block:r0.height>innerHeight*.6?"start":"center"})}
+ tourPlace();t.querySelector('[data-tour="next"]').focus()}
+function tourPlace(){const t=$("#tour");if(!t||!TOUR.on)return;const st=TOUR.steps[TOUR.i],el=document.querySelector(st.sel),sp=t.querySelector(".tspot"),tip=t.querySelector(".ttip");
+ const tw=tip.offsetWidth,th=tip.offsetHeight,pad=8;
+ if(!el){tip.style.left=Math.max(12,(innerWidth-tw)/2)+"px";tip.style.top=Math.max(12,(innerHeight-th)/2)+"px";return}
+ const r=el.getBoundingClientRect(),top=Math.max(4,r.top-pad),bot=Math.min(innerHeight-4,r.bottom+pad);
+ Object.assign(sp.style,{left:Math.max(4,r.left-pad)+"px",top:top+"px",width:Math.min(innerWidth-8,r.width+pad*2)+"px",height:Math.max(20,bot-top)+"px"});
+ let y=bot+12;if(y+th>innerHeight-8)y=top-th-12;if(y<8)y=Math.max(8,innerHeight-th-12);
+ let x=Math.min(Math.max(12,r.left),innerWidth-tw-12);tip.style.left=x+"px";tip.style.top=y+"px"}
+addEventListener("scroll",tourPlace,{passive:true});addEventListener("resize",tourPlace);
+document.addEventListener("click",e=>{const b=e.target.closest("[data-tour]");if(!b)return;e.stopPropagation();const k=b.dataset.tour;
+ if(k==="end"||(k==="next"&&TOUR.i===TOUR.steps.length-1)){tourEnd();return}
+ TOUR.i+=k==="next"?1:-1;tourGo()},true);
+document.addEventListener("keydown",e=>{if(!TOUR.on)return;if(e.key==="Escape")tourEnd();else if(e.key==="ArrowRight"&&TOUR.i<TOUR.steps.length-1){TOUR.i++;tourGo()}else if(e.key==="ArrowLeft"&&TOUR.i>0){TOUR.i--;tourGo()}});
+
+/* ---------- Help and FAQ (#help) ---------- */
+function helpPage(){crumbs();redraw=null;
+ const faq=[
+  ["Do my students need accounts or logins?","No. Nobody signs in. Open the site on the big screen, a laptop or a tablet and play."],
+  ["Where are my settings saved?","On this device, in this browser. That includes how students answer, Adapt settings, pictures you added, scores and the Student of the Week bag. Another computer or a different browser starts fresh. Clearing your browser history can erase them."],
+  ["Is any student information collected?","No. Nothing is sent anywhere. Class names you type for picking students stay on this device."],
+  ["Why don't I see every way to answer on some games?","The site only offers ways that work for that game. Thumbs or stand or sit only fit games with 2 answers. Fingers fit up to 5 answers. Actions and corners fit up to 4. Fist to five and 0 to 10 show how sure students are, so they are for check-ins, not for picking an answer."],
+  ["I picked a way to answer, but this game is using a different one. Why?","Your pick doesn't fit this game, so the game uses the closest way that does and tells you so in the box beside the game. Your pick comes back on games where it fits. Nothing you set is lost."],
+  ["Some questions have 2 choices and some have 3. Is that a mistake?","No. Yes-or-no questions have 2 choices. The rest have 3. The letters on the screen (A, B, C) always match the letter cards and the words read to the class."],
+  ["What do All-Go, Combo and Solo mean?","All-Go: the whole class answers at once. Combo: partners or small groups talk first, then answer together. Solo: one student answers and a classmate says it again in their own words."],
+  ["What do ISO, FO2, FO3 and FO4 mean in Adapt?","Field of choices. ISO (isolation) shows only the right answer. FO2 shows the right answer and 1 other. FO3 and FO4 show 3 or 4 choices. Use them for students who need fewer choices."],
+  ["Can I add my own pictures?","Yes. Open Adapt and turn on picture mode, then tap any question or choice in a game to add a photo or picture symbol. Your pictures show up on the printed cards too. Turn picture mode off to play."],
+  ["Can I add my own wrong answers to a question?","Yes. In a pick-the-answer game, open Adapt. You can type extra wrong answers for the question that's on the screen."],
+  ["How do I print cards so they last?","Print on card stock, cut on the dashed lines and laminate. Large prints 2 per page, medium 4, small 6. If printing is blocked, open the site from its GitHub link (cap136.github.io/paths-extended) and print from there."],
+  ["My slides open on slide 1 instead of the lesson. What do I do?","Canva sometimes ignores the slide number. Use the slide number shown next to the link to jump there."],
+  ["Can I use this without PATHS?","The games, cards and routines work on their own. The slides and book links follow the PATHS lessons."],
+  ["Can I share this with another teacher?","Yes. Send them the link. Their settings are their own and stay on their device."],
+  ["How do I start over?","Clear this site's data in your browser settings. That resets everything on this device."]];
+ const ways=[["Sort game (2 groups, like Good rule / Not a good rule)","Read the card, tap the group it goes in.","Any way: thumbs, stand or sit, green and red cards, 1 or 2 fingers, left or right side, actions, saying it."],
+  ["Sort game (3 or 4 groups)","Read the card, tap the group it goes in.","Letter cards, fingers, corners of the room, actions, pointing, whiteboards, saying it. Not thumbs or stand or sit."],
+  ["Pick the answer (3 choices)","Read the question, tap the best answer.","Letter cards A, B, C, fingers, corners, actions, pointing, whiteboards, saying it. Not thumbs or stand or sit."],
+  ["Stand or Sit","Everyone stands or sits, then tap Reveal.","Stand or sit, thumbs, green and red cards, saying it."],
+  ["Building and talking activities (Compliment Maker, Listen and Tap, Discovery Page, Who Goes First)","Open-ended: students make or say something.","Saying it, whiteboards, response cards, fist to five, 0 to 10."]];
+ V().innerHTML=`<section class="card hpage"><h2>Help and FAQ</h2><p class="lede">Everything you need to teach with ycarehub, in plain words.</p>
+ <div class="hnav noprint"><button class="btn" data-act="tour">Take the 1-minute tour</button><button class="btn ghost" data-jump="h-start">Getting started</button><button class="btn ghost" data-jump="h-lesson">The lesson page</button><button class="btn ghost" data-jump="h-ways">Ways to answer</button><button class="btn ghost" data-jump="h-print">Printing</button><button class="btn ghost" data-jump="h-faq">FAQ</button></div>
+ <h3 id="h-start">Getting started</h3><ol><li>Pick a <b>unit</b> on the home page.</li><li>Pick the <b>lesson</b> you are teaching.</li><li>On the lesson page, open your slides, then use a warm-up, a game and a closing.</li><li>Open a game on the big screen. Read each question. The class answers, then you tap the answer.</li></ol>
+ <h3 id="h-lesson">What's on a lesson page</h3><ul><li><b>How students answer</b> (the box on the left): who answers and how they show it.</li><li><b>Activities:</b> sort games, pick-the-answer games and Stand or Sit.</li><li><b>Warm-ups and closings:</b> quick routines filled in with the lesson's question and words, with timers and a big-screen view.</li><li><b>Print:</b> a worksheet with an answer key, and cue and answer cards.</li><li><b>Slides and books:</b> your Canva slides at this lesson, and read-aloud links.</li><li><b>Add to my Lesson Planner:</b> puts the lesson in your planner with everything attached.</li></ul>
+ <h3 id="h-ways">Ways to answer, and which ones fit</h3><p>Every game shows a box that tells the class how to answer and shows a picture of it. The box only offers ways that fit that game, so the screen, the words you read and the printed cards always match.</p>
+ <table class="htable"><thead><tr><th>Activity</th><th>What students do</th><th>Ways to answer that fit</th></tr></thead><tbody>${ways.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>
+ <h3 id="h-print">Printing</h3><ul><li><b>Worksheet:</b> pick which games to include. Turn on the answer key for a separate answer page.</li><li><b>Cue and answer cards:</b> pick how students answer first. The answer cards change to match.</li><li><b>Card library:</b> every lesson's cards in one place.</li><li>Print on card stock and laminate. Printing works best from the GitHub link.</li></ul>
+ <div class="row noprint"><button class="btn ghost" data-go="cards">Card library</button><button class="btn ghost" data-go="otr-cards">Response card set</button></div>
+ <h3 id="h-faq">FAQ</h3><div class="faq">${faq.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>
+ <p class="note">Ways to answer and warm-ups adapted from the OTR Mini Poster and OTR Slide Template Menu by the St. Croix River Education District (CC BY-NC-SA 4.0).</p></section>`}
+if(!store.get("seen",false)&&!location.hash)setTimeout(()=>$("#wel").classList.add("on"),300);
+route();
+}
+</script>
+<style>
+/* ---------- pop-up slide viewer (any page) ---------- */
+.svbtn{position:fixed;right:16px;bottom:16px;z-index:900;border:3px solid #13201f;background:var(--yel);color:#13201f;border-radius:14px;padding:10px 16px;min-height:48px;font-weight:900;box-shadow:3px 3px 0 #13201f;display:flex;gap:8px;align-items:center}
+.svbtn svg{width:22px;height:22px}
+.sv{position:fixed;z-index:950;left:var(--x,auto);top:var(--y,auto);right:16px;bottom:78px;width:min(640px,calc(100vw - 32px));height:min(440px,calc(100vh - 110px));min-width:280px;min-height:200px;background:var(--card);color:var(--ink);border:3px solid #13201f;border-radius:14px;box-shadow:5px 5px 0 #13201f;display:none;flex-direction:column;overflow:hidden;resize:both}
+.sv.on{display:flex}
+.sv.placed{right:auto;bottom:auto}
+.svtop{display:flex;gap:6px;align-items:center;padding:6px 8px;background:var(--teal);color:#fff;cursor:move;touch-action:none;user-select:none;flex-wrap:wrap}
+.svtop b{font-size:15px;margin-right:auto;white-space:nowrap}
+.svtop select{font:inherit;font-weight:800;font-size:14px;border:2px solid #13201f;border-radius:8px;padding:3px 6px;max-width:190px;background:#fff;color:#13201f;cursor:pointer}
+.svtop button,.svtop a{border:2px solid #13201f;background:#fff;color:#13201f;border-radius:8px;min-width:34px;min-height:34px;font-weight:900;display:inline-grid;place-items:center;text-decoration:none;padding:0 6px;font-size:14px;cursor:pointer}
+.sv iframe{flex:1;width:100%;border:0;background:#000}
+.sv.mini{width:300px!important;height:auto!important;min-height:0;resize:none}
+.sv.mini iframe,.sv.mini select,.sv.mini .svopen{display:none}
+.svcorner{position:absolute;right:2px;bottom:2px;width:14px;height:14px;pointer-events:none;background:linear-gradient(135deg,transparent 50%,#13201f 50% 60%,transparent 60% 75%,#13201f 75% 85%,transparent 85%)}
+.sv.mini .svcorner{display:none}
+@media print{.svbtn,.sv{display:none!important}}
+</style>
+<button class="svbtn noprint" id="svbtn" aria-haspopup="dialog" aria-controls="sv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M10 8.5l5 2.5-5 2.5z" fill="currentColor"/><path d="M8 21h8M12 17v4"/></svg>Watch slides</button>
+<div class="sv noprint" id="sv" role="dialog" aria-label="Slides">
+ <div class="svtop" id="svtop"><b>Slides</b><select id="svu" aria-label="Unit"></select><select id="svl" aria-label="Start at lesson"></select><a class="svopen" id="svopen" target="_blank" rel="noopener" title="Open in Canva" aria-label="Open in Canva">&#8599;</a><button id="svmin" title="Shrink" aria-label="Shrink">&#8211;</button><button id="svx" title="Close" aria-label="Close">&#10005;</button></div>
+ <iframe id="svf" title="PATHS slides" allowfullscreen allow="fullscreen"></iframe><span class="svcorner"></span>
+</div>
+<script>
+/* Pop-up slide viewer: floats over every page; drag the top bar to move, drag the corner to resize, "-" to shrink. Position, size and last deck are remembered on this device. */
+(function(){
+ const $=s=>document.getElementById(s),sv=$("sv"),f=$("svf"),su=$("svu"),sl=$("svl");
+ const ST={get(){try{return JSON.parse(localStorage.getItem("ych-sv"))||{}}catch(e){return {}}},set(v){try{localStorage.setItem("ych-sv",JSON.stringify(v))}catch(e){}}};
+ let st=ST.get(),n=0;
+ const lessonsOf=u=>{const U=PE.find(x=>x.n===u);return U?U.lessons.filter(l=>SLIDE[l.n]&&SLIDE[l.n][0]===u):[]};
+ const units=PE.map(u=>u.n).filter(u=>EMBED[u]);
+ su.innerHTML=units.map(u=>`<option value="${u}">${DECKNAME[u]||"Unit "+u}</option>`).join("");
+ function fill(u){sl.innerHTML=`<option value="1">From slide 1</option>`+lessonsOf(u).map(l=>`<option value="${SLIDE[l.n][1]}" data-l="${l.n}">Lesson ${l.n}: ${String(l.t).replace(/</g,"&lt;")}</option>`).join("")}
+ function load(u,slide){if(!EMBED[u])return;su.value=u;fill(u);sl.value=String(slide||1);if(!sl.value)sl.value="1";
+  f.src=`https://www.canva.com/design/${EMBED[u]}/view?embed&s=${slide||1}&n=${++n}#${slide||1}`;$("svopen").href=(DECKS[u]||"")+"#"+(slide||1);st.u=u;st.s=slide||1;ST.set(st)}
+ function here(){const h=location.hash.slice(1);let m=h.match(/^l(\d+)/);if(m&&SLIDE[+m[1]])return SLIDE[+m[1]];m=h.match(/^u(\d+)/);if(m&&EMBED[+m[1]])return [+m[1],1];return null}
+ function open(u,slide){const h=u?[u,slide]:(here()||[st.u||1,st.s||1]);sv.classList.add("on");sv.classList.remove("mini");$("svbtn").style.display="none";
+  if(!f.src||+su.value!==h[0]||(u||here())&&+sl.value!==h[1])load(h[0],h[1])}
+ function close(){sv.classList.remove("on");$("svbtn").style.display="";f.src="about:blank";f.removeAttribute("src")}
+ window.openSlides=open;
+ $("svbtn").onclick=()=>open();$("svx").onclick=close;
+ $("svmin").onclick=()=>{const m=sv.classList.toggle("mini");$("svmin").innerHTML=m?"&#9633;":"&#8211;";$("svmin").title=m?"Make bigger":"Shrink";if(!m)keepIn()};
+ su.onchange=()=>load(+su.value,1);sl.onchange=()=>load(+su.value,+sl.value);
+ /* drag by the top bar */
+ function place(x,y){sv.classList.add("placed");sv.style.left=x+"px";sv.style.top=y+"px"}
+ function keepIn(){if(!sv.classList.contains("placed"))return;const r=sv.getBoundingClientRect();place(Math.max(0,Math.min(r.left,innerWidth-80)),Math.max(0,Math.min(r.top,innerHeight-44)))}
+ let d=null;
+ $("svtop").addEventListener("pointerdown",e=>{if(e.target.closest("select,button,a"))return;const r=sv.getBoundingClientRect();d={dx:e.clientX-r.left,dy:e.clientY-r.top};$("svtop").setPointerCapture(e.pointerId);f.style.pointerEvents="none"});
+ $("svtop").addEventListener("pointermove",e=>{if(!d)return;place(Math.max(0,Math.min(e.clientX-d.dx,innerWidth-80)),Math.max(0,Math.min(e.clientY-d.dy,innerHeight-44)))});
+ const end=()=>{if(!d)return;d=null;f.style.pointerEvents="";const r=sv.getBoundingClientRect();st.x=r.left;st.y=r.top;ST.set(st)};
+ $("svtop").addEventListener("pointerup",end);$("svtop").addEventListener("pointercancel",end);
+ /* remember size after a resize */
+ new ResizeObserver(()=>{if(!sv.classList.contains("on")||sv.classList.contains("mini"))return;st.w=sv.offsetWidth;st.h=sv.offsetHeight;ST.set(st)}).observe(sv);
+ if(st.w){sv.style.width=Math.min(st.w,innerWidth-16)+"px";sv.style.height=Math.min(st.h,innerHeight-16)+"px"}
+ if(st.x!=null){place(st.x,st.y);keepIn()}
+ addEventListener("resize",keepIn);
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sv.classList.contains("on")&&sv.contains(document.activeElement))close()});
+ /* any button with data-watch="unit:slide" opens the pop-up there */
+ document.addEventListener("click",e=>{const b=e.target.closest("[data-watch]");if(!b)return;e.preventDefault();e.stopPropagation();const [u,s]=b.dataset.watch.split(":").map(Number);open(u,s)},true);
+})();
+</script>
+</body>
+</html>

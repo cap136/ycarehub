@@ -1,0 +1,22 @@
+# ycarehub
+
+Games, Stand or Sit, printable worksheets, and cue and response cards for PATHS Units 1 to 10 (Lessons 1 to 48).
+
+Live site: https://cap136.github.io/paths-extended/
+
+- `index.html`: the app (games, Adapt panel, worksheets, cards)
+- First-time help: a welcome note on the first visit, a 1-minute tour that spotlights the real page (header button, Start here, or any lesson page), a "Start here" box on the home page (can be hidden), "How to use this page" notes on unit and lesson pages, a "How this works" note on every activity, and a Help and FAQ page at `#help` (Help button in the top bar). Edit the tour in `TOUR` and the FAQ in `helpPage()`.
+- Answer ways match the activity: each game only offers ways to answer that work for it (thumbs / stand or sit = 2 answers only; fingers up to 5; actions and corners up to 4; letter cards up to 6; fist to five and 0 to 10 are for check-ins, not for picking answers; Stand or Sit is stand/sit or thumbs only). If a teacher's saved pick doesn't fit, the game uses the closest way that does and says so. The words read to the class, the tags on the answer buttons and the printed cards all use the same mapping. Rules live in `WF` in `index.html`.
+- Unit pages: each unit opens with its own look (cork board, stop lights, feelings faces, stepping stones, friendship chain, waves, notebook, gift boxes, lockers, kindness quilt) and a menu: Lessons, Slides, Games, Print, Books and videos, Lesson Planner. Links: `#u3`, `#u3-slides`, `#u3-games`, `#u3-print`, `#u3-books`, `#u3-plan`. Change a unit's look, colors or picture in `UT` in `index.html`.
+- Lesson pages use their unit's look too: a matching cover with the big question, a menu (Games, Whole class, Print, Slides and books, Open my slides, Add to my Lesson Planner), activity cards in the unit's style, and Back/Next lesson buttons.
+- Ways to respond (OTR): every activity and lesson page has a "How will they answer?" panel (say it out loud, response cards, stand or sit / thumbs, point, move, whiteboard, finger write, silently say it, sign, do X if you..., 0 to 10 scale, tap the screen) and who answers (All-Go, Combo, Solo), with think time, pick a student, new partners, A/B/C/D labels on answers, and a printable response card set at `#otr-cards`. Card library at `#cards`: every lesson's cue and response cards in one place; the cards change to match the Way to answer choice (letter cards, green/red cards, stand/sit signs, corner signs, action cards, 0 to 10 cards or answer word cards), and cue cards show the lettered choices. Adapted from the OTR Mini Poster (St. Croix River Education District, CC BY-NC-SA 4.0).
+- Warm-ups and closings: each lesson page has Welcome, During and Closing routines (Two-Word Whip Around, Greeting Frenzy, Fist to Five, Think-Pair-Share, Four Corners, Human Bar Graph, Agreement Fingers, Acting Challenge, Quick Draw, Speaker Roulette, Partner Rotation, Serve and Return, Bucket Ball, I Am Curious, One Thing I Learned, Next Time I Will, Time-Limit Relay, Learning Thermometer), filled in with that lesson's question and words, with timers and a big-screen view (`#l12-r-tps`). Adapted from the OTR Slide Template Menu (St. Croix River Education District, CC BY-NC-SA 4.0).
+- Slides: your own Canva decks from `data/resources.js` (`DECKS`, and `SLIDE` for where each lesson starts). Lesson pages have an **Open my slides** button.
+- `data/unitNN.js`: one file of games per unit. Add a lesson by copying a block in the same format.
+
+## Lesson Planner link
+
+Each lesson page has an **Add to my Lesson Planner** button. It opens the [Lesson Planner](https://cap136.github.io/LessonPlanner/) PATHS add-on with that lesson ready to add to a plan.
+
+- `planner/paths-lessons.json` is the lesson list the planner reads (units, lessons, big questions, games, printables, read-alouds and links). **After adding or changing lessons, rebuild it:** `node tools/build-planner-feed.js . planner/paths-lessons.json`
+- Using your own copy of the planner? Open this site once with `?planner=https://YOURNAME.github.io/LessonPlanner/` and the buttons remember it.

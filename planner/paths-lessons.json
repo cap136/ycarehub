@@ -1,0 +1,2718 @@
+{
+ "name": "PATHS Extended",
+ "site": "https://cap136.github.io/ycarehub/",
+ "updated": "2026-12-12",
+ "lessons": 45,
+ "units": [
+  {
+   "unit": 1,
+   "title": "Getting Along in Class",
+   "about": "Rules, compliments, listening, fair play and manners",
+   "deck": "https://www.canva.com/d/4VloGbaSbhPQ_8w",
+   "deckName": "Unit 1 (1-6)",
+   "lessons": [
+    {
+     "lesson": 1,
+     "title": "Rules",
+     "question": "Why is it important to have rules?",
+     "link": "https://cap136.github.io/ycarehub/#l1",
+     "slide": 1,
+     "games": [
+      {
+       "id": "chaos",
+       "type": "quiz",
+       "title": "Rules or Chaos?",
+       "about": "What happens when there are no rules?",
+       "link": "https://cap136.github.io/ycarehub/#l1-chaos"
+      },
+      {
+       "id": "goodrule",
+       "type": "sort",
+       "title": "Good Rule?",
+       "about": "Thumbs up for a good rule, thumbs down if it's not.",
+       "link": "https://cap136.github.io/ycarehub/#l1-goodrule"
+      },
+      {
+       "id": "places",
+       "type": "sort",
+       "title": "Where Does This Rule Go?",
+       "about": "Rules are everywhere! Match each rule to its place.",
+       "link": "https://cap136.github.io/ycarehub/#l1-places"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l1-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l1-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l1-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l1-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    },
+    {
+     "lesson": 2,
+     "title": "Compliments",
+     "question": "What is a compliment?",
+     "link": "https://cap136.github.io/ycarehub/#l2",
+     "slide": 6,
+     "games": [
+      {
+       "id": "isit",
+       "type": "sort",
+       "title": "Compliment or Not?",
+       "about": "A compliment is something nice you say to make someone feel good.",
+       "link": "https://cap136.github.io/ycarehub/#l2-isit"
+      },
+      {
+       "id": "kinds",
+       "type": "sort",
+       "title": "Compliment Sorter",
+       "about": "There are 4 kinds of compliments. Sort each one!",
+       "link": "https://cap136.github.io/ycarehub/#l2-kinds"
+      },
+      {
+       "id": "maker",
+       "type": "maker",
+       "title": "Compliment Maker",
+       "about": "Build your own compliment and add it to the Student of the Week bag.",
+       "link": "https://cap136.github.io/ycarehub/#l2-maker"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l2-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l2-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l2-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l2-res"
+      }
+     ],
+     "books": [
+      {
+       "title": "A Little Spot Learns Kind Words",
+       "author": "Diane Alber",
+       "video": "https://www.youtube.com/watch?v=mRFXwlJTPmQ"
+      }
+     ],
+     "links": []
+    },
+    {
+     "lesson": 3,
+     "title": "Getting a Compliment",
+     "question": "How does it feel when we get a compliment?",
+     "link": "https://cap136.github.io/ycarehub/#l3",
+     "slide": 12,
+     "games": [
+      {
+       "id": "feel",
+       "type": "sort",
+       "title": "Comfy or Uncomfy?",
+       "about": "Getting a compliment can bring comfortable or uncomfortable feelings. Both are okay!",
+       "link": "https://cap136.github.io/ycarehub/#l3-feel"
+      },
+      {
+       "id": "say",
+       "type": "quiz",
+       "title": "What Could You Say?",
+       "about": "Someone gives you a compliment. What's a good thing to say?",
+       "link": "https://cap136.github.io/ycarehub/#l3-say"
+      },
+      {
+       "id": "bag",
+       "type": "bag",
+       "title": "Student of the Week Bag",
+       "about": "Collect compliments for this week's Student of the Week.",
+       "link": "https://cap136.github.io/ycarehub/#l3-bag"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l3-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l3-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l3-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l3-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    },
+    {
+     "lesson": 4,
+     "title": "Listening",
+     "question": "How can I be a good listener?",
+     "link": "https://cap136.github.io/ycarehub/#l4",
+     "slide": 19,
+     "games": [
+      {
+       "id": "ears",
+       "type": "sort",
+       "title": "Listening Ears",
+       "about": "Good listeners look, stay quiet and focus. Is this good listening?",
+       "link": "https://cap136.github.io/ycarehub/#l4-ears"
+      },
+      {
+       "id": "echo",
+       "type": "echo",
+       "title": "Listen and Tap",
+       "about": "Listen to the words. Then tap them in the same order.",
+       "link": "https://cap136.github.io/ycarehub/#l4-echo"
+      },
+      {
+       "id": "disc",
+       "type": "disc",
+       "title": "Discovery Page",
+       "about": "Work as a team! Listen to each person to fill it in.",
+       "link": "https://cap136.github.io/ycarehub/#l4-disc"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l4-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l4-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l4-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l4-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    },
+    {
+     "lesson": 5,
+     "title": "Fair Play",
+     "question": "How can we play fairly together?",
+     "link": "https://cap136.github.io/ycarehub/#l5",
+     "slide": 27,
+     "games": [
+      {
+       "id": "fair",
+       "type": "sort",
+       "title": "Fair or Not Fair?",
+       "about": "Fair play means taking turns, following the rules, and no teasing or boasting.",
+       "link": "https://cap136.github.io/ycarehub/#l5-fair"
+      },
+      {
+       "id": "tease",
+       "type": "sort",
+       "title": "Teasing, Boasting or Fair?",
+       "about": "Listen to what each kid says during the game.",
+       "link": "https://cap136.github.io/ycarehub/#l5-tease"
+      },
+      {
+       "id": "first",
+       "type": "first",
+       "title": "Who Goes First?",
+       "about": "Fair ways to decide: flip a coin, roll a die, or play rock, paper, scissors.",
+       "link": "https://cap136.github.io/ycarehub/#l5-first"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l5-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l5-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l5-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l5-res"
+      }
+     ],
+     "books": [
+      {
+       "title": "Franklin Is Bossy",
+       "author": "Paulette Bourgeois",
+       "video": ""
+      },
+      {
+       "title": "The Very Boastful Kangaroo",
+       "author": "Bernard Most",
+       "video": ""
+      }
+     ],
+     "links": []
+    },
+    {
+     "lesson": 6,
+     "title": "Manners",
+     "question": "What does polite look like?",
+     "link": "https://cap136.github.io/ycarehub/#l6",
+     "slide": 41,
+     "games": [
+      {
+       "id": "thumbs",
+       "type": "sort",
+       "title": "Thumbs Up, Thumbs Down",
+       "about": "Thumbs up if it's polite. Thumbs down if it's rude.",
+       "link": "https://cap136.github.io/ycarehub/#l6-thumbs"
+      },
+      {
+       "id": "fix",
+       "type": "quiz",
+       "title": "Polite Fix-It",
+       "about": "What is the polite thing to do?",
+       "link": "https://cap136.github.io/ycarehub/#l6-fix"
+      },
+      {
+       "id": "tone",
+       "type": "quiz",
+       "title": "How Did They Say It?",
+       "about": "The way we say words matters. Our face, body and voice are clues.",
+       "link": "https://cap136.github.io/ycarehub/#l6-tone"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l6-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l6-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l6-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l6-res"
+      }
+     ],
+     "books": [],
+     "links": [
+      {
+       "label": "Example video: the way we say words",
+       "url": "https://www.youtube.com/watch?v=g6JeSroY8IE"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "unit": 2,
+   "title": "Self-Control",
+   "about": "Calming down and the Control Signals Poster",
+   "deck": "https://www.canva.com/d/C-tzj9XNj4vZgiI",
+   "deckName": "Unit 2 (7-10)",
+   "lessons": [
+    {
+     "lesson": 7,
+     "title": "Steps for Calming Down",
+     "question": "How do we calm down?",
+     "link": "https://cap136.github.io/ycarehub/#l7",
+     "slide": 1,
+     "games": [
+      {
+       "id": "steps",
+       "type": "quiz",
+       "title": "The Three Steps",
+       "about": "What does the Red Light tell us to do?",
+       "link": "https://cap136.github.io/ycarehub/#l7-steps"
+      },
+      {
+       "id": "calm",
+       "type": "sort",
+       "title": "Calm or Not Calm?",
+       "about": "Is this a way to calm down?",
+       "link": "https://cap136.github.io/ycarehub/#l7-calm"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l7-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l7-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l7-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l7-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    },
+    {
+     "lesson": 8,
+     "title": "Learning Self-Control",
+     "question": "How did Thomas learn self-control?",
+     "link": "https://cap136.github.io/ycarehub/#l8",
+     "slide": 13,
+     "games": [
+      {
+       "id": "thomas",
+       "type": "quiz",
+       "title": "Thomas's Story",
+       "about": "Think about the story of Thomas.",
+       "link": "https://cap136.github.io/ycarehub/#l8-thomas"
+      },
+      {
+       "id": "selfctrl",
+       "type": "sort",
+       "title": "Self-Control or Not?",
+       "about": "Is this showing self-control?",
+       "link": "https://cap136.github.io/ycarehub/#l8-selfctrl"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l8-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l8-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l8-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l8-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    },
+    {
+     "lesson": 9,
+     "title": "The Control Signals Poster",
+     "question": "What do the red, yellow and green lights mean?",
+     "link": "https://cap136.github.io/ycarehub/#l9",
+     "slide": 33,
+     "games": [
+      {
+       "id": "lights",
+       "type": "sort",
+       "title": "Which Light?",
+       "about": "Sort each step onto the right light.",
+       "link": "https://cap136.github.io/ycarehub/#l9-lights"
+      },
+      {
+       "id": "talk",
+       "type": "quiz",
+       "title": "Traffic Light Talk",
+       "about": "Use the poster to solve problems.",
+       "link": "https://cap136.github.io/ycarehub/#l9-talk"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l9-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l9-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l9-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l9-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    },
+    {
+     "lesson": 10,
+     "title": "Using the Poster",
+     "question": "How can the poster help us solve problems?",
+     "link": "https://cap136.github.io/ycarehub/#l10",
+     "slide": 43,
+     "games": [
+      {
+       "id": "solve",
+       "type": "quiz",
+       "title": "Solve It with the Poster",
+       "about": "Pick the best plan after you calm down.",
+       "link": "https://cap136.github.io/ycarehub/#l10-solve"
+      },
+      {
+       "id": "plan",
+       "type": "sort",
+       "title": "Good Plan?",
+       "about": "A good plan is safe, follows the rules and treats others well.",
+       "link": "https://cap136.github.io/ycarehub/#l10-plan"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l10-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l10-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l10-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l10-res"
+      }
+     ],
+     "books": [],
+     "links": [
+      {
+       "label": "Video from the lesson slides",
+       "url": "https://www.youtube.com/watch?v=aiwjzZWqnpg"
+      },
+      {
+       "label": "Video from the lesson slides",
+       "url": "https://www.youtube.com/watch?v=iCOt5DBC82k"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "unit": 3,
+   "title": "Feelings",
+   "about": "Naming feelings and knowing they are OK",
+   "deck": "https://www.canva.com/d/m5oUWwT-28jUX1h",
+   "deckName": "Unit 3 (11-17)",
+   "lessons": [
+    {
+     "lesson": 11,
+     "title": "Happy, Sad, Private",
+     "question": "What are feelings?",
+     "link": "https://cap136.github.io/ycarehub/#l11",
+     "slide": 1,
+     "games": [
+      {
+       "id": "hsp",
+       "type": "sort",
+       "title": "Happy, Sad or Private?",
+       "about": "Which feeling fits?",
+       "link": "https://cap136.github.io/ycarehub/#l11-hsp"
+      },
+      {
+       "id": "facts",
+       "type": "quiz",
+       "title": "Feelings Facts",
+       "about": "What do we know about feelings?",
+       "link": "https://cap136.github.io/ycarehub/#l11-facts"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l11-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l11-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l11-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l11-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    },
+    {
+     "lesson": 12,
+     "title": "Fine, Excited, Tired",
+     "question": "Can you guess my feeling?",
+     "link": "https://cap136.github.io/ycarehub/#l12",
+     "slide": 20,
+     "games": [
+      {
+       "id": "guess",
+       "type": "quiz",
+       "title": "Guess My Feeling",
+       "about": "Read the story and guess the feeling.",
+       "link": "https://cap136.github.io/ycarehub/#l12-guess"
+      },
+      {
+       "id": "signals",
+       "type": "sort",
+       "title": "Feeling Sorter",
+       "about": "Feelings are signals. Which one fits?",
+       "link": "https://cap136.github.io/ycarehub/#l12-signals"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l12-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l12-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l12-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l12-res"
+      }
+     ],
+     "books": [],
+     "links": [
+      {
+       "label": "Video from the lesson slides",
+       "url": "https://www.youtube.com/watch?v=4xzZYfej3aI"
+      }
+     ]
+    },
+    {
+     "lesson": 13,
+     "title": "Scared and Safe",
+     "question": "What can we do when we feel scared?",
+     "link": "https://cap136.github.io/ycarehub/#l13",
+     "slide": 36,
+     "games": [
+      {
+       "id": "lindy",
+       "type": "quiz",
+       "title": "Lindy's Big Scare",
+       "about": "Think about the story of Lindy.",
+       "link": "https://cap136.github.io/ycarehub/#l13-lindy"
+      },
+      {
+       "id": "ss",
+       "type": "sort",
+       "title": "Scared or Safe?",
+       "about": "How would you feel?",
+       "link": "https://cap136.github.io/ycarehub/#l13-ss"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l13-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l13-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l13-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l13-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    },
+    {
+     "lesson": 14,
+     "title": "Mad or Angry",
+     "question": "Is it OK to feel mad?",
+     "link": "https://cap136.github.io/ycarehub/#l14",
+     "slide": 45,
+     "games": [
+      {
+       "id": "okmad",
+       "type": "sort",
+       "title": "Thumbs Up, Thumbs Down",
+       "about": "All feelings are OK. Is this behavior OK?",
+       "link": "https://cap136.github.io/ycarehub/#l14-okmad"
+      },
+      {
+       "id": "fb",
+       "type": "quiz",
+       "title": "Feelings vs. Behaviors",
+       "about": "Feelings are OK. Behaviors are choices.",
+       "link": "https://cap136.github.io/ycarehub/#l14-fb"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l14-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l14-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l14-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l14-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    },
+    {
+     "lesson": 15,
+     "title": "Inside and Outside Signals",
+     "question": "How do we know when someone is angry?",
+     "link": "https://cap136.github.io/ycarehub/#l15",
+     "slide": 66,
+     "games": [
+      {
+       "id": "io",
+       "type": "sort",
+       "title": "Inside or Outside?",
+       "about": "Do you feel it inside, show it outside, or both?",
+       "link": "https://cap136.github.io/ycarehub/#l15-io"
+      },
+      {
+       "id": "know",
+       "type": "quiz",
+       "title": "Who Can Tell?",
+       "about": "Think about inside and outside signals.",
+       "link": "https://cap136.github.io/ycarehub/#l15-know"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l15-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l15-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l15-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l15-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    },
+    {
+     "lesson": 16,
+     "title": "Calm and Worried",
+     "question": "What can we do when we feel worried?",
+     "link": "https://cap136.github.io/ycarehub/#l16",
+     "slide": 76,
+     "games": [
+      {
+       "id": "tools",
+       "type": "sort",
+       "title": "Calm-Down Tools",
+       "about": "Does this help you calm down when you're worried?",
+       "link": "https://cap136.github.io/ycarehub/#l16-tools"
+      },
+      {
+       "id": "wc",
+       "type": "quiz",
+       "title": "Worried or Calm?",
+       "about": "Guess the feeling.",
+       "link": "https://cap136.github.io/ycarehub/#l16-wc"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l16-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l16-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l16-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l16-res"
+      }
+     ],
+     "books": [
+      {
+       "title": "Wemberly Worried",
+       "author": "Kevin Henkes",
+       "video": "https://www.youtube.com/watch?v=tkuXc0htNGk"
+      }
+     ],
+     "links": [
+      {
+       "label": "Wemberly Worried craft and writing (TPT)",
+       "url": "https://www.teacherspayteachers.com/Product/Wemberly-Worried-Craft-and-Writing-2033250"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "unit": 4,
+   "title": "Anger and Problem Solving",
+   "about": "Controlling temper, good choices, respect and solving problems",
+   "deck": "https://www.canva.com/d/XfE_Y5s18wPG2ul",
+   "deckName": "Unit 4 (18-21)",
+   "lessons": [
+    {
+     "lesson": 18,
+     "title": "Baxter's Balloon",
+     "question": "How did Baxter control his temper?",
+     "link": "https://cap136.github.io/ycarehub/#l18",
+     "slide": 1,
+     "games": [
+      {
+       "id": "baxter",
+       "type": "quiz",
+       "title": "Baxter's Dream",
+       "about": "Think about Baxter and the magical bird.",
+       "link": "https://cap136.github.io/ycarehub/#l18-baxter"
+      },
+      {
+       "id": "check",
+       "type": "sort",
+       "title": "Balloon Check",
+       "about": "How full is the balloon?",
+       "link": "https://cap136.github.io/ycarehub/#l18-check"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l18-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l18-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l18-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l18-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    },
+    {
+     "lesson": 19,
+     "title": "Making Good Choices",
+     "question": "What does respect look, sound and feel like?",
+     "link": "https://cap136.github.io/ycarehub/#l19",
+     "slide": 20,
+     "games": [
+      {
+       "id": "respect",
+       "type": "sort",
+       "title": "Respect Sorter",
+       "about": "Does respect sound like this, look like this, or feel like this?",
+       "link": "https://cap136.github.io/ycarehub/#l19-respect"
+      },
+      {
+       "id": "choices",
+       "type": "quiz",
+       "title": "Feelings vs. Choices",
+       "about": "You can't always choose your feelings, but you can choose your behavior.",
+       "link": "https://cap136.github.io/ycarehub/#l19-choices"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l19-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l19-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l19-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l19-res"
+      }
+     ],
+     "books": [
+      {
+       "title": "A Little Respectful Spot",
+       "author": "Diane Alber",
+       "video": "https://www.youtube.com/watch?v=ELWLxyRc64c"
+      },
+      {
+       "title": "Lilly's Purple Plastic Purse",
+       "author": "Kevin Henkes",
+       "video": "https://www.youtube.com/watch?v=urB6gh-E59Q"
+      }
+     ],
+     "links": [
+      {
+       "label": "Lilly's Purple Plastic Purse reflection and activity (TPT)",
+       "url": "https://www.teacherspayteachers.com/Product/Lillys-Purple-Plastic-Purse-Reflection-and-Activity-Showing-Respect-1957285"
+      }
+     ]
+    },
+    {
+     "lesson": 20,
+     "title": "Problem Solving",
+     "question": "How do we solve a problem together?",
+     "link": "https://cap136.github.io/ycarehub/#l20",
+     "slide": 35,
+     "games": [
+      {
+       "id": "mail",
+       "type": "quiz",
+       "title": "Steps to Solve It",
+       "about": "A friend is loud while you're trying to work.",
+       "link": "https://cap136.github.io/ycarehub/#l20-mail"
+      },
+      {
+       "id": "loud",
+       "type": "sort",
+       "title": "Good Plan?",
+       "about": "Your friend is being loud while you work.",
+       "link": "https://cap136.github.io/ycarehub/#l20-loud"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l20-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l20-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l20-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l20-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    },
+    {
+     "lesson": 21,
+     "title": "Problem Solving II",
+     "question": "How can we solve problems in line?",
+     "link": "https://cap136.github.io/ycarehub/#l21",
+     "slide": 44,
+     "games": [
+      {
+       "id": "line",
+       "type": "sort",
+       "title": "Line Problems: Good Plan?",
+       "about": "Someone keeps pushing you in line.",
+       "link": "https://cap136.github.io/ycarehub/#l21-line"
+      },
+      {
+       "id": "both",
+       "type": "quiz",
+       "title": "Both Sides",
+       "about": "Think about everyone in the problem.",
+       "link": "https://cap136.github.io/ycarehub/#l21-both"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l21-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l21-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l21-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l21-res"
+      }
+     ],
+     "books": [],
+     "links": [
+      {
+       "label": "Video from the lesson slides",
+       "url": "https://www.youtube.com/watch?v=4xzZYfej3aI"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "unit": 5,
+   "title": "Friendship",
+   "about": "Shy, lonely, making friends, frustration and good sportsmanship",
+   "deck": "https://www.canva.com/d/KZn9JOvjlJzYqWI",
+   "deckName": "Unit 5 (22-26)",
+   "lessons": [
+    {
+     "lesson": 22,
+     "title": "Shy and Lonely",
+     "question": "What can we do when we feel shy or lonely?",
+     "link": "https://cap136.github.io/ycarehub/#l22",
+     "slide": 1,
+     "games": [
+      {
+       "id": "sl",
+       "type": "sort",
+       "title": "Shy or Lonely?",
+       "about": "Which feeling is it?",
+       "link": "https://cap136.github.io/ycarehub/#l22-sl"
+      },
+      {
+       "id": "help",
+       "type": "quiz",
+       "title": "What Helps?",
+       "about": "Shy and lonely feel uncomfortable. What can help?",
+       "link": "https://cap136.github.io/ycarehub/#l22-help"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l22-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l22-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l22-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l22-res"
+      }
+     ],
+     "books": [
+      {
+       "title": "Hooway for Wodney Wat",
+       "author": "Helen Lester",
+       "video": "https://www.youtube.com/watch?v=8NbiJqk8Oow"
+      },
+      {
+       "title": "What Mary Jo Shared",
+       "author": "Janice May Udry",
+       "video": "https://www.youtube.com/watch?v=pNPdJQCFf0Y"
+      },
+      {
+       "title": "Angel Child, Dragon Child",
+       "author": "Michele Maria Surat",
+       "video": ""
+      },
+      {
+       "title": "We Are Best Friends",
+       "author": "Aliki",
+       "video": "https://www.youtube.com/watch?v=4Olkc0rtspE"
+      },
+      {
+       "title": "Mitchell Is Moving",
+       "author": "Marjorie Weinman Sharmat",
+       "video": "https://www.youtube.com/watch?v=_aWshL6yiAo"
+      },
+      {
+       "title": "Franklin's Bad Day",
+       "author": "Paulette Bourgeois",
+       "video": "https://www.youtube.com/watch?v=gUEw5_pGxnA"
+      },
+      {
+       "title": "The Very Lonely Firefly",
+       "author": "Eric Carle",
+       "video": "https://www.youtube.com/watch?v=JqUh1DQadoo"
+      },
+      {
+       "title": "A Tiger Called Tomás",
+       "author": "Charlotte Zolotow",
+       "video": "https://www.youtube.com/watch?v=glAnJGEnQ04"
+      },
+      {
+       "title": "Shy Charles",
+       "author": "Rosemary Wells",
+       "video": "https://www.youtube.com/watch?v=QaQ25lCDUk0"
+      }
+     ],
+     "links": []
+    },
+    {
+     "lesson": 23,
+     "title": "Making Friends",
+     "question": "How did Baxter make a new friend?",
+     "link": "https://cap136.github.io/ycarehub/#l23",
+     "slide": 13,
+     "games": [
+      {
+       "id": "new",
+       "type": "quiz",
+       "title": "Baxter at the New School",
+       "about": "Think about Baxter's first day.",
+       "link": "https://cap136.github.io/ycarehub/#l23-new"
+      },
+      {
+       "id": "maker",
+       "type": "sort",
+       "title": "Friend-Maker or Friend-Breaker?",
+       "about": "Would this help make a friend?",
+       "link": "https://cap136.github.io/ycarehub/#l23-maker"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l23-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l23-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l23-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l23-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    },
+    {
+     "lesson": 24,
+     "title": "Frustrated",
+     "question": "What can we do when we feel frustrated?",
+     "link": "https://cap136.github.io/ycarehub/#l24",
+     "slide": 27,
+     "games": [
+      {
+       "id": "okfr",
+       "type": "sort",
+       "title": "OK or Not OK?",
+       "about": "You feel frustrated. Is this behavior OK?",
+       "link": "https://cap136.github.io/ycarehub/#l24-okfr"
+      },
+      {
+       "id": "what",
+       "type": "quiz",
+       "title": "What Is Frustrated?",
+       "about": "Learn about frustration.",
+       "link": "https://cap136.github.io/ycarehub/#l24-what"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l24-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l24-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l24-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l24-res"
+      }
+     ],
+     "books": [
+      {
+       "title": "A Little Spot of Frustration",
+       "author": "Diane Alber",
+       "video": "https://www.youtube.com/watch?v=vNOqRHqsAz4"
+      },
+      {
+       "title": "Franklin Rides a Bike",
+       "author": "Paulette Bourgeois",
+       "video": "https://www.youtube.com/watch?v=ZM9D-GhFQHA"
+      },
+      {
+       "title": "Eli",
+       "author": "Bill Peet",
+       "video": "https://www.youtube.com/watch?v=sq7vg220-CA"
+      },
+      {
+       "title": "Rotten Ralph",
+       "author": "Jack Gantos",
+       "video": "https://www.youtube.com/watch?v=osOicBUMR6U"
+      },
+      {
+       "title": "Air Mail to the Moon",
+       "author": "Tom Birdseye",
+       "video": "https://www.youtube.com/watch?v=ScV_SgZN4n4"
+      }
+     ],
+     "links": [
+      {
+       "label": "Body scan video",
+       "url": "https://www.youtube.com/watch?v=TCoUnEPeuQk"
+      },
+      {
+       "label": "A Little Spot of Frustration worksheet bundle (TPT)",
+       "url": "https://www.teacherspayteachers.com/Product/A-Little-Spot-of-Frustration-Comprehension-Differentiated-Worksheet-Bundle-12007315"
+      },
+      {
+       "label": "A Little Spot of Frustration activity book (TPT)",
+       "url": "https://www.teacherspayteachers.com/Product/A-Little-Spot-of-Frustration-Activity-Book-Companion-Word-Search-by-Diane-Alber-14731942"
+      }
+     ]
+    },
+    {
+     "lesson": 25,
+     "title": "Good Winner, Good Loser",
+     "question": "What can we say when we win or lose?",
+     "link": "https://cap136.github.io/ycarehub/#l25",
+     "slide": 52,
+     "games": [
+      {
+       "id": "putdown",
+       "type": "sort",
+       "title": "Put-Down or Not?",
+       "about": "Is this a put-down?",
+       "link": "https://cap136.github.io/ycarehub/#l25-putdown"
+      },
+      {
+       "id": "sport",
+       "type": "quiz",
+       "title": "Good Sport",
+       "about": "Win or lose, we can all have fun.",
+       "link": "https://cap136.github.io/ycarehub/#l25-sport"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l25-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l25-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l25-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l25-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    },
+    {
+     "lesson": 26,
+     "title": "Problem Solving at Recess",
+     "question": "What can we do when kids laugh at others?",
+     "link": "https://cap136.github.io/ycarehub/#l26",
+     "slide": 65,
+     "games": [
+      {
+       "id": "laugh",
+       "type": "quiz",
+       "title": "Solving the Laughing Problem",
+       "about": "The problem: kids laugh when someone can't do something.",
+       "link": "https://cap136.github.io/ycarehub/#l26-laugh"
+      },
+      {
+       "id": "help",
+       "type": "sort",
+       "title": "Helpful or Hurtful?",
+       "about": "At recess, is this helpful or hurtful?",
+       "link": "https://cap136.github.io/ycarehub/#l26-help"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l26-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l26-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l26-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l26-res"
+      }
+     ],
+     "books": [
+      {
+       "title": "Evie's Field Day: More Than One Way to Win",
+       "author": "",
+       "video": "https://www.youtube.com/watch?v=sTwvMorcZtA"
+      }
+     ],
+     "links": []
+    }
+   ]
+  },
+  {
+   "unit": 6,
+   "title": "Strong Feelings",
+   "about": "Jealous, like and dislike, points of view, guilty and proud",
+   "deck": "https://www.canva.com/d/DqYMfokdDXTIeYy",
+   "deckName": "Unit 6 (27-32)",
+   "lessons": [
+    {
+     "lesson": 27,
+     "title": "Jealous and Content",
+     "question": "What is jealous? What is content?",
+     "link": "https://cap136.github.io/ycarehub/#l27",
+     "slide": 1,
+     "games": [
+      {
+       "id": "jc",
+       "type": "sort",
+       "title": "Jealous or Content?",
+       "about": "Which feeling fits?",
+       "link": "https://cap136.github.io/ycarehub/#l27-jc"
+      },
+      {
+       "id": "sig",
+       "type": "quiz",
+       "title": "Jealous Is a Signal",
+       "about": "What do we do with jealous feelings?",
+       "link": "https://cap136.github.io/ycarehub/#l27-sig"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l27-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l27-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l27-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l27-res"
+      }
+     ],
+     "books": [
+      {
+       "title": "Alexander and the Wind-Up Mouse",
+       "author": "Leo Lionni",
+       "video": "https://www.youtube.com/watch?v=oHVnEQsjlQ4"
+      },
+      {
+       "title": "I Wish I Were a Butterfly",
+       "author": "James Howe",
+       "video": "https://www.youtube.com/watch?v=bpr2CwWfib4"
+      },
+      {
+       "title": "Glasses for D.W.",
+       "author": "Marc Brown",
+       "video": "https://www.youtube.com/watch?v=DmCttxJxA0E"
+      },
+      {
+       "title": "Miss Rumphius",
+       "author": "Barbara Cooney",
+       "video": "https://www.youtube.com/watch?v=8Z60vWZNZI8"
+      },
+      {
+       "title": "Just Us Women",
+       "author": "Jeannette Caines",
+       "video": "https://www.youtube.com/watch?v=OFnc3i0qJuE"
+      },
+      {
+       "title": "Jolly Mon",
+       "author": "Jimmy Buffett and Savannah Jane Buffett",
+       "video": "https://www.youtube.com/watch?v=WOqjLuDG2ZI"
+      },
+      {
+       "title": "We Were Tired of Living in a House",
+       "author": "Liesel Moak Skorpen",
+       "video": "https://www.youtube.com/watch?v=yKK-7I3yBts"
+      },
+      {
+       "title": "I Like to Be Little",
+       "author": "Charlotte Zolotow",
+       "video": "https://www.youtube.com/watch?v=XwvrxafLnZs"
+      }
+     ],
+     "links": [
+      {
+       "label": "Alexander and the Wind-Up Mouse vocabulary (TPT)",
+       "url": "https://www.teacherspayteachers.com/Product/Comprehension-Club-Alexander-The-Wind-Up-Mouse-Vocabulary-3070134"
+      },
+      {
+       "label": "Alexander and the Wind-Up Mouse comprehension questions (TPT)",
+       "url": "https://www.teacherspayteachers.com/Product/Alexander-and-the-Wind-Up-Mouse-reading-test-10232687"
+      },
+      {
+       "label": "Alexander and the Wind-Up Mouse vocabulary sheet (TPT)",
+       "url": "https://www.teacherspayteachers.com/Product/Alexander-and-the-Wind-Up-Mouse-Vocabulary-Sheet-10232674"
+      },
+      {
+       "label": "Miss Rumphius comprehension PowerPoint quiz (TPT, free)",
+       "url": "https://www.teacherspayteachers.com/Product/Miss-Rumphius-Comprehension-PowerPoint-Quiz-FREE-332643"
+      },
+      {
+       "label": "Miss Rumphius writing (TPT, free)",
+       "url": "https://www.teacherspayteachers.com/Product/Miss-Rumphius-Writing-FREEBIE-Digital-Distance-Learning-Google-Slides-6071311"
+      },
+      {
+       "label": "Miss Rumphius read-aloud activities (TPT)",
+       "url": "https://www.teacherspayteachers.com/Product/MISS-RUMPHIUS-spring-read-aloud-activities-for-Earth-Day-9406142"
+      }
+     ]
+    },
+    {
+     "lesson": 28,
+     "title": "Like, Dislike, Love, Hate",
+     "question": "How strong are our feelings?",
+     "link": "https://cap136.github.io/ycarehub/#l28",
+     "slide": 7,
+     "games": [
+      {
+       "id": "scale",
+       "type": "sort",
+       "title": "Feeling Scale",
+       "about": "How strong is the feeling?",
+       "link": "https://cap136.github.io/ycarehub/#l28-scale"
+      },
+      {
+       "id": "okhate",
+       "type": "quiz",
+       "title": "Strong Feelings, OK Choices",
+       "about": "It's OK to feel hate, but be careful what you do.",
+       "link": "https://cap136.github.io/ycarehub/#l28-okhate"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l28-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l28-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l28-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l28-res"
+      }
+     ],
+     "books": [
+      {
+       "title": "A Mother for Choco",
+       "author": "Keiko Kasza",
+       "video": "https://www.youtube.com/watch?v=bzzA126sjig"
+      },
+      {
+       "title": "Goldie Is Mad",
+       "author": "Margie Palatini",
+       "video": "https://www.youtube.com/watch?v=80fmMoyzyXk"
+      },
+      {
+       "title": "The Hating Book",
+       "author": "Charlotte Zolotow",
+       "video": "https://www.youtube.com/watch?v=fPtF-oqjktc"
+      },
+      {
+       "title": "Dog Breath",
+       "author": "Dav Pilkey",
+       "video": "https://www.youtube.com/watch?v=W5Mci6sYYp0"
+      },
+      {
+       "title": "Grandfather's Journey",
+       "author": "Allen Say",
+       "video": "https://www.youtube.com/watch?v=v0f7plgjqT0"
+      },
+      {
+       "title": "Franklin Says I Love You",
+       "author": "Paulette Bourgeois",
+       "video": "https://www.youtube.com/watch?v=HJYOr7hA9OQ"
+      },
+      {
+       "title": "No Matter What",
+       "author": "Debi Gliori",
+       "video": "https://www.youtube.com/watch?v=1_JxwwmUPlc"
+      }
+     ],
+     "links": []
+    },
+    {
+     "lesson": 29,
+     "title": "Different Points of View",
+     "question": "Can two people see the same thing differently?",
+     "link": "https://cap136.github.io/ycarehub/#l29",
+     "slide": 28,
+     "games": [
+      {
+       "id": "pov",
+       "type": "quiz",
+       "title": "Points of View",
+       "about": "Feel, THINK, then do.",
+       "link": "https://cap136.github.io/ycarehub/#l29-pov"
+      },
+      {
+       "id": "views",
+       "type": "sort",
+       "title": "Respecting Points of View",
+       "about": "Does this respect someone's point of view?",
+       "link": "https://cap136.github.io/ycarehub/#l29-views"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l29-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l29-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l29-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l29-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    },
+    {
+     "lesson": 30,
+     "title": "Guilty",
+     "question": "What is guilty? What can we do about it?",
+     "link": "https://cap136.github.io/ycarehub/#l30",
+     "slide": 39,
+     "games": [
+      {
+       "id": "joey",
+       "type": "quiz",
+       "title": "Joey and Sammy",
+       "about": "Think about Joey and his friend Sammy.",
+       "link": "https://cap136.github.io/ycarehub/#l30-joey"
+      },
+      {
+       "id": "fault",
+       "type": "sort",
+       "title": "Wrong Choice or Not Their Fault?",
+       "about": "Did they make a wrong choice?",
+       "link": "https://cap136.github.io/ycarehub/#l30-fault"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l30-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l30-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l30-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l30-res"
+      }
+     ],
+     "books": [
+      {
+       "title": "Strega Nona",
+       "author": "Tomie dePaola",
+       "video": "https://www.youtube.com/watch?v=OkM-s-qad-w"
+      },
+      {
+       "title": "Goldilocks Returns",
+       "author": "Lisa Campbell Ernst",
+       "video": ""
+      },
+      {
+       "title": "Bear's Christmas Surprise",
+       "author": "Elizabeth Winthrop",
+       "video": "https://www.youtube.com/watch?v=0xWwOSm31hU"
+      }
+     ],
+     "links": []
+    },
+    {
+     "lesson": 31,
+     "title": "Proud and Ashamed",
+     "question": "How do we feel about the things we do?",
+     "link": "https://cap136.github.io/ycarehub/#l31",
+     "slide": 68,
+     "games": [
+      {
+       "id": "pa",
+       "type": "sort",
+       "title": "Proud or Ashamed?",
+       "about": "How might you feel?",
+       "link": "https://cap136.github.io/ycarehub/#l31-pa"
+      },
+      {
+       "id": "pq",
+       "type": "quiz",
+       "title": "Proud and Ashamed",
+       "about": "Feelings about what we do.",
+       "link": "https://cap136.github.io/ycarehub/#l31-pq"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l31-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l31-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l31-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l31-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    }
+   ]
+  },
+  {
+   "unit": 7,
+   "title": "Keeping Friends",
+   "about": "Playing fair, making up and being generous",
+   "deck": "https://www.canva.com/d/pqIY35A4fN_TYRp",
+   "deckName": "Unit 7 (33-36)",
+   "lessons": [
+    {
+     "lesson": 33,
+     "title": "Keeping a Friend",
+     "question": "What is more important, the problem or the friendship?",
+     "link": "https://cap136.github.io/ycarehub/#l33",
+     "slide": 70,
+     "games": [
+      {
+       "id": "troll",
+       "type": "sort",
+       "title": "Troll Idea or Bird Idea?",
+       "about": "Is this the troll's bad idea or the bird's good idea?",
+       "link": "https://cap136.github.io/ycarehub/#l33-troll"
+      },
+      {
+       "id": "bax",
+       "type": "quiz",
+       "title": "Baxter's Challenge",
+       "about": "Think about Baxter and John's game.",
+       "link": "https://cap136.github.io/ycarehub/#l33-bax"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l33-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l33-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l33-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l33-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    },
+    {
+     "lesson": 34,
+     "title": "Making Up with Friends",
+     "question": "How can we make up after a fight?",
+     "link": "https://cap136.github.io/ycarehub/#l34",
+     "slide": 81,
+     "games": [
+      {
+       "id": "mu",
+       "type": "sort",
+       "title": "Make Up or Not?",
+       "about": "Would this help you make up with a friend?",
+       "link": "https://cap136.github.io/ycarehub/#l34-mu"
+      },
+      {
+       "id": "ready",
+       "type": "quiz",
+       "title": "When a Friend Isn't Ready",
+       "about": "Making up can be hard.",
+       "link": "https://cap136.github.io/ycarehub/#l34-ready"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l34-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l34-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l34-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l34-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    },
+    {
+     "lesson": 35,
+     "title": "Greedy and Generous",
+     "question": "How does being generous feel?",
+     "link": "https://cap136.github.io/ycarehub/#l35",
+     "slide": 20,
+     "games": [
+      {
+       "id": "gg",
+       "type": "sort",
+       "title": "Greedy or Generous?",
+       "about": "Is this greedy or generous?",
+       "link": "https://cap136.github.io/ycarehub/#l35-gg"
+      },
+      {
+       "id": "garbo",
+       "type": "quiz",
+       "title": "Greedy Garbo",
+       "about": "Think about the story of Garbo.",
+       "link": "https://cap136.github.io/ycarehub/#l35-garbo"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l35-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l35-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l35-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l35-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    }
+   ]
+  },
+  {
+   "unit": 8,
+   "title": "Surprises and Expectations",
+   "about": "Surprised, accident or on purpose, hopeful and embarrassed",
+   "deck": "https://www.canva.com/d/hEPIaOZ7dAWgOMT",
+   "deckName": "Unit 8 (37-40)",
+   "lessons": [
+    {
+     "lesson": 37,
+     "title": "Surprised, Delighted, Disgusted",
+     "question": "Some surprises feel good and some don't.",
+     "link": "https://cap136.github.io/ycarehub/#l37",
+     "slide": 1,
+     "games": [
+      {
+       "id": "dd",
+       "type": "sort",
+       "title": "Delighted or Disgusted?",
+       "about": "Is this a pleasant or an unpleasant surprise?",
+       "link": "https://cap136.github.io/ycarehub/#l37-dd"
+      },
+      {
+       "id": "expect",
+       "type": "quiz",
+       "title": "Think Ahead",
+       "about": "Thinking ahead helps us avoid unpleasant surprises.",
+       "link": "https://cap136.github.io/ycarehub/#l37-expect"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l37-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l37-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l37-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l37-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    },
+    {
+     "lesson": 38,
+     "title": "Accident or On Purpose",
+     "question": "Did they mean to do it?",
+     "link": "https://cap136.github.io/ycarehub/#l38",
+     "slide": 11,
+     "games": [
+      {
+       "id": "ap",
+       "type": "sort",
+       "title": "Accident or On Purpose?",
+       "about": "Did they mean to do it?",
+       "link": "https://cap136.github.io/ycarehub/#l38-ap"
+      },
+      {
+       "id": "doubt",
+       "type": "quiz",
+       "title": "Benefit of the Doubt",
+       "about": "Think before you decide.",
+       "link": "https://cap136.github.io/ycarehub/#l38-doubt"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l38-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l38-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l38-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l38-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    },
+    {
+     "lesson": 39,
+     "title": "Disappointed and Hopeful",
+     "question": "What can we do when things don't go the way we hoped?",
+     "link": "https://cap136.github.io/ycarehub/#l39",
+     "slide": 21,
+     "games": [
+      {
+       "id": "hd",
+       "type": "sort",
+       "title": "Hopeful or Disappointed?",
+       "about": "Which feeling fits?",
+       "link": "https://cap136.github.io/ycarehub/#l39-hd"
+      },
+      {
+       "id": "duke",
+       "type": "quiz",
+       "title": "Disappointed Duke",
+       "about": "Think about Duke's day.",
+       "link": "https://cap136.github.io/ycarehub/#l39-duke"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l39-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l39-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l39-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l39-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    },
+    {
+     "lesson": 40,
+     "title": "Embarrassed and Humiliated",
+     "question": "How can we help someone who feels embarrassed?",
+     "link": "https://cap136.github.io/ycarehub/#l40",
+     "slide": 36,
+     "games": [
+      {
+       "id": "eh",
+       "type": "sort",
+       "title": "Embarrassed or Humiliated?",
+       "about": "Which feeling fits?",
+       "link": "https://cap136.github.io/ycarehub/#l40-eh"
+      },
+      {
+       "id": "helpe",
+       "type": "quiz",
+       "title": "How Can We Help?",
+       "about": "The way we treat each other matters.",
+       "link": "https://cap136.github.io/ycarehub/#l40-helpe"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l40-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l40-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l40-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l40-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    }
+   ]
+  },
+  {
+   "unit": 9,
+   "title": "Feelings at School",
+   "about": "Fair and not fair, learning feelings, trying hard and not giving up",
+   "deck": "https://www.canva.com/d/_K1E90TDQwUwY6x",
+   "deckName": "Unit 9 (41-44)",
+   "lessons": [
+    {
+     "lesson": 41,
+     "title": "Fair and Not Fair",
+     "question": "Is it fair or not fair?",
+     "link": "https://cap136.github.io/ycarehub/#l41",
+     "slide": 52,
+     "games": [
+      {
+       "id": "fnf",
+       "type": "sort",
+       "title": "Fair or Not Fair?",
+       "about": "Listen to the story. Is it fair?",
+       "link": "https://cap136.github.io/ycarehub/#l41-fnf"
+      },
+      {
+       "id": "judge",
+       "type": "quiz",
+       "title": "Deciding What's Fair",
+       "about": "Fair and not fair are thoughts, not feelings.",
+       "link": "https://cap136.github.io/ycarehub/#l41-judge"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l41-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l41-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l41-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l41-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    },
+    {
+     "lesson": 42,
+     "title": "Curious, Bored, Confused, Confident",
+     "question": "What feelings do we have when we learn?",
+     "link": "https://cap136.github.io/ycarehub/#l42",
+     "slide": 15,
+     "games": [
+      {
+       "id": "learn",
+       "type": "sort",
+       "title": "Learning Feelings",
+       "about": "Which feeling fits?",
+       "link": "https://cap136.github.io/ycarehub/#l42-learn"
+      },
+      {
+       "id": "cq",
+       "type": "quiz",
+       "title": "Comfortable or Uncomfortable?",
+       "about": "Think about each learning feeling.",
+       "link": "https://cap136.github.io/ycarehub/#l42-cq"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l42-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l42-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l42-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l42-res"
+      }
+     ],
+     "books": [
+      {
+       "title": "A Little Spot of Confidence",
+       "author": "Diane Alber",
+       "video": "https://www.youtube.com/watch?v=hdakDc3CQIQ"
+      }
+     ],
+     "links": []
+    },
+    {
+     "lesson": 43,
+     "title": "Trying Hard",
+     "question": "Is it luck or hard work?",
+     "link": "https://cap136.github.io/ycarehub/#l43",
+     "slide": 27,
+     "games": [
+      {
+       "id": "luck",
+       "type": "sort",
+       "title": "Luck or Trying Hard?",
+       "about": "Is this trying hard or just luck?",
+       "link": "https://cap136.github.io/ycarehub/#l43-luck"
+      },
+      {
+       "id": "blue",
+       "type": "quiz",
+       "title": "The Blue Magic Secret",
+       "about": "Learning isn't magic.",
+       "link": "https://cap136.github.io/ycarehub/#l43-blue"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l43-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l43-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l43-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l43-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    },
+    {
+     "lesson": 44,
+     "title": "Perseverance",
+     "question": "How can we keep going when things are hard?",
+     "link": "https://cap136.github.io/ycarehub/#l44",
+     "slide": 37,
+     "games": [
+      {
+       "id": "talk",
+       "type": "sort",
+       "title": "Self-Talk Sorter",
+       "about": "Is this helpful self-talk or giving up?",
+       "link": "https://cap136.github.io/ycarehub/#l44-talk"
+      },
+      {
+       "id": "engine",
+       "type": "quiz",
+       "title": "The Little Engine",
+       "about": "Overcoming obstacles.",
+       "link": "https://cap136.github.io/ycarehub/#l44-engine"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l44-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l44-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l44-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l44-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    }
+   ]
+  },
+  {
+   "unit": 10,
+   "title": "Kindness and Bullying",
+   "about": "Malicious and kind, rejected and included, teasing and bullying",
+   "deck": "https://www.canva.com/d/GKAgOKWX4qogcoX",
+   "deckName": "Unit 10 (45-48)",
+   "lessons": [
+    {
+     "lesson": 45,
+     "title": "Malicious and Kind",
+     "question": "What is a random act of kindness?",
+     "link": "https://cap136.github.io/ycarehub/#l45",
+     "slide": 1,
+     "games": [
+      {
+       "id": "mk",
+       "type": "sort",
+       "title": "Kind or Malicious?",
+       "about": "Is this kind or malicious?",
+       "link": "https://cap136.github.io/ycarehub/#l45-mk"
+      },
+      {
+       "id": "rak",
+       "type": "quiz",
+       "title": "Random Acts of Kindness",
+       "about": "Kindness makes the world nicer.",
+       "link": "https://cap136.github.io/ycarehub/#l45-rak"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l45-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l45-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l45-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l45-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    },
+    {
+     "lesson": 46,
+     "title": "Rejected and Included",
+     "question": "How can we help everyone feel included?",
+     "link": "https://cap136.github.io/ycarehub/#l46",
+     "slide": 13,
+     "games": [
+      {
+       "id": "inc",
+       "type": "sort",
+       "title": "Include or Exclude?",
+       "about": "Does this include someone or leave them out?",
+       "link": "https://cap136.github.io/ycarehub/#l46-inc"
+      },
+      {
+       "id": "janet",
+       "type": "quiz",
+       "title": "Nobody Wants to Play with Janet",
+       "about": "Think about Janet's story.",
+       "link": "https://cap136.github.io/ycarehub/#l46-janet"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l46-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l46-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l46-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l46-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    },
+    {
+     "lesson": 47,
+     "title": "Teasing",
+     "question": "How can we stop a problem from getting bigger?",
+     "link": "https://cap136.github.io/ycarehub/#l47",
+     "slide": 37,
+     "games": [
+      {
+       "id": "esc",
+       "type": "sort",
+       "title": "Shrink It or Grow It?",
+       "about": "Does this keep the problem small, or make it bigger?",
+       "link": "https://cap136.github.io/ycarehub/#l47-esc"
+      },
+      {
+       "id": "jill",
+       "type": "quiz",
+       "title": "Jill and the Problem That Escalated",
+       "about": "Think about Jill and Tanya.",
+       "link": "https://cap136.github.io/ycarehub/#l47-jill"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l47-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l47-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l47-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l47-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    },
+    {
+     "lesson": 48,
+     "title": "Bullying",
+     "question": "What do we do about bullying?",
+     "link": "https://cap136.github.io/ycarehub/#l48",
+     "slide": 53,
+     "games": [
+      {
+       "id": "bs",
+       "type": "sort",
+       "title": "Bullying Solutions",
+       "about": "Does this help stop bullying?",
+       "link": "https://cap136.github.io/ycarehub/#l48-bs"
+      },
+      {
+       "id": "bq",
+       "type": "quiz",
+       "title": "Knowing About Bullying",
+       "about": "Bullying is a problem we get help to solve.",
+       "link": "https://cap136.github.io/ycarehub/#l48-bq"
+      }
+     ],
+     "extras": [
+      {
+       "id": "move",
+       "title": "Stand or Sit",
+       "about": "Whole-class game for the big screen",
+       "link": "https://cap136.github.io/ycarehub/#l48-move"
+      },
+      {
+       "id": "sheet",
+       "title": "Printable worksheet",
+       "about": "Turn the lesson games into a worksheet",
+       "link": "https://cap136.github.io/ycarehub/#l48-sheet"
+      },
+      {
+       "id": "cards",
+       "title": "Cue and response cards",
+       "about": "Laminate-ready cards",
+       "link": "https://cap136.github.io/ycarehub/#l48-cards"
+      },
+      {
+       "id": "res",
+       "title": "Lesson resources",
+       "about": "Read-alouds, videos and links from the slides",
+       "link": "https://cap136.github.io/ycarehub/#l48-res"
+      }
+     ],
+     "books": [],
+     "links": []
+    }
+   ]
+  }
+ ]
+}
