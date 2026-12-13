@@ -1,4 +1,4 @@
-/* ycarehub admin edit mode
+/* ycarehub admin edit mode  (v2 Dec 13 2026: one bottom edit bar + one edit box, like Staff Training / SchoolHub)
    - Admin button (bottom left) + PIN. Edit mode: tap any words to rename them in place,
      drag the grip to move cards and buttons, tap the eye to hide or show them.
    - Design box: colors, fonts, corners, shadows, outlines, unit colors.
@@ -29,6 +29,11 @@ const IC={
  eyeoff:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 3l18 18M10.6 5.1A10.5 10.5 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>',
  min:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12h14"/></svg>',
  max:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 15l7-7 7 7"/></svg>',
+ undo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
+ pal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-1.2-1-1.5-1-2.6 0-.9.7-1.6 1.6-1.6H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7" r="1.2"/></svg>',
+ gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>',
+ pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
+ look:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
 };
 
@@ -38,13 +43,35 @@ css.textContent=`
 .ych-ui,.ych-ui *{box-sizing:border-box;font-family:Nunito,system-ui,sans-serif;letter-spacing:0}
 .ych-pill{position:fixed;left:14px;bottom:16px;z-index:960;border:2px solid #13201f;background:#fff;color:#13201f;border-radius:999px;padding:6px 14px;font-weight:900;font-size:14px;min-height:36px;cursor:pointer;opacity:.75}
 .ych-pill:hover,.ych-pill:focus-visible{opacity:1}
-.ych-box{position:fixed;z-index:980;background:#fff;color:#13201f;border:3px solid #13201f;border-radius:14px;box-shadow:5px 5px 0 #13201f;width:min(340px,calc(100vw - 20px));max-height:calc(100vh - 20px);display:flex;flex-direction:column;resize:both;overflow:hidden;min-width:220px;min-height:52px}
-.ych-box.mini{height:auto!important;resize:none}.ych-box.mini .ych-body{display:none}
-.ych-top{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 12px;background:#ffd60a;border-bottom:3px solid #13201f;cursor:grab;touch-action:none;user-select:none}
+.ych-panel{position:fixed;z-index:980;right:14px;top:70px;background:#fff;color:#13201f;border:3px solid #13201f;border-radius:16px;box-shadow:6px 6px 0 #13201f;width:min(340px,calc(100vw - 20px));max-height:calc(100vh - 170px);display:flex;flex-direction:column;overflow:hidden;resize:both;min-width:240px;min-height:52px}
+.ych-panel.mini{height:auto!important;resize:none}.ych-panel.mini .ych-body,.ych-panel.mini .ych-tabs{display:none}
+.ych-top{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 12px;background:#ffd60a;border-bottom:3px solid #13201f;cursor:grab;touch-action:none;user-select:none}
 .ych-top b{flex:1;font-weight:900;font-size:16px}
+.ych-tabs{display:flex;gap:4px;padding:6px 8px 0;border-bottom:2px solid #13201f22}
+.ych-tabs button{border:0;background:none;font-weight:900;font-size:14px;padding:8px 12px;border-radius:10px 10px 0 0;color:#3d5250;cursor:pointer}
+.ych-tabs button[aria-selected="true"]{background:#13201f;color:#fff}
 .ych-ib{border:2px solid #13201f;background:#fff;border-radius:8px;width:32px;height:32px;display:grid;place-items:center;padding:0;cursor:pointer;color:#13201f}
 .ych-ib svg{width:18px;height:18px}
 .ych-body{padding:10px 12px 12px;overflow:auto;flex:1}
+.ych-bar{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:990;display:flex;align-items:center;gap:4px;padding:6px;background:#13201f;color:#fff;border-radius:16px;box-shadow:0 6px 20px #0007;max-width:calc(100vw - 12px);overflow-x:auto}
+.ych-bar button{border:0;background:transparent;color:#fff;border-radius:10px;min-width:52px;height:50px;padding:2px 10px;display:grid;place-items:center;gap:2px;font:800 11px/1 Nunito,system-ui,sans-serif;cursor:pointer}
+.ych-bar button svg{width:22px;height:22px}
+.ych-bar button:hover{background:#ffffff22}.ych-bar button:disabled{opacity:.35;cursor:default}
+.ych-bar button[aria-pressed="true"]{background:#ff4fa3}
+.ych-bar .done{background:#ffd60a;color:#13201f;padding:2px 16px}.ych-bar .done:hover{background:#ffe55c}
+.ych-bar .sep{width:1px;height:34px;background:#ffffff33;margin:0 2px;flex:none}
+.ych-dot{display:flex;align-items:center;gap:6px;font:800 12px Nunito,system-ui,sans-serif;padding:0 8px;white-space:nowrap;cursor:pointer}
+.ych-dot i{width:10px;height:10px;border-radius:50%;background:#ffd60a;flex:none}
+.ych-dot.ok i{background:#5be37d}.ych-dot.err i{background:#ff6b5b}.ych-dot.pub i{background:#7fd3ff}
+.ych-tip{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:989;background:#fff;color:#13201f;border:3px solid #13201f;border-radius:12px;padding:8px 12px;font:800 14px/1.3 Nunito,system-ui,sans-serif;max-width:min(560px,calc(100vw - 20px));box-shadow:4px 4px 0 #13201f;display:flex;gap:8px;align-items:center}
+.ych-tip button{border:2px solid #13201f;border-radius:8px;background:#ffd60a;font-weight:900;padding:2px 10px;cursor:pointer}
+html.ych-on body{padding-bottom:96px}
+html.ych-bar-up .svbtn{bottom:80px!important}
+@media (max-width:560px){
+ .ych-panel{left:8px!important;right:8px!important;top:auto!important;bottom:74px!important;width:auto!important;max-height:52vh;resize:none}
+ .ych-bar{gap:0;padding:4px;bottom:6px}.ych-bar button{min-width:44px;padding:2px 6px;height:46px;font-size:10px}
+ .ych-bar .sep{display:none}.ych-dot span{display:none}.ych-tip{bottom:64px;width:calc(100vw - 20px)}
+}
 .ych-body a{color:#0b6e6a;font-weight:900;word-break:break-all}
 .ych-body p{margin:0 0 8px;font-size:14px;font-weight:700;color:#3d5250}
 .ych-row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
@@ -64,22 +91,25 @@ css.textContent=`
 .ych-units input{width:100%;height:30px;border:2px solid #13201f;border-radius:8px;padding:0}
 .ych-reset{border:0;background:none;text-decoration:underline;font-weight:800;font-size:12px;color:#3d5250;cursor:pointer;padding:0 2px}
 /* handles on the page */
-html.ych-on .ych-blk{outline:2px dashed rgba(13,143,138,.55);outline-offset:2px}
+html.ych-on .ych-hov:not(.ych-pick){outline:2px dashed rgba(13,143,138,.7);outline-offset:2px}
+html.ych-on .ych-pick{outline:3px solid #ff4fa3!important;outline-offset:3px}
 .ych-rel{position:relative}
-.ych-hd{position:absolute;top:-12px;right:-8px;z-index:30;display:none;gap:3px}
-html.ych-on .ych-hd{display:flex}
-.ych-hd i{display:grid;place-items:center;width:28px;height:28px;border:2px solid #13201f;border-radius:8px;background:#fff;color:#13201f;font-style:normal;cursor:pointer;box-shadow:none}
-.ych-hd i svg{width:16px;height:16px;fill:#13201f}.ych-hd i.ych-x svg{fill:none}
+.ych-hd{position:absolute;top:-18px;right:-6px;z-index:31;display:none;gap:2px;padding:3px;background:#13201f;border-radius:10px;box-shadow:0 3px 10px #0005}
+html.ych-on .ych-hov>.ych-hd,html.ych-on .ych-hov>summary>.ych-hd,html.ych-on .ych-pick>.ych-hd,html.ych-on .ych-pick>summary>.ych-hd{display:flex}
+html.ych-on .ych-hov:not(.ych-pick) .ych-pick .ych-hd{display:flex}
+.ych-hd i{display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:#fff;font-style:normal;cursor:pointer;box-shadow:none}
+.ych-hd i:hover{background:#ffffff26}
+.ych-hd i svg{width:18px;height:18px;fill:#fff}.ych-hd i.ych-x svg{fill:none;stroke:#fff}
 .ych-hd i.ych-grip{cursor:grab;touch-action:none}
 html.ych-on .ych-hid{opacity:.35;outline:3px dashed #c0392b!important}
-html.ych-on .ych-hid .ych-hd{opacity:1}
+html.ych-on .ych-hid>.ych-hd{opacity:1}
 html:not(.ych-on) .ych-hid{display:none!important}
 .ych-drag{opacity:.7;outline:3px solid #ffd60a!important;z-index:40}
 html.ych-on body{cursor:text}
 html.ych-on .ych-ui{cursor:auto}
 .ych-editing{outline:3px solid #ffd60a;background:#fffbe0;color:#13201f;border-radius:4px;cursor:text;-webkit-user-select:text;user-select:text;padding:0 2px;min-width:1ch;display:inline-block}
 html.ych-on [data-ych-hover]{background:rgba(255,214,10,.35);border-radius:3px}
-html.ych-noshadow body :not(.ych-ui):not(.ych-ui *):not(.ych-hd):not(.ych-hd *){box-shadow:none!important}
+html.ych-noshadow body :not(.ych-ui):not(.ych-bar):not(.ych-bar *):not(.ych-ui *):not(.ych-hd):not(.ych-hd *){box-shadow:none!important}
 @media print{.ych-ui,.ych-hd{display:none!important}}
 `;
 document.head.appendChild(css);
@@ -140,7 +170,7 @@ function reorderable(ty){const t=TYPES.find(x=>x[0]===ty);return t&&t[2]}
 function blockPass(){
  const hide=new Set(S.hide||[]),groups=new Map();
  document.querySelectorAll(SEL).forEach(el=>{if(inUI(el))return;const ty=typeOf(el);if(!ty)return;const k=keyOf(el,ty);
-  el.dataset.ychk=k;el.classList.add("ych-blk");el.classList.toggle("ych-hid",hide.has(k));
+  el.dataset.ychk=k;el.classList.add("ych-blk");el.classList.toggle("ych-hid",hide.has(k));el.classList.toggle("ych-pick",!!PICK&&k===PICK&&EDIT);
   if(ADMIN&&EDIT)handles(el,ty);else{const h=el.querySelector(":scope>.ych-hd,:scope>summary>.ych-hd");if(h)h.remove()}
   const p=el.parentElement,gk=p?ty:null;if(!p)return;if(!groups.has(p))groups.set(p,{});const g=groups.get(p);(g[ty]=g[ty]||[]).push(el)});
  groups.forEach(byTy=>Object.keys(byTy).forEach(ty=>{const items=byTy[ty];if(items.length<2||!reorderable(ty))return;
@@ -172,7 +202,7 @@ function commit(redraw){
  S.t=Date.now();lset("siteDraft",S);
  if(redraw)rerender();else applyPage();
  setStatus("dev");clearTimeout(pubTimer);if(token())pubTimer=setTimeout(publish,2500);
- drawTool();
+ drawBar();
 }
 function snap(){hist.push(JSON.stringify(S));if(hist.length>60)hist.shift()}
 function undo(){if(!hist.length)return;S=norm(JSON.parse(hist.pop()));applyDesign();commit(true)}
@@ -194,29 +224,46 @@ async function publish(){
  }catch(e){setStatus("err",e.message||String(e))}
 }
 let statusMsg="";
-function setStatus(s,msg){status=s;statusMsg=msg||"";const el=$("#ych-stat");if(!el)return;
+function setStatus(s,msg){status=s;statusMsg=msg||"";
  const t=new Date(lget("lastPub",0)).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
- el.className="ych-stat"+(s==="err"?" err":s==="live"?" ok":"");
- el.textContent=s==="pub"?"Saving to the live site...":s==="live"?`Live for everyone (saved ${t}). Other devices update in a few minutes.`:s==="err"?statusMsg:token()?"Saved on this device. Saving to the live site...":"Saved on this device only. Add your GitHub key in Settings so your phone, computer and visitors match."}
-
-/* ---------- floating boxes: drag by the top bar, shrink, resize ---------- */
-function makeBox(id,title,x,y){
- let b=document.getElementById(id);if(b)return b;
- b=document.createElement("div");b.id=id;b.className="ych-ui ych-box";b.setAttribute("role","dialog");b.setAttribute("aria-label",title);
- b.innerHTML=`<div class="ych-top"><b>${esc(title)}</b><button class="ych-ib" data-y="min" aria-label="Shrink">${IC.min}</button><button class="ych-ib" data-y="close" aria-label="Close">${IC.x}</button></div><div class="ych-body"></div>`;
- document.body.appendChild(b);
- const pos=lget("box-"+id,null);const px=pos?pos.x:x,py=pos?pos.y:y;
- b.style.left=Math.max(4,Math.min(px,innerWidth-230))+"px";b.style.top=Math.max(4,Math.min(py,innerHeight-60))+"px";
- if(pos&&pos.mini)b.classList.add("mini");
- const top=b.querySelector(".ych-top");let d=null;
- top.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;const r=b.getBoundingClientRect();d={dx:e.clientX-r.left,dy:e.clientY-r.top};top.setPointerCapture(e.pointerId)});
- top.addEventListener("pointermove",e=>{if(!d)return;b.style.left=Math.max(0,Math.min(e.clientX-d.dx,innerWidth-80))+"px";b.style.top=Math.max(0,Math.min(e.clientY-d.dy,innerHeight-44))+"px"});
- const end=()=>{if(!d)return;d=null;savePos(b)};top.addEventListener("pointerup",end);top.addEventListener("pointercancel",end);
- b.querySelector('[data-y="min"]').onclick=()=>{b.classList.toggle("mini");b.querySelector('[data-y="min"]').innerHTML=b.classList.contains("mini")?IC.max:IC.min;savePos(b)};
- if(b.classList.contains("mini"))b.querySelector('[data-y="min"]').innerHTML=IC.max;
- return b;
+ const long=s==="pub"?"Saving to the live site...":s==="live"?`Live for everyone (saved ${t}). Other devices update in a few minutes.`:s==="err"?statusMsg:token()?"Saved on this device. Saving to the live site...":"Saved on this device only. Add your GitHub key below so your phone, computer and visitors match.";
+ const short=s==="pub"?"Saving":s==="live"?"Live":s==="err"?"Not saved":token()?"Saving":"This device";
+ const el=$("#ych-stat");if(el){el.className="ych-dot"+(s==="err"?" err":s==="live"?" ok":s==="pub"?" pub":"");el.title=long;el.innerHTML=`<i></i><span>${short}</span>`}
+ const L=$("#ych-statlong");if(L){L.className="ych-stat"+(s==="err"?" err":s==="live"?" ok":"");L.textContent=long}
 }
-function savePos(b){const r=b.getBoundingClientRect();lset("box-"+b.id,{x:r.left,y:r.top,mini:b.classList.contains("mini")})}
+
+
+/* ---------- one edit box (drag the top bar, shrink, resize). Design, Settings and PIN all open
+   inside it, so boxes never pile on top of each other. ---------- */
+let TAB="";
+function panel(tab,title){
+ let b=document.getElementById("ych-panel");
+ if(!b){
+  b=document.createElement("div");b.id="ych-panel";b.className="ych-ui ych-panel";b.setAttribute("role","dialog");
+  b.innerHTML=`<div class="ych-top"><b></b><button class="ych-ib" data-y="min" aria-label="Shrink">${IC.min}</button><button class="ych-ib" data-y="close" aria-label="Close">${IC.x}</button></div><div class="ych-tabs" role="tablist"></div><div class="ych-body"></div>`;
+  document.body.appendChild(b);
+  const pos=lget("panelPos",null);
+  if(pos&&innerWidth>560){b.style.left=Math.max(4,Math.min(pos.x,innerWidth-250))+"px";b.style.top=Math.max(4,Math.min(pos.y,innerHeight-80))+"px";b.style.right="auto"}
+  const top=b.querySelector(".ych-top");let d=null;
+  top.addEventListener("pointerdown",e=>{if(e.target.closest("button")||innerWidth<=560)return;const r=b.getBoundingClientRect();d={dx:e.clientX-r.left,dy:e.clientY-r.top};top.setPointerCapture(e.pointerId)});
+  top.addEventListener("pointermove",e=>{if(!d)return;b.style.right="auto";b.style.left=Math.max(0,Math.min(e.clientX-d.dx,innerWidth-80))+"px";b.style.top=Math.max(0,Math.min(e.clientY-d.dy,innerHeight-44))+"px"});
+  const end=()=>{if(!d)return;d=null;const r=b.getBoundingClientRect();lset("panelPos",{x:r.left,y:r.top})};top.addEventListener("pointerup",end);top.addEventListener("pointercancel",end);
+  b.querySelector('[data-y="min"]').onclick=()=>{b.classList.toggle("mini");b.querySelector('[data-y="min"]').innerHTML=b.classList.contains("mini")?IC.max:IC.min};
+  b.querySelector('[data-y="close"]').onclick=closePanel;
+ }
+ const same=TAB===tab,body=b.querySelector(".ych-body"),keep=same?body.scrollTop:0;
+ TAB=tab;b.classList.remove("mini");b.querySelector('[data-y="min"]').innerHTML=IC.min;
+ b.querySelector(".ych-top b").textContent=title;b.setAttribute("aria-label",title);
+ const tabs=b.querySelector(".ych-tabs");
+ if(tab==="pin"){tabs.style.display="none";tabs.innerHTML=""}
+ else{tabs.style.display="";tabs.innerHTML=[["design","Design"],["settings","Settings"]].map(([k,t])=>`<button role="tab" aria-selected="${k===tab}" data-tab="${k}">${t}</button>`).join("");
+  tabs.querySelectorAll("[data-tab]").forEach(x=>x.onclick=()=>x.dataset.tab==="design"?designBox():setBox())}
+ requestAnimationFrame(()=>{body.scrollTop=keep});
+ drawBar();tipVis();
+ return body;
+}
+function tipVis(){const t=$("#ych-tip");if(t)t.style.display=$("#ych-panel")?"none":""}
+function closePanel(){const b=document.getElementById("ych-panel");if(b)b.remove();TAB="";drawBar();tipVis()}
 
 /* ---------- admin button, PIN ---------- */
 async function hash(s){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("ych:"+s));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("")}
@@ -224,12 +271,11 @@ function pill(){
  let p=$("#ych-pill");
  const show=ADMIN||S.showPill!==false;
  if(!show){if(p)p.remove();return}
- if(!p){p=document.createElement("button");p.id="ych-pill";p.className="ych-ui ych-pill noprint";document.body.appendChild(p);p.onclick=()=>ADMIN?(EDIT?null:startEdit()):pinBox()}
- p.textContent=ADMIN?"Edit site":"Admin";p.style.display=ADMIN&&$("#ych-tool")?"none":"";
+ if(!p){p=document.createElement("button");p.id="ych-pill";p.className="ych-ui ych-pill noprint";document.body.appendChild(p);p.onclick=()=>ADMIN?startEdit():pinBox()}
+ p.textContent=ADMIN?"Edit site":"Admin";p.style.display=$("#ych-bar")||TAB==="pin"?"none":"";
 }
 function pinBox(){
- const b=makeBox("ych-pin","Admin",16,Math.max(20,innerHeight-330)),body=b.querySelector(".ych-body");b.style.display="";
- b.querySelector('[data-y="close"]').onclick=()=>b.remove();
+ const body=panel("pin","Admin");const b={remove:closePanel};
  const first=!S.pinH;
  body.innerHTML=`<p>${first?"Make a PIN for editing this site. You'll use it on each device you edit from.":"Type your PIN to edit this site."}</p>
  <input class="ych-in" id="ych-pinin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN (4 or more numbers or letters)">
@@ -243,27 +289,45 @@ function pinBox(){
  setTimeout(()=>$("#ych-pinin").focus(),30);
 }
 
-/* ---------- the edit toolbar ---------- */
-function startEdit(){EDIT=true;document.documentElement.classList.add("ych-on");drawTool();applyPage();pill()}
-function stopEdit(){EDIT=false;document.documentElement.classList.remove("ych-on");finishEdit(true);applyPage();drawTool()}
-function closeTool(){stopEdit();const t=$("#ych-tool");if(t)t.remove();["ych-design-box","ych-set"].forEach(i=>{const b=document.getElementById(i);if(b)b.remove()});pill()}
-function drawTool(){
- if(!ADMIN)return;const b=makeBox("ych-tool","Editing "+REPO,14,Math.max(20,innerHeight-360));
- b.querySelector('[data-y="close"]').onclick=closeTool;
- const body=b.querySelector(".ych-body");
- body.innerHTML=`<div class="ych-row"><button class="ych-b ${EDIT?"on":""}" id="ych-tog" aria-pressed="${EDIT}">${EDIT?"Editing is on":"Editing is off (browse)"}</button><button class="ych-b" id="ych-undo" ${hist.length?"":"disabled"}>Undo</button></div>
- <p>${EDIT?"Tap any words to rename them. Drag the dotted grip to move a card or button. Tap the eye to hide it (hidden things look faded here and are gone for visitors). Tap off to save.":"Turn editing on to change words, order and what shows. Browse the site normally while it's off."}</p>
- <div class="ych-row"><button class="ych-b" id="ych-des">Design</button><button class="ych-b" id="ych-setb">Settings</button></div>
- <div id="ych-stat" class="ych-stat"></div>`;
- $("#ych-tog").onclick=()=>EDIT?stopEdit():startEdit();
- $("#ych-undo").onclick=undo;$("#ych-des").onclick=designBox;$("#ych-setb").onclick=setBox;
+/* ---------- the bottom edit bar (like Staff Training and SchoolHub) ---------- */
+let PICK="";
+function startEdit(){EDIT=true;BAR=true;document.documentElement.classList.add("ych-on");applyPage();drawBar();tip()}
+function stopEdit(){EDIT=false;document.documentElement.classList.remove("ych-on");finishEdit(true);setPick("");setHov(null);applyPage();drawBar()}
+let BAR=false;
+function closeTool(){stopEdit();BAR=false;closePanel();const t=$("#ych-tip");if(t)t.remove();drawBar();pill()}
+function drawTool(){BAR=true;drawBar()}
+function drawBar(){
+ let b=$("#ych-bar");
+ document.documentElement.classList.toggle("ych-bar-up",!!(ADMIN&&BAR));
+ if(!ADMIN||!BAR){if(b)b.remove();pill();return}
+ if(!b){b=document.createElement("div");b.id="ych-bar";b.className="ych-ui ych-bar noprint";b.setAttribute("role","toolbar");b.setAttribute("aria-label","Edit "+REPO);document.body.appendChild(b)}
+ b.innerHTML=`<button data-b="tog" aria-pressed="${EDIT}" title="${EDIT?"Editing is on. Tap to look at the site like a visitor":"Turn editing on"}">${EDIT?IC.pen:IC.look}<span>${EDIT?"Editing":"Look"}</span></button>
+ <button data-b="undo" ${hist.length?"":"disabled"} title="Undo">${IC.undo}<span>Undo</span></button>
+ <span class="sep"></span>
+ <button data-b="design" aria-pressed="${TAB==="design"}" title="Colors, fonts, corners">${IC.pal}<span>Design</span></button>
+ <button data-b="settings" aria-pressed="${TAB==="settings"}" title="Saving, PIN, admin button">${IC.gear}<span>Settings</span></button>
+ <span class="sep"></span>
+ <span class="ych-dot" id="ych-stat" role="status" title=""></span>
+ <button class="done" data-b="done" title="Close the edit bar">Done</button>`;
+ b.querySelector('[data-b="tog"]').onclick=()=>EDIT?stopEdit():startEdit();
+ b.querySelector('[data-b="undo"]').onclick=undo;
+ b.querySelector('[data-b="design"]').onclick=()=>TAB==="design"?closePanel():designBox();
+ b.querySelector('[data-b="settings"]').onclick=()=>TAB==="settings"?closePanel():setBox();
+ b.querySelector('[data-b="done"]').onclick=closeTool;
+ b.querySelector("#ych-stat").onclick=()=>setBox();
  setStatus(status||"dev",statusMsg);pill();
 }
+function tip(){if(lget("tipSeen",false)||$("#ych-tip"))return;const t=document.createElement("div");t.id="ych-tip";t.className="ych-ui ych-tip";
+ t.innerHTML=`<span>Tap words to change them. Tap a card or button to pick it, then use its little bar to drag it or hide it.</span><button>Got it</button>`;
+ document.body.appendChild(t);t.querySelector("button").onclick=()=>{lset("tipSeen",true);t.remove()}}
+/* only the thing under the pointer, or the picked thing, shows its handles */
+let HOV=null;
+function setHov(el){if(HOV===el)return;if(HOV)HOV.classList.remove("ych-hov");HOV=el;if(el)el.classList.add("ych-hov")}
+function setPick(k){PICK=k;document.querySelectorAll(".ych-pick").forEach(e=>{if(e.dataset.ychk!==k)e.classList.remove("ych-pick")});if(k)document.querySelectorAll(".ych-blk").forEach(e=>{if(e.dataset.ychk===k)e.classList.add("ych-pick")})}
 
 /* ---------- design box ---------- */
 function designBox(){
- const b=makeBox("ych-design-box","Design",Math.max(10,innerWidth-370),70),body=b.querySelector(".ych-body");
- b.querySelector('[data-y="close"]').onclick=()=>b.remove();
+ const body=panel("design","Design");
  const d=S.design||{},opt=(v,cur)=>`<option ${v===cur?"selected":""}>${esc(v)}</option>`;
  const UT=APP().UT||{},unitBg=n=>{try{return (S.unitBg||{})[n]||UT[n].__bg||UT[n].bg}catch(e){return "#ffffff"}};
  const units=Object.keys(UT);
@@ -291,10 +355,9 @@ function designBox(){
 
 /* ---------- settings box ---------- */
 function setBox(){
- const b=makeBox("ych-set","Settings",Math.max(10,innerWidth-370),110),body=b.querySelector(".ych-body");
- b.querySelector('[data-y="close"]').onclick=()=>b.remove();
+ const body=panel("settings","Settings");const b={remove:closePanel};
  const own=lget("ghToken",""),borrowed=!own&&token();
- body.innerHTML=`<div class="ych-h4">Save to the live site</div>
+ body.innerHTML=`<div class="ych-h4">Save to the live site</div><div id="ych-statlong" class="ych-stat"></div>
  <p>${own?"Your GitHub key is saved on this device.":borrowed?"Using the GitHub key you saved for made4u. If saving fails, add a key here that includes "+esc(REPO)+".":"Without a key, edits stay on this device only."} A key works for this device. Make one here: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">https://github.com/settings/personal-access-tokens/new</a> and give it <b>Contents: Read and write</b> for the <b>${esc(REPO)}</b> repo.</p>
  <input class="ych-in" id="ych-tok" type="password" autocomplete="off" placeholder="${own?"Key saved. Paste a new one to replace it":"Paste your GitHub key"}">
  <div class="ych-row"><button class="ych-b main" id="ych-toksave">Save key and publish</button>${own?'<button class="ych-b" id="ych-tokdel">Remove key from this device</button>':""}</div>
@@ -309,6 +372,7 @@ function setBox(){
  <div class="ych-row"><button class="ych-b" id="ych-newpin">Change PIN</button><button class="ych-b" id="ych-lock">Lock this device</button></div>
  <div class="ych-h4">Start over</div>
  <div class="ych-row"><button class="ych-b warn" id="ych-wipe">Undo every edit</button></div><div id="ych-wipe2"></div>`;
+ setStatus(status||"dev",statusMsg);
  $("#ych-toksave").onclick=()=>{const v=$("#ych-tok").value.trim();if(v)lset("ghToken",v);publish();setBox()};
  const del=$("#ych-tokdel");if(del)del.onclick=()=>{try{localStorage.removeItem(LSK("ghToken"))}catch(e){}setBox();setStatus("dev")};
  $("#ych-apisave").onclick=()=>{const v=$("#ych-api").value.trim();if(v&&!/^https:\/\/script\.google\.com\/.+\/exec/.test(v)){$("#ych-api").style.borderColor="#c0392b";$("#ych-api").value=v;$("#ych-api").placeholder="Paste the link that ends in /exec";return}snap();S.api=v;commit();setBox();if(window.YCH_DIR)window.YCH_DIR.refresh()};
@@ -366,15 +430,18 @@ function onDown(e){
 }
 function onClick(e){
  if(!ADMIN||!EDIT)return;const t=e.target;
- if(t.closest(".ych-ui,.ych-free"))return;
+ if(t.closest(".ych-ui,.ych-free,.ych-bar"))return;
  if(t.closest(".ych-editing")||(ed&&e.detail===0&&t.contains(ed.sp))){e.preventDefault();e.stopPropagation();return}
  if(t.closest("input,select,textarea,.sv,.svbtn"))return;
  e.preventDefault();e.stopPropagation();
  const x=t.closest(".ych-x");if(x){const el=x.closest(".ych-blk"),k=el&&el.dataset.ychk;if(!k)return;snap();const i=S.hide.indexOf(k);if(i<0)S.hide.push(k);else S.hide.splice(i,1);commit();return}
  if(t.closest(".ych-grip"))return;
+ const blk=t.closest(".ych-blk");setPick(blk?blk.dataset.ychk:"");
  const n=textAt(e.clientX,e.clientY);if(n)beginEdit(n);else finishEdit(true);
 }
+function onMove(e){if(!ADMIN||!EDIT||e.pointerType==="touch")return;const t=e.target;if(!t.closest||t.closest(".ych-ui,.ych-bar"))return;const h=t.closest(".ych-hd");setHov(h?h.closest(".ych-blk"):t.closest(".ych-blk"))}
 function onKey(e){
+ if(e.key==="Escape"&&EDIT&&!ed&&PICK){setPick("");return}
  if(!ed||!e.target.closest||!e.target.closest(".ych-editing"))return;
  e.stopPropagation();
  if(e.key===" "&&e.type==="keydown"){e.preventDefault();document.execCommand("insertText",false," ");return}
@@ -386,7 +453,7 @@ function dragStart(e,el){
  if(!el)return;const ty=el.dataset.ychk.split(":")[0],par=el.parentElement;
  const sib=()=>[...par.children].filter(c=>c.dataset&&c.dataset.ychk&&c.dataset.ychk.split(":")[0]===ty);
  const before=JSON.stringify(sib().map(c=>c.dataset.ychk));
- el.classList.add("ych-drag");document.documentElement.style.userSelect="none";
+ setPick(el.dataset.ychk);el.classList.add("ych-drag");document.documentElement.style.userSelect="none";
  obs.disconnect();
  let scroller=0,lastY=e.clientY,lastX=e.clientX;
  const place=()=>{const list=sib();let tgt=null;
@@ -405,6 +472,7 @@ function dragStart(e,el){
 /* ---------- start ---------- */
 window.addEventListener("pointerdown",onDown,true);
 window.addEventListener("click",onClick,true);
+window.addEventListener("pointermove",onMove,{passive:true});
 window.addEventListener("keydown",onKey,true);window.addEventListener("keyup",e=>{if(ed&&e.target.closest&&e.target.closest(".ych-editing")){e.stopPropagation();if(e.key===" ")e.preventDefault()}},true);
 window.addEventListener("hashchange",e=>{if(location.hash==="#admin"){history.replaceState(null,"",location.pathname+location.search);try{route()}catch(_){}ADMIN?startEdit():pinBox()}else finishEdit(true)},true);
 function boot(){
@@ -414,7 +482,7 @@ function boot(){
  if(location.hash==="#admin"){history.replaceState(null,"",location.pathname+location.search);try{route()}catch(_){}ADMIN?startEdit():pinBox()}
  else if(ADMIN&&lget("toolOpen",false))drawTool();
 }
-window.addEventListener("beforeunload",()=>lset("toolOpen",!!$("#ych-tool")));
+window.addEventListener("beforeunload",()=>lset("toolOpen",!!$("#ych-bar")));
 window.YCH_EDIT={get site(){return S}};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();
