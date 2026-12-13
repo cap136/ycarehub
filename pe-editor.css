@@ -187,3 +187,30 @@ html:not(.pe-showdel) .pe-del{display:none!important}
 
 /* ycarehub: keep the Watch slides button above the edit bar */
 .pe-on .svbtn{bottom:84px!important}
+
+/* Font and effects, quick looks, change a color everywhere (Dec 13 2026) */
+.pe-fx{border:2px solid #13201f22;border-radius:12px;padding:6px 8px;display:grid;gap:8px}
+.pe-fx>summary{cursor:pointer;font:900 14px Nunito,system-ui,sans-serif;list-style:none;display:flex;align-items:center;gap:6px;min-height:32px}
+.pe-fx>summary::before{content:"";width:8px;height:8px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:rotate(-45deg);transition:transform .15s;margin:0 4px}
+.pe-fx[open]>summary::before{transform:rotate(45deg)}
+.pe-fx>summary::-webkit-details-marker{display:none}
+.pe-fx[open]{display:grid}
+.pe-looks{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pe-look{border:2px solid #13201f;border-radius:10px;min-height:44px;padding:4px;background:#fff;color:#13201f;font:900 15px Nunito,system-ui,sans-serif;cursor:pointer;overflow:hidden}
+.pe-look-title{font-family:'Lilita One',sans-serif;font-weight:400;text-shadow:2px 2px 0 #13201f;color:#fff;background:#0d8f8a}
+.pe-look-bubble{font-family:'Fredoka',sans-serif;color:#ffd60a;-webkit-text-stroke:1.5px #13201f;paint-order:stroke fill;text-shadow:2px 2px 0 #13201f}
+.pe-look-sticker{font-family:'Baloo 2',sans-serif;color:#fff;-webkit-text-stroke:2px #13201f;paint-order:stroke fill;background:#f78fb3}
+.pe-look-chalk{font-family:'Schoolbell',cursive;font-weight:400;color:#f4f1e8;background:#2f4f3f;text-shadow:0 0 3px #fff}
+.pe-look-neon{color:#fff;background:#13201f;text-shadow:0 0 4px #ff4fa3,0 0 10px #ff4fa3,0 0 18px #ff4fa3}
+.pe-look-marker{font-family:'Permanent Marker',cursive;font-weight:400;background:linear-gradient(transparent 50%,#ffd60acc 50%)}
+.pe-look-retro{font-family:'Lilita One',sans-serif;font-weight:400;color:#ff8a3d;text-transform:uppercase;text-shadow:1px 1px 0 #13201f,2px 2px 0 #13201f,3px 3px 0 #13201f}
+.pe-look-note{font-family:'Patrick Hand',cursive;font-weight:400;text-decoration:underline wavy #4b8bff}
+.pe-look-plain{font-weight:700;font-size:12px}
+.pe-fonts .pe-b{font-weight:400!important;font-size:15px}
+.pe-every{display:grid;justify-items:center;gap:2px;font:800 11px Nunito,system-ui,sans-serif;cursor:pointer;position:relative}
+.pe-every span{width:38px;height:38px;border-radius:50%;border:2px solid #13201f;box-shadow:0 1px 3px #0003}
+.pe-every input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.pe-also{display:grid;grid-template-columns:auto auto 1fr;gap:6px 8px;align-items:center;background:#fff7c2;border:2px solid #13201f;border-radius:12px;padding:8px}
+.pe-also>span{width:22px;height:22px;border-radius:50%;border:2px solid #13201f}
+.pe-also b{font-size:13px;line-height:1.25}
+.pe-also .pe-b{grid-column:1/-1;justify-content:center;background:#ffd60a!important;color:#13201f!important}

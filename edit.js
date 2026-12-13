@@ -487,6 +487,8 @@ function boot(){
 }
 window.addEventListener("beforeunload",()=>lset("toolOpen",!!$("#ych-bar")));
 function lock(){ADMIN=false;lset("admin",false);if(window.PageEditor)window.PageEditor.setOn(false);closeTool();if(window.PageEditor)window.PageEditor.toggleBtn();pill()}
-window.YCH_EDIT={get site(){return S},token,isAdmin:()=>ADMIN,askPin:cb=>{AFTERPIN=cb||null;pinBox()},design:()=>designBox(),settings:()=>setBox(),lock};
+function designColors(){const cs=getComputedStyle(document.documentElement);return COLORS.map(([k,l,def])=>{let v=(S.design||{})[k]||cs.getPropertyValue("--"+k).trim()||def;try{const c=document.createElement("canvas").getContext("2d");c.fillStyle=v;v=c.fillStyle}catch(e){}return [k,l,String(v).toLowerCase()]})}
+function setDesignColor(k,v){snap();S.design[k]=v;applyDesign();commit()}
+window.YCH_EDIT={get site(){return S},designColors,setDesignColor,token,isAdmin:()=>ADMIN,askPin:cb=>{AFTERPIN=cb||null;pinBox()},design:()=>designBox(),settings:()=>setBox(),lock};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();
