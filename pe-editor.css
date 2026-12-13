@@ -219,3 +219,15 @@ html:not(.pe-showdel) .pe-del{display:none!important}
 .pe-recent{padding-bottom:6px;border-bottom:1px dashed #13201f33}
 .pe-reclab{font:900 11px Nunito,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;opacity:.7;margin-right:2px}
 .pe-rectog{border:0;background:none;text-decoration:underline;font:800 12px Nunito,system-ui,sans-serif;color:inherit;opacity:.75;cursor:pointer;padding:4px}
+
+/* clear Undo: white "Undo last" on the bar + pop-up after each change */
+.pe-bar button.undo{background:#fff;color:#13201f;min-width:64px}
+.pe-bar button.undo:hover{background:#ffe55c}
+.pe-bar button.undo:disabled{background:transparent;color:#fff;opacity:.35}
+.pe-undochip{position:fixed;left:50%;bottom:78px;transform:translate(-50%,12px);z-index:1002;display:flex;align-items:center;gap:10px;background:#13201f;color:#fff;border-radius:14px;padding:8px 8px 8px 14px;font:800 14px Nunito,system-ui,sans-serif;box-shadow:0 6px 18px #0006;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.pe-undochip.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.pe-undochip button{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:10px;background:#ffd60a;color:#13201f;font:900 15px Nunito,system-ui,sans-serif;padding:8px 14px;min-height:40px;cursor:pointer}
+.pe-undochip button svg{width:18px;height:18px}
+html:not(.pe-on) .pe-undochip{display:none}
+@media (max-width:480px){.pe-undochip{bottom:66px}}
+.pe-bar button.undo span{white-space:nowrap}

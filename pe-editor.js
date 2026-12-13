@@ -85,11 +85,15 @@ async function loadAllImg(){const db=await dbp;if(!db)return;await new Promise(r
 
 /* ---------- undo / redo (per page) ---------- */
 const UNDO={},REDO={};
-function snap(){const p=JSON.stringify({p:P()||null,s:E.pages[SITE]||null});(UNDO[pk]=UNDO[pk]||[]).push(p);if(UNDO[pk].length>80)UNDO[pk].shift();REDO[pk]=[];barState()}
+/* "Undo" pop-up right after each change */
+const uchip=document.createElement("div");uchip.className="pe-undochip";uchip.setAttribute("role","status");document.body.appendChild(uchip);let uchipT;
+function showUndo(msg,btnLab,fn){if(!ON)return;uchip.innerHTML=`<span>${msg}</span><button type="button">${btnLab}</button>`;uchip.querySelector("button").onclick=()=>{fn();};uchip.classList.add("show");clearTimeout(uchipT);uchipT=setTimeout(()=>uchip.classList.remove("show"),6000)}
+let uchipQ=0;
+function snap(){clearTimeout(uchipQ);uchipQ=setTimeout(()=>showUndo("Changed.",IC.undo+"Undo",()=>undo()),350);const p=JSON.stringify({p:P()||null,s:E.pages[SITE]||null});(UNDO[pk]=UNDO[pk]||[]).push(p);if(UNDO[pk].length>80)UNDO[pk].shift();REDO[pk]=[];barState()}
 function restoreSnap(j){const o=JSON.parse(j);if(o&&("p" in o||"s" in o)){if(o.p)E.pages[pk]=o.p;else delete E.pages[pk];if(o.s)E.pages[SITE]=o.s;else delete E.pages[SITE];resetMast()}else E.pages[pk]=o}
 function curSnap(){return JSON.stringify({p:P()||null,s:E.pages[SITE]||null})}
-function undo(){const u=UNDO[pk];if(!u||!u.length)return;(REDO[pk]=REDO[pk]||[]).push(curSnap());restoreSnap(u.pop());save();deselect();rerender();barState()}
-function redo(){const r=REDO[pk];if(!r||!r.length)return;(UNDO[pk]=UNDO[pk]||[]).push(curSnap());restoreSnap(r.pop());save();deselect();rerender();barState()}
+function undo(){const u=UNDO[pk];if(!u||!u.length){showUndo("Nothing left to undo on this page.","OK",()=>uchip.classList.remove("show"));return}setTimeout(()=>{clearTimeout(uchipQ);showUndo("Undid your last change.",IC.redo+"Redo",()=>redo())},0);(REDO[pk]=REDO[pk]||[]).push(curSnap());restoreSnap(u.pop());save();deselect();rerender();barState()}
+function redo(){const r=REDO[pk];if(!r||!r.length)return;setTimeout(()=>{clearTimeout(uchipQ);showUndo("Put it back.",IC.undo+"Undo",()=>undo())},0);(UNDO[pk]=UNDO[pk]||[]).push(curSnap());restoreSnap(r.pop());save();deselect();rerender();barState()}
 function rerender(){try{if(typeof redraw==="function"&&redraw)redraw();else route()}catch(e){try{route()}catch(x){}}apply()}
 
 /* ---------- icons (no emojis) ---------- */
@@ -1004,7 +1008,7 @@ panel.addEventListener("toggle",e=>{if(e.target.matches&&e.target.matches("detai
 /* ---------- bottom edit bar + menus ---------- */
 const bar=document.createElement("div");bar.className="pe-bar";bar.setAttribute("role","toolbar");bar.setAttribute("aria-label","Edit page");
 const bb=(a,icon,lab,cls)=>`<button type="button" data-b="${a}"${cls?` class="${cls}"`:""} title="${lab}">${icon}<span>${lab}</span></button>`;
-bar.innerHTML=bb("goback",IC.backI,"Back")+bb("tools",IC.tools,"Tools")+bb("pic",IC.pic,"Picture")+bb("text",IC.text,"Text")+bb("paste",IC.paste,"Paste")+`<span class="sep"></span>`+bb("undo",IC.undo,"Undo")+bb("redo",IC.redo,"Redo")+bb("more",IC.more,"More")+`<span class="saved" aria-live="polite"></span>`+bb("done",IC.check,"Done","done");
+bar.innerHTML=bb("goback",IC.backI,"Back")+bb("undo",IC.undo,"Undo last","undo")+bb("redo",IC.redo,"Redo")+`<span class="sep"></span>`+bb("tools",IC.tools,"Tools")+bb("pic",IC.pic,"Picture")+bb("text",IC.text,"Text")+bb("paste",IC.paste,"Paste")+`<span class="sep"></span>`+bb("more",IC.more,"More")+`<span class="saved" aria-live="polite"></span>`+bb("done",IC.check,"Done","done");
 document.body.appendChild(bar);
 const tip=document.createElement("div");tip.className="pe-tip";tip.innerHTML=`Tap anything to pick it. Tap it again to type new words. Drag to move, corner dots to resize. To go into a button, pick it and tap Open; Back on the bottom bar returns. The Tools box has the pen, marker, sticky notes, cut and more. Everything saves by itself.<button type="button">Got it</button>`;document.body.appendChild(tip);
 tip.querySelector("button").addEventListener("click",()=>{tip.classList.remove("show");lsSet(LS+"-tip",1)});
