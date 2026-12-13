@@ -123,6 +123,9 @@ function prepCSS(){
    if(ff&&/Lilita/.test(ff))st.fontFamily='var(--ych-hf,"Lilita One"),sans-serif';
    else if(ff&&/^\s*"?Nunito/.test(ff))st.fontFamily='var(--ych-bf,Nunito),system-ui,sans-serif';
    const br=st.borderRadius;if(br&&/^\d+(\.\d+)?px$/.test(br))st.borderRadius=`calc(${br} * var(--ych-r,1))`;
+   /* text on highlight-colored buttons/chips follows --ych-on-yel so it stays readable on a dark highlight */
+   const bgv=(st.background||"")+(st.backgroundColor||"");if(/var\(--yel\)/.test(bgv)&&/^(#13201f|rgb\(19, 32, 31\))$/i.test((st.color||"").trim()))st.color="var(--ych-on-yel,#13201f)";
+   if(/var\(--teal\)/.test(bgv)&&/^(#fff|#ffffff|white|rgb\(255, 255, 255\))$/i.test((st.color||"").trim()))st.color="var(--ych-on-teal,#fff)";
    const bw=st.borderWidth;if(bw&&/^[2-9]px$/.test(bw))st.borderWidth=`calc(${bw} * var(--ych-b,1))`;
   }}
 }
@@ -136,6 +139,8 @@ function applyDesign(){
  if(d.hf){loadFont(d.hf);v+=`--ych-hf:"${d.hf}";`}
  if(d.bf){loadFont(d.bf);v+=`--ych-bf:"${d.bf}";`}
  v+=`--ych-r:${d.r!=null?d.r:1};--ych-b:${d.b!=null?d.b:1};`;
+ const dark=h=>{const m=/^#([0-9a-f]{6})$/i.exec(h||"");if(!m)return false;const n=parseInt(m[1],16),r=(n>>16)/255,g=((n>>8)&255)/255,b=(n&255)/255;return 0.2126*r+0.7152*g+0.0722*b<0.55};
+ v+=`--ych-on-yel:${dark(d.yel)?"#ffffff":"#13201f"};--ych-on-teal:${d.teal&&!dark(d.teal)?"#13201f":"#ffffff"};`;
  let extra="";if(d.teal)extra+=`.mast{background:${d.teal}}`;
  dcss.textContent=`:root{${v}}${extra}`;
  document.documentElement.classList.toggle("ych-noshadow",d.sh===false);
