@@ -12,7 +12,7 @@ const LSK=k=>"ych-"+k;
 const lget=(k,d)=>{try{const v=localStorage.getItem(LSK(k));return v?JSON.parse(v):d}catch(e){return d}};
 const lset=(k,v)=>{try{localStorage.setItem(LSK(k),JSON.stringify(v))}catch(e){}};
 const clone=o=>JSON.parse(JSON.stringify(o));
-const blank=()=>({v:1,t:0,text:{},hide:[],order:{},design:{},unitBg:{},pinH:"",showPill:true,api:""});
+const blank=()=>({v:1,t:0,text:{},hide:[],order:{},design:{},unitBg:{},pinH:"",showPill:true,api:"",themes:{},plans:{}});
 const norm=o=>Object.assign(blank(),clone(o||{}));
 const PUB=norm(window.YCH_SITE);
 const DRAFT=lget("siteDraft",null);
@@ -494,6 +494,7 @@ window.addEventListener("beforeunload",()=>lset("toolOpen",!!$("#ych-bar")));
 function lock(){ADMIN=false;lset("admin",false);if(window.PageEditor)window.PageEditor.setOn(false);closeTool();if(window.PageEditor)window.PageEditor.toggleBtn();pill()}
 function designColors(){const cs=getComputedStyle(document.documentElement);return COLORS.map(([k,l,def])=>{let v=(S.design||{})[k]||cs.getPropertyValue("--"+k).trim()||def;try{const c=document.createElement("canvas").getContext("2d");c.fillStyle=v;v=c.fillStyle}catch(e){}return [k,l,String(v).toLowerCase()]})}
 function setDesignColor(k,v){snap();S.design[k]=v;applyDesign();commit()}
-window.YCH_EDIT={get site(){return S},designColors,setDesignColor,token,isAdmin:()=>ADMIN,askPin:cb=>{AFTERPIN=cb||null;pinBox()},design:()=>designBox(),settings:()=>setBox(),lock};
+function setMeta(kind,n,key,val){if(!ADMIN)return;S[kind]=S[kind]||{};const cur=(S[kind][n]||{})[key]||"";if(cur===(val||""))return;snap();const o=S[kind][n]=S[kind][n]||{};if(val)o[key]=val;else delete o[key];if(!Object.keys(o).length)delete S[kind][n];commit(false)}
+window.YCH_EDIT={get site(){return S},setMeta,designColors,setDesignColor,token,isAdmin:()=>ADMIN,askPin:cb=>{AFTERPIN=cb||null;pinBox()},design:()=>designBox(),settings:()=>setBox(),lock};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();

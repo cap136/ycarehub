@@ -22,7 +22,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .wrap{max-width:1280px;margin:0 auto;padding:0 clamp(16px,3vw,40px) 40px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="pe-editor.css?v=8">
+<link rel="stylesheet" href="pe-editor.css?v=9">
 </head>
 <body>
 <style>
@@ -96,6 +96,14 @@ details.howto.mini{margin:6px 0 12px;padding:4px 12px;font-size:15px}details.how
 .ucover .unum{font-family:"Lilita One";font-size:64px;line-height:.9;opacity:.9}
 .ucover h2{font-size:clamp(30px,5vw,42px);max-width:15ch;margin-top:4px}
 .ucover p{margin:6px 0 0;font-weight:800;max-width:40ch}
+.tline .ttag{font-size:13px}.ttag-day{background:#ffd60a!important;color:#13201f!important}.ttag-week{background:#4b8bff!important;color:#fff!important}.ttag-idea{background:#a3cb38!important;color:#13201f!important}
+.tname{display:block;font-family:"Lilita One";font-weight:400;font-size:20px;line-height:1.1;margin-bottom:2px}
+.tbox,.pbox{border:3px dashed #13201f;border-radius:16px;padding:12px 14px;margin:12px 0;background:#fff}.pbox{border-style:solid;box-shadow:4px 4px 0 var(--line)}.pbox .lsec{margin-top:0}
+.tbox .row{gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.pf b{display:block;font-size:14px;margin-bottom:3px}.pf p,.pf ol,.pf ul{margin:0;font-weight:700}.pf ol,.pf ul{padding-left:20px}
+.pfin{min-height:40px;border:2px solid #13201f;border-radius:10px;padding:8px 10px;background:#fffdf3;white-space:pre-wrap;font-weight:700;outline:none;cursor:text}
+.pfin:focus{box-shadow:0 0 0 3px var(--yel,#ffd60a)}.pfin:empty:before{content:attr(data-ph);opacity:.45;font-weight:600}
 .ucover .art{position:absolute;right:16px;top:14px;bottom:14px;display:flex;align-items:center;pointer-events:none}.ucover .art svg{height:100%;max-height:150px;width:auto;max-width:clamp(90px,22vw,170px)}
 @media(max-width:520px){.ucover .art{opacity:.35}}
 .umenu{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
@@ -447,7 +455,7 @@ let cur=null; // current game state
 
 /* ---------- views ---------- */
 function crumbs(l,g){
- const u=l&&(l.u||l);const atHome=!(location.hash||"").slice(1);$("#crumbs").innerHTML=(atHome?"":`<button data-go="" class="homeb" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home</button>`)+(!l?"":`${l.u?`<button data-go="u${u.n}">Unit ${u.n}</button>`:""}${g?`<button data-go="l${l.n}">Lesson ${l.n}: ${esc(l.t)}</button>`:""}`)+(g&&g.ty!=="sheet"&&g.ty!=="cards"&&g.ty!=="res"?`<details class="pmenu"><summary>Print</summary><div><button data-go="l${l.n}-cards-${g.id}">Answer cards for this activity</button><button data-go="l${l.n}-sheet-${g.id}">Make it a worksheet</button></div></details>`:"")+`<button class="adapt" data-act="adopen">Adapt${AD.edit?": picture mode on":""}</button><button class="helpb" data-go="help">Help</button>`;
+ const u=l&&(l.u||l);const atHome=!(location.hash||"").slice(1);$("#crumbs").innerHTML=(atHome?"":`<button data-go="" class="homeb" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home</button>`)+(!l?"":`${l.u?`<button data-go="u${u.n}">${esc(themeName(u))}</button>`:""}${g?`<button data-go="l${l.n}">Plan ${planNo(l)}: ${esc(l.t)}</button>`:""}`)+(g&&g.ty!=="sheet"&&g.ty!=="cards"&&g.ty!=="res"?`<details class="pmenu"><summary>Print</summary><div><button data-go="l${l.n}-cards-${g.id}">Answer cards for this activity</button><button data-go="l${l.n}-sheet-${g.id}">Make it a worksheet</button></div></details>`:"")+`<button class="adapt" data-act="adopen">Adapt${AD.edit?": picture mode on":""}</button><button class="helpb" data-go="help">Help</button>`;
 }
 function startHere(){if(store.get("hidestart",false))return `<p class="noprint" style="margin:10px 0 0"><button class="starthide" data-act="showstart">Show "Start here"</button></p>`;
  return `<section class="start noprint" aria-label="Start here"><h2>Start here</h2><p>New to ycarehub? Pick what you want to do today.</p>
@@ -465,7 +473,7 @@ function startHere(){if(store.get("hidestart",false))return `<p class="noprint" 
  <button class="starthide" data-act="hidestart">Hide "Start here"</button></section>`}
 function home(){
  crumbs();
- V().innerHTML=startHere()+`<h2 class="lsec" style="margin-top:6px">Pick a unit</h2><div class="grid">${PE.map(u=>{const n=u.lessons.reduce((a,l)=>a+l.g.length+2,0);const T=UT[u.n]||UT[1];return `<button data-go="u${u.n}" class="tile utile" style="background:${T.bg};color:#13201f;padding-right:96px"><span aria-hidden="true" style="position:absolute;right:10px;top:12px;width:76px">${T.art}</span><span class="num" style="background:${UC(u)}">${u.n}</span><h3>${esc(u.t)}</h3><p>${esc(u.d)}</p><span class="stars"><span class="chip">Lessons ${u.lessons[0].n} to ${u.lessons[u.lessons.length-1].n}</span></span></button>`}).join("")}</div>`;
+ V().innerHTML=startHere()+`<h2 class="lsec" style="margin-top:6px">Pick a theme</h2><div class="grid">${PE.map(u=>{const n=u.lessons.reduce((a,l)=>a+l.g.length+2,0);const T=UT[u.n]||UT[1];return `<button data-go="u${u.n}" class="tile utile" style="background:${T.bg};color:#13201f;padding-right:96px"><span aria-hidden="true" style="position:absolute;right:10px;top:12px;width:76px">${T.art}</span><span class="num" style="background:${UC(u)}">${u.n}</span>${themeName(u)!=="Theme "+u.n?`<b class="tname">${esc(themeName(u))}</b>`:""}<h3>${esc(u.t)}</h3><p>${esc(u.d)}</p><span class="stars">${THM(u).tag?`<span class="chip ttag ttag-${THM(u).tag}">${tagName(THM(u).tag)}</span>`:""}<span class="chip">${THM(u).when?esc(THM(u).when)+" · ":""}${u.lessons.length} lesson plans</span></span></button>`}).join("")}</div>`;
 }
 /* ---------- unit opening pages ----------
    Each unit has its own look (UT) and a menu: Lessons, Slides, Games, Print,
@@ -483,25 +491,47 @@ const UT={
  10:{look:"quilt",bg:"#ffe0e6",pal:["#ffb3c1","#bde0fe","#caffbf","#fdffb6"],art:'<svg viewBox="0 0 120 110"><path d="M60 104C20 76 6 56 6 36 6 18 20 6 36 6c11 0 19 6 24 14C65 12 73 6 84 6c16 0 30 12 30 30 0 20-14 40-54 68z" fill="#ff5a5f" stroke="#13201f" stroke-width="5"/></svg>'}
 };
 const FACE=["M34 46q16 14 32 0","M34 52q16-12 32 0","M36 48h28","M34 44q8 10 16 0t16 0","M40 50a10 8 0 1 0 20 0a10 8 0 1 0 -20 0","M34 50q16 6 32-4"];
-const UVIEWS=[["","Lessons"],["slides","Slides"],["games","Games"],["print","Print and cards"],["books","Books and videos"],["plan","Lesson Planner"]];
+const UVIEWS=[["","Lesson plans"],["slides","Slides"],["games","Games"],["print","Print and cards"],["books","Books and videos"],["plan","Lesson Planner"]];
 function deckFor(l){const s=SLIDE[l.n];return s?{url:DECKS[s[0]],slide:s[1],name:DECKNAME[s[0]]}:{url:"",slide:0,name:""}}
+/* ---------- themes (day / week / idea) and lesson plans ---------- */
+const YS=()=>(window.YCH_EDIT&&window.YCH_EDIT.site)||window.YCH_SITE||{};
+const THM=u=>((YS().themes||{})[u.n])||{};
+const PLN=l=>((YS().plans||{})[l.n])||{};
+const EDITING=()=>document.documentElement.classList.contains("pe-on");
+const TAGS=[["","No tag"],["day","Theme day"],["week","Theme week"],["idea","Idea"]];
+const tagName=k=>(TAGS.find(t=>t[0]===k&&k)||[,""])[1];
+function themeName(u){try{const E=window.PageEditor&&window.PageEditor.data(),p=E&&E.pages&&E.pages["u"+u.n],d=p&&p.el&&p.el["v.0.0"];if(d&&d.t)return d.t}catch(e){}return "Theme "+u.n}
+const planNo=l=>l.u.lessons.indexOf(l)+1;
+function themeLine(u){const t=THM(u),bits=[];if(t.tag)bits.push(`<span class="chip ttag ttag-${t.tag}">${tagName(t.tag)}</span>`);if(t.when)bits.push(esc(t.when));bits.push(`${u.lessons.length} lesson plan${u.lessons.length===1?"":"s"}`);return bits.join(" · ")}
+const PF=[["goal","Goal","What should they learn or practice?"],["time","How long","Like 45 min, or 2 hr 15 min"],["mat","Materials","One item per line"],["steps","Steps","One step per line"],["notes","Notes","Anything else to remember"]];
+function pfield(kind,n,key,lab,ph,val){return `<div class="pf"><b>${lab}</b><div class="pfin pe-free" contenteditable="true" spellcheck="true" data-pf="${kind}|${n}|${key}" data-ph="${esc(ph)}">${esc(val||"")}</div></div>`}
+function themeBox(u){if(!EDITING())return "";const t=THM(u);
+ return `<div class="tbox pe-free noprint"><b>Theme type</b><div class="row">${TAGS.map(([k,lab])=>`<button type="button" class="btn ${(t.tag||"")===k?"":"ghost"}" data-tag="${u.n}|${k}" aria-pressed="${(t.tag||"")===k}">${lab}</button>`).join("")}</div>${pfield("themes",u.n,"when","When (optional)","Like Dec 22 to Jan 2, or Monday",t.when)}<p class="note">Tap the big header above to rename the theme. Each card below is one lesson plan.</p></div>`}
+function planBox(l){const P0=PLN(l),ed=EDITING();
+ if(ed)return `<section class="pbox pe-free" id="ls-plan"><h3 class="lsec">Lesson plan</h3><div class="pgrid">${PF.map(([k,lab,ph])=>pfield("plans",l.n,k,lab,ph,P0[k])).join("")}</div><p class="note">Tap a box to type. It saves when you tap off.</p></section>`;
+ const has=PF.filter(([k])=>P0[k]);if(!has.length)return "";
+ const lines=v=>String(v).split(/\n+/).map(x=>x.trim()).filter(Boolean);
+ return `<section class="pbox" id="ls-plan"><h3 class="lsec">Lesson plan</h3><div class="pgrid">${has.map(([k,lab])=>`<div class="pf"><b>${lab}</b>${k==="steps"?`<ol>${lines(P0[k]).map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`:k==="mat"?`<ul>${lines(P0[k]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<p>${esc(P0[k])}</p>`}</div>`).join("")}</div></section>`}
+function wireThemeEdits(){const v=V();if(!v)return;
+ v.querySelectorAll("[data-pf]").forEach(el=>{el.addEventListener("blur",()=>{const [kind,n,key]=el.dataset.pf.split("|");const val=el.innerText.replace(/ /g," ").replace(/\n{3,}/g,"\n\n").trim();if(window.YCH_EDIT&&window.YCH_EDIT.setMeta)window.YCH_EDIT.setMeta(kind,n,key,val)})});
+ v.querySelectorAll("[data-tag]").forEach(b=>b.addEventListener("click",e=>{e.preventDefault();const [n,k]=b.dataset.tag.split("|");if(window.YCH_EDIT&&window.YCH_EDIT.setMeta)window.YCH_EDIT.setMeta("themes",n,"tag",k);route()}));}
 function lessonCard(u,l,i){const T=UT[u.n]||UT[1],c=T.pal[i%T.pal.length],r=((i*37)%7-3)*.8,s=l.g.filter(g=>best[l.n+'-'+g.id]!==undefined).length;
  const face=T.look==="faces"?`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="${c}" stroke="#13201f" stroke-width="5"/><circle cx="36" cy="40" r="5" fill="#13201f"/><circle cx="64" cy="40" r="5" fill="#13201f"/><path d="${FACE[i%FACE.length]}" transform="translate(0 20)" fill="none" stroke="#13201f" stroke-width="5" stroke-linecap="round"/></svg>`:"";
- return `<button class="lk" data-go="l${l.n}" style="--c:${c};--r:${r}deg;animation-delay:${i*.05}s">${face}<span class="n">${T.look==="notebook"?l.n:"Lesson "+l.n}</span><h4>${esc(l.t)}</h4><p>${esc(l.q)}</p><div class="meta">${s} of ${l.g.length} played</div></button>`}
+ return `<button class="lk" data-go="l${l.n}" style="--c:${c};--r:${r}deg;animation-delay:${i*.05}s">${face}<span class="n" data-pe-o="${T.look==="notebook"?l.n:"Lesson "+l.n}">${T.look==="notebook"?i+1:"Plan "+(i+1)}</span><h4>${esc(l.t)}</h4><p>${esc(l.q)}</p><div class="meta">${PLN(l).time?esc(PLN(l).time)+" · ":""}${s} of ${l.g.length} played</div></button>`}
 function unit(u,view){
  crumbs(u);const T=UT[u.n]||UT[1],v=view||"",dk=DECKS[u.n];
  const menu=`<nav class="umenu noprint" aria-label="Unit ${u.n} menu">${UVIEWS.map(([k,t])=>`<button data-go="u${u.n}${k?"-"+k:""}"${k===v?' class="on" aria-current="page"':""}>${t}</button>`).join("")}</nav>`;
- const cover=`<section class="ucover" style="background:${T.bg}"><div class="unum">Unit ${u.n}</div><h2>${esc(u.t)}</h2><p>${esc(u.d)}</p><p style="font-weight:700;opacity:.8">Lessons ${u.lessons[0].n} to ${u.lessons[u.lessons.length-1].n}</p><span class="art" aria-hidden="true">${T.art}</span></section>`;
+ const cover=`<section class="ucover" style="background:${T.bg}"><div class="unum" data-pe-o="Unit ${u.n}">${esc(v?themeName(u):"Theme "+u.n)}</div><h2>${esc(u.t)}</h2><p>${esc(u.d)}</p><p class="tline" style="font-weight:700;opacity:.85" data-pe-o="Lessons ${u.lessons[0].n} to ${u.lessons[u.lessons.length-1].n}">${themeLine(u)}</p><span class="art" aria-hidden="true">${T.art}</span></section>`+themeBox(u);
  let body="";
  if(!v)body=`<div class="L-${T.look}">${u.lessons.map((l,i)=>lessonCard(u,l,i)).join("")}</div>`;
  else if(v==="slides")body=`${dk?`<p><button class="ubig" data-watch="${u.n}:1" style="background:${T.bg}">Watch the ${esc(DECKNAME[u.n]||"unit")} slides here</button> <a class="ubig" href="${dk}" target="_blank" rel="noopener" style="background:${T.bg}">Open in Canva</a></p>`:""}<p class="lede">Your own Canva slides for this unit. Each lesson link opens the deck at the slide where that lesson starts. If Canva opens on slide 1, use the slide number shown.</p>
-  <div class="ulist">${u.lessons.map(l=>{const d=deckFor(l);return `<div class="urow"><b>Lesson ${l.n}: ${esc(l.t)}</b>${d.url?`<span class="chip">${esc(d.name)}, slide ${d.slide}</span><button class="lnk" data-watch="${SLIDE[l.n][0]}:${d.slide}">Watch here</button><a class="lnk" href="${d.url}#${d.slide}" target="_blank" rel="noopener">Open at slide ${d.slide}</a>`:`<span class="chip">No slides linked</span>`}</div>`}).join("")}</div>`;
- else if(v==="games")body=u.lessons.map(l=>`<h3>Lesson ${l.n}: ${esc(l.t)}</h3><div class="ulist"><div class="urow">${l.g.map(g=>`<button class="btn" data-go="l${l.n}-${g.id}">${esc(g.t)}</button>`).join("")}<button class="btn" data-go="l${l.n}-move">Stand or Sit</button></div></div>`).join("");
- else if(v==="print")body=`<p class="lede">Worksheets and laminate-ready cue and response cards for every lesson in this unit.</p><div class="ulist">${u.lessons.map(l=>`<div class="urow"><b>Lesson ${l.n}: ${esc(l.t)}</b><button class="btn" data-go="l${l.n}-sheet">Worksheet</button><button class="btn" data-go="l${l.n}-cards">Cue and response cards</button></div>`).join("")}</div>`;
- else if(v==="books"){const rows=u.lessons.map(l=>{const R=RES[l.n]||{},bk=(R.books||[]).map(b=>`<div class="urow"><b>${esc(b[0])}${b[1]?" by "+esc(b[1]):""}</b>${b[2]?`<a class="lnk" href="${YT(b[2])}" target="_blank" rel="noopener">Read-aloud video</a>`:`<span class="chip">Book</span>`}</div>`),lk=(R.links||[]).map(k=>`<div class="urow"><b>${esc(k[0])}</b><a class="lnk" href="${k[1]}" target="_blank" rel="noopener">Open</a></div>`);return bk.length||lk.length?`<h3>Lesson ${l.n}: ${esc(l.t)}</h3><div class="ulist">${bk.join("")}${lk.join("")}</div>`:""}).join("");
+  <div class="ulist">${u.lessons.map(l=>{const d=deckFor(l);return `<div class="urow"><b>Plan ${planNo(l)}: ${esc(l.t)}</b>${d.url?`<span class="chip">${esc(d.name)}, slide ${d.slide}</span><button class="lnk" data-watch="${SLIDE[l.n][0]}:${d.slide}">Watch here</button><a class="lnk" href="${d.url}#${d.slide}" target="_blank" rel="noopener">Open at slide ${d.slide}</a>`:`<span class="chip">No slides linked</span>`}</div>`}).join("")}</div>`;
+ else if(v==="games")body=u.lessons.map(l=>`<h3>Plan ${planNo(l)}: ${esc(l.t)}</h3><div class="ulist"><div class="urow">${l.g.map(g=>`<button class="btn" data-go="l${l.n}-${g.id}">${esc(g.t)}</button>`).join("")}<button class="btn" data-go="l${l.n}-move">Stand or Sit</button></div></div>`).join("");
+ else if(v==="print")body=`<p class="lede">Worksheets and laminate-ready cue and response cards for every lesson in this unit.</p><div class="ulist">${u.lessons.map(l=>`<div class="urow"><b>Plan ${planNo(l)}: ${esc(l.t)}</b><button class="btn" data-go="l${l.n}-sheet">Worksheet</button><button class="btn" data-go="l${l.n}-cards">Cue and response cards</button></div>`).join("")}</div>`;
+ else if(v==="books"){const rows=u.lessons.map(l=>{const R=RES[l.n]||{},bk=(R.books||[]).map(b=>`<div class="urow"><b>${esc(b[0])}${b[1]?" by "+esc(b[1]):""}</b>${b[2]?`<a class="lnk" href="${YT(b[2])}" target="_blank" rel="noopener">Read-aloud video</a>`:`<span class="chip">Book</span>`}</div>`),lk=(R.links||[]).map(k=>`<div class="urow"><b>${esc(k[0])}</b><a class="lnk" href="${k[1]}" target="_blank" rel="noopener">Open</a></div>`);return bk.length||lk.length?`<h3>Plan ${planNo(l)}: ${esc(l.t)}</h3><div class="ulist">${bk.join("")}${lk.join("")}</div>`:""}).join("");
   body=rows||`<p class="lede">No books or videos are linked for this unit yet. Add them in data/resources.js.</p>`}
- else if(v==="plan")body=`<p class="lede">Opens your Lesson Planner with the lesson ready to add to a plan, with its games, worksheet, cards and slides attached.</p><div class="ulist">${u.lessons.map(l=>`<div class="urow"><b>Lesson ${l.n}: ${esc(l.t)}</b><a class="lnk" href="${planLink(l)}" target="_blank" rel="noopener">Add to my Lesson Planner</a></div>`).join("")}</div>`;
- const howto=`<details class="howto noprint"><summary>How to use this unit page</summary><ol><li><b>Lessons</b> shows every lesson in this unit. Tap one to open its page.</li><li><b>Slides</b> opens your Canva slides at the slide where each lesson starts.</li><li><b>Games</b> lists every game in the unit if you just want to play.</li><li><b>Print and cards</b> has each lesson's worksheet and laminate-ready cards.</li><li><b>Books and videos</b> lists the read-alouds from your slides.</li><li><b>Lesson Planner</b> adds a lesson to your plan with everything attached.</li></ol></details>`;
+ else if(v==="plan")body=`<p class="lede">Opens your Lesson Planner with the lesson ready to add to a plan, with its games, worksheet, cards and slides attached.</p><div class="ulist">${u.lessons.map(l=>`<div class="urow"><b>Plan ${planNo(l)}: ${esc(l.t)}</b><a class="lnk" href="${planLink(l)}" target="_blank" rel="noopener">Add to my Lesson Planner</a></div>`).join("")}</div>`;
+ const howto=`<details class="howto noprint"><summary>How to use this theme page</summary><ol><li><b>Lesson plans</b> shows every plan in this theme. Tap one to open it: the plan (goal, time, materials, steps, notes) is at the top, with its games and activities under it.</li><li>While editing, use the <b>Theme type</b> box to tag this theme as a Theme day, Theme week or Idea, and add when it happens.</li><li><b>Slides</b> opens your Canva slides at the slide where each lesson starts.</li><li><b>Games</b> lists every game in the unit if you just want to play.</li><li><b>Print and cards</b> has each lesson's worksheet and laminate-ready cards.</li><li><b>Books and videos</b> lists the read-alouds from your slides.</li><li><b>Lesson Planner</b> adds a lesson to your plan with everything attached.</li></ol></details>`;
  V().innerHTML=cover+menu+howto+`<div class="upanel">${body}</div>`;
 }
 function actKind(g){return g.ty==="quiz"||g.ty==="sort"?"Game":g.ty==="move"?"Whole class":g.ty==="sheet"||g.ty==="cards"?"Print":g.ty==="res"?"Slides and books":"Activity"}
@@ -512,13 +542,13 @@ function lesson(l){
  crumbs(l);
  const u=l.u,T=UT[u.n]||UT[1],d=deckFor(l),X=id=>EXTRA.find(x=>x.id===id),pos=u.lessons.indexOf(l);
  const sec=(id,title,items,start)=>items.length?`<h3 class="lsec" id="${id}">${title}</h3><div class="L-${T.look}">${items.map((g,i)=>actCard(l,g,i+(start||0))).join("")}</div>`:"";
- const menu=`<nav class="umenu noprint" aria-label="Lesson ${l.n} menu"><button data-jump="ls-play" class="on">Activities</button><button data-jump="ls-rout">Warm-ups and closings</button><button data-jump="ls-print">Print</button><button data-jump="ls-res">Slides and books</button>${d.url?`<button data-watch="${SLIDE[l.n][0]}:${d.slide}">Watch slides here</button><a href="${d.url}#${d.slide}" target="_blank" rel="noopener">Open my slides in Canva (slide ${d.slide})</a>`:""}<a href="${planLink(l)}" target="_blank" rel="noopener">Add to my Lesson Planner</a></nav>`;
- const cover=`<section class="ucover lcover" style="background:${T.bg}"><div class="unum" style="font-size:22px;opacity:1"><span class="chip">Unit ${u.n} · Lesson ${l.n}</span> <span style="font-family:Nunito;font-weight:900;font-size:14px">${pos+1} of ${u.lessons.length} in ${esc(u.t)}</span></div><h2>${esc(l.t)}</h2><p style="font-size:20px">${esc(l.q)}</p><span class="art" aria-hidden="true">${T.art}</span></section>`;
+ const menu=`<nav class="umenu noprint" aria-label="Plan menu">${PF.some(([k])=>PLN(l)[k])||EDITING()?'<button data-jump="ls-plan">Plan</button>':""}<button data-jump="ls-play" class="on">Activities</button><button data-jump="ls-rout">Warm-ups and closings</button><button data-jump="ls-print">Print</button><button data-jump="ls-res">Slides and books</button>${d.url?`<button data-watch="${SLIDE[l.n][0]}:${d.slide}">Watch slides here</button><a href="${d.url}#${d.slide}" target="_blank" rel="noopener">Open my slides in Canva (slide ${d.slide})</a>`:""}<a href="${planLink(l)}" target="_blank" rel="noopener">Add to my Lesson Planner</a></nav>`;
+ const cover=`<section class="ucover lcover" style="background:${T.bg}"><div class="unum" style="font-size:22px;opacity:1"><span class="chip" data-pe-o="Unit ${u.n} · Lesson ${l.n}">${THM(u).tag?esc(tagName(THM(u).tag))+" · ":""}Plan ${pos+1}</span> <span style="font-family:Nunito;font-weight:900;font-size:14px">${pos+1} of ${u.lessons.length} in ${esc(themeName(u))}</span></div><h2>${esc(l.t)}</h2><p style="font-size:20px">${esc(l.q)}</p><span class="art" aria-hidden="true">${T.art}</span></section>`;
  const prev=u.lessons[pos-1],next=u.lessons[pos+1];
- const steps=`<div class="row noprint" style="margin:18px 0 6px;justify-content:space-between">${prev?`<button class="btn ghost" data-go="l${prev.n}">Lesson ${prev.n}: ${esc(prev.t)}</button>`:`<span></span>`}${next?`<button class="btn" data-go="l${next.n}">Next: Lesson ${next.n}: ${esc(next.t)}</button>`:`<button class="btn ghost" data-go="u${u.n}">Back to Unit ${u.n}</button>`}</div>`;
+ const steps=`<div class="row noprint" style="margin:18px 0 6px;justify-content:space-between">${prev?`<button class="btn ghost" data-go="l${prev.n}">Plan ${pos}: ${esc(prev.t)}</button>`:`<span></span>`}${next?`<button class="btn" data-go="l${next.n}">Next: Plan ${pos+2}: ${esc(next.t)}</button>`:`<button class="btn ghost" data-go="u${u.n}">Back to ${esc(themeName(u))}</button>`}</div>`;
  OG={l,g:null};
  const howto=`<details class="howto noprint"><summary>How to use this lesson page</summary><ol><li>The box on the left sets <b>how students answer</b> (say it, cards, thumbs, fingers and more). Set it once. It carries into every game, and each game only offers ways that fit it.</li><li><b>Activities:</b> open a game on the big screen. Stand or Sit is the whole-class moving game.</li><li><b>Warm-ups and closings:</b> quick routines already filled in with this lesson's question and words, with timers.</li><li><b>Print:</b> a worksheet with an answer key, and cards to laminate.</li><li><b>Slides and books:</b> your slides open at this lesson, plus the read-aloud links.</li></ol><p class="note" style="margin:4px 0">New here? <button class="say" data-act="tour" style="min-height:36px;padding:2px 10px">Take the 1-minute tour</button></p></details>`;
- V().innerHTML=cover+`<div class="lgrid"><aside class="lside">${otrPanel()}</aside><div class="lmain">`+menu+howto+`<div class="upanel">`+
+ V().innerHTML=cover+`<div class="lgrid"><aside class="lside">${otrPanel()}</aside><div class="lmain">`+menu+howto+planBox(l)+`<div class="upanel">`+
   sec("ls-play","Activities",l.g.concat([X("move")]))+
   `<h3 class="lsec" id="ls-rout">Warm-ups, partner talk and closings</h3>`+["Welcome","During","Closing"].map(w=>`<h4 class="lsub">${w==="Welcome"?"Welcome":w==="During"?"During the lesson":"Closing"}</h4><div class="L-${T.look}">${ROUT.filter(r=>r.when===w).map((r,i)=>routineCard(l,r,i)).join("")}</div>`).join("")+
   sec("ls-print","Print",[X("sheet"),X("cards")],l.g.length+1)+
@@ -1387,6 +1417,9 @@ if(!store.get("seen",false)&&!location.hash)setTimeout(()=>$("#wel").classList.a
 route();
 /* lets edit.js (admin edit mode) reach the unit looks, extra activities and the current screen */
 window.YCH_APP={UT,EXTRA,get redraw(){return redraw}};
+(function(){let was=EDITING();new MutationObserver(()=>{const now=EDITING();if(now!==was){was=now;if(/^#?(u\d+|l\d+)$/.test(location.hash.slice(1))||/^u\d+/.test(location.hash.slice(1)))route()}}).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
+ new MutationObserver(()=>{if(V().querySelector("[data-pf]:not([data-w]),[data-tag]:not([data-w])")){wireThemeEdits();V().querySelectorAll("[data-pf],[data-tag]").forEach(x=>x.dataset.w=1)}}).observe(V(),{childList:true});
+ window.addEventListener("pe-data",()=>{if(!location.hash||/^#(u\d+|l\d+)/.test(location.hash))try{route()}catch(e){}})})();
 }
 </script>
 <style>
@@ -1451,8 +1484,8 @@ window.YCH_APP={UT,EXTRA,get redraw(){return redraw}};
 })();
 </script>
 <script src="data/site.js"></script>
-<script src="edit.js?v=7"></script>
-<script src="pe-editor.js?v=8"></script>
+<script src="edit.js?v=8"></script>
+<script src="pe-editor.js?v=9"></script>
 <script src="profiles.js"></script>
 </body>
 </html>

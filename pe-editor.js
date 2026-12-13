@@ -257,7 +257,7 @@ function apply(){
  obs.observe(view,{childList:true});applying=false;
 }
 function applyEl(n,d){
- if(d.t!=null){const cur=norm(n.textContent);if(cur===d.o||n.dataset.peT==="1"){n.textContent=d.t;n.dataset.peT="1"}}
+ if(d.t!=null){const cur=norm(n.textContent);if(cur===d.o||(n.dataset.peO&&norm(n.dataset.peO)===d.o)||n.dataset.peT==="1"){n.textContent=d.t;n.dataset.peT="1"}}
  if((d.x||d.y||d.r||(d.s&&d.s!==1))&&getComputedStyle(n).display==="inline")n.style.display="inline-block";
  n.style.translate=(d.x||d.y)?`${(d.x||0)*pu}px ${(d.y||0)*pu}px`:"";
  n.style.rotate=d.r?d.r+"deg":"";
@@ -422,7 +422,7 @@ function endTyping(){
 
 /* ---------- pointer: pick, drag, resize, turn, slide, pinch ---------- */
 let g=null;const ptrs=new Map();
-function inUI(t){return t.closest&&t.closest(".pe-bar,.pe-panel,.pe-pal,.pe-menu,.pe-tools,.pe-tip,.pe-toggle")}
+function inUI(t){return t.closest&&t.closest(".pe-bar,.pe-panel,.pe-pal,.pe-menu,.pe-tools,.pe-tip,.pe-toggle,.pe-free")}
 function hit(t){
  const itn=t.closest&&t.closest(".pe-item");if(itn&&view.contains(itn))return {kind:"item",id:itn.dataset.id};
  if(!inRoot(t)||t===view||t===layer)return null;
