@@ -267,12 +267,14 @@ function closePanel(){const b=document.getElementById("ych-panel");if(b)b.remove
 
 /* ---------- admin button, PIN ---------- */
 async function hash(s){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("ych:"+s));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+let pillObs=null;
 function pill(){
  let p=$("#ych-pill");
  const show=ADMIN||S.showPill!==false;
  if(!show){if(p)p.remove();return}
  if(!p){p=document.createElement("button");p.id="ych-pill";p.className="ych-ui ych-pill noprint";document.body.appendChild(p);p.onclick=()=>ADMIN?startEdit():pinBox()}
- p.textContent=ADMIN?"Edit site":"Admin";p.style.display=$("#ych-bar")||TAB==="pin"?"none":"";
+ if(!pillObs){pillObs=new MutationObserver(()=>pill());pillObs.observe(document.documentElement,{attributes:true,attributeFilter:["class"]})}
+ p.textContent=ADMIN?"Edit site":"Admin";p.style.display=document.documentElement.classList.contains("pe-on")||TAB==="pin"?"none":"";
 }
 function pinBox(){
  const body=panel("pin","Admin");const b={remove:closePanel};
@@ -291,11 +293,12 @@ function pinBox(){
 
 /* ---------- the bottom edit bar (like Staff Training and SchoolHub) ---------- */
 let PICK="";
-function startEdit(){EDIT=true;BAR=true;document.documentElement.classList.add("ych-on");applyPage();drawBar();tip()}
+let AFTERPIN=null;
+function startEdit(){closePanel();BAR=false;drawBar();const f=AFTERPIN;AFTERPIN=null;if(f)f();else if(window.PageEditor)window.PageEditor.setOn(true);if(window.PageEditor)window.PageEditor.toggleBtn();pill()}
 function stopEdit(){EDIT=false;document.documentElement.classList.remove("ych-on");finishEdit(true);setPick("");setHov(null);applyPage();drawBar()}
 let BAR=false;
 function closeTool(){stopEdit();BAR=false;closePanel();const t=$("#ych-tip");if(t)t.remove();drawBar();pill()}
-function drawTool(){BAR=true;drawBar()}
+function drawTool(){}
 function drawBar(){
  let b=$("#ych-bar");
  document.documentElement.classList.toggle("ych-bar-up",!!(ADMIN&&BAR));
@@ -380,7 +383,7 @@ function setBox(){
  const op=$("#ych-apiopen");if(op)op.onclick=()=>{stopEdit();location.hash="dir-admin"};
  body.querySelectorAll("[data-pill]").forEach(x=>x.onclick=()=>{snap();S.showPill=x.dataset.pill==="1";commit();setBox()});
  $("#ych-newpin").onclick=()=>{snap();S.pinH="";b.remove();pinBox()};
- $("#ych-lock").onclick=()=>{ADMIN=false;lset("admin",false);closeTool();b.remove();pill()};
+ $("#ych-lock").onclick=()=>{lock();b.remove()};
  $("#ych-wipe").onclick=()=>{$("#ych-wipe2").innerHTML=`<p>This puts back every original word, order and color. Your PIN stays. You can still Undo right after.</p><div class="ych-row"><button class="ych-b warn" id="ych-wipeyes">Yes, undo every edit</button><button class="ych-b" id="ych-wipeno">Keep my edits</button></div>`;
   $("#ych-wipeyes").onclick=()=>{snap();const pin=S.pinH,sp=S.showPill;S=blank();S.pinH=pin;S.showPill=sp;applyDesign();commit(true);setBox()};$("#ych-wipeno").onclick=()=>{$("#ych-wipe2").innerHTML=""}};
 }
@@ -483,6 +486,7 @@ function boot(){
  else if(ADMIN&&lget("toolOpen",false))drawTool();
 }
 window.addEventListener("beforeunload",()=>lset("toolOpen",!!$("#ych-bar")));
-window.YCH_EDIT={get site(){return S}};
+function lock(){ADMIN=false;lset("admin",false);if(window.PageEditor)window.PageEditor.setOn(false);closeTool();if(window.PageEditor)window.PageEditor.toggleBtn();pill()}
+window.YCH_EDIT={get site(){return S},token,isAdmin:()=>ADMIN,askPin:cb=>{AFTERPIN=cb||null;pinBox()},design:()=>designBox(),settings:()=>setBox(),lock};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();
