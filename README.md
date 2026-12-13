@@ -20,3 +20,12 @@ Each lesson page has an **Add to my Lesson Planner** button. It opens the [Lesso
 
 - `planner/paths-lessons.json` is the lesson list the planner reads (units, lessons, big questions, games, printables, read-alouds and links). **After adding or changing lessons, rebuild it:** `node tools/build-planner-feed.js . planner/paths-lessons.json`
 - Using your own copy of the planner? Open this site once with `?planner=https://YOURNAME.github.io/LessonPlanner/` and the buttons remember it.
+
+## Admin edit mode
+
+- **Admin** button (bottom left) or add `#admin` to the address. First time: make a PIN.
+- **Editing is on:** tap any words to rename them right there (Enter or tap off saves, Esc cancels). Unit, lesson and game names change everywhere they show. Drag the dotted grip to move unit tiles, lesson and activity cards, menu buttons and rows. Tap the eye to hide something (faded for you, gone for visitors; tap again to show).
+- **Design:** colors, title and body fonts, corners, outlines, shadows, and each unit's color.
+- **Settings:** GitHub key (so edits go live for every device and visitor), show or hide the Admin button, change PIN, lock this device, undo every edit.
+- Edits save on the device right away and publish to `data/site.js` in this repo. Delete what's inside `window.YCH_SITE = {...}` to go back to the original. The code is `edit.js`.
+- A copy of this site edits only itself (the repo comes from the address).

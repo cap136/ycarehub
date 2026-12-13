@@ -1380,6 +1380,8 @@ function helpPage(){crumbs();redraw=null;
  <p class="note">Ways to answer and warm-ups adapted from the OTR Mini Poster and OTR Slide Template Menu by the St. Croix River Education District (CC BY-NC-SA 4.0).</p></section>`}
 if(!store.get("seen",false)&&!location.hash)setTimeout(()=>$("#wel").classList.add("on"),300);
 route();
+/* lets edit.js (admin edit mode) reach the unit looks, extra activities and the current screen */
+window.YCH_APP={UT,EXTRA,get redraw(){return redraw}};
 }
 </script>
 <style>
@@ -1443,5 +1445,7 @@ route();
  document.addEventListener("click",e=>{const b=e.target.closest("[data-watch]");if(!b)return;e.preventDefault();e.stopPropagation();const [u,s]=b.dataset.watch.split(":").map(Number);open(u,s)},true);
 })();
 </script>
+<script src="data/site.js"></script>
+<script src="edit.js"></script>
 </body>
 </html>
