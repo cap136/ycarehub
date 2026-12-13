@@ -676,7 +676,8 @@ function fxAct(a,v){
 /* colors */
 function oldColorOf(key){if(sel.kind==="item"){const it=itemOf(sel.id);return rgbHex(it[key])}const cs=getComputedStyle(sel.node);return rgbHex(key==="c"?cs.color:key==="f"?(cs.backgroundColor==="rgba(0, 0, 0, 0)"?"":cs.backgroundColor):key==="bc"?cs.borderTopColor:"")}
 function noteChange(key,old,val){const nw=rgbHex(val);if(["c","f","bg","fill","st","bc"].includes(key)&&old&&nw&&old!==nw){if(!LASTCHG||LASTCHG.sel!==sel||LASTCHG.nw!==old)LASTCHG={sel,old,nw};else LASTCHG.nw=nw}}
-function setColor(key,val){
+function addRecent(c){c=normC(c);if(!c)return;let r=lsGet(LS+"-recent",[]).filter(x=>x!==c);r.unshift(c);lsSet(LS+"-recent",r.slice(0,10))}
+function setColor(key,val){if(val&&val!=="none")addRecent(val);
  if(!sel||sel.kind==="multi")return;const p=PX(true);const old0=oldColorOf(key);noteChange(key,old0,val);snapOnce();
  if(sel.kind==="item"){const it=itemOf(sel.id);if(val==null&&key==="bc"){it.bw=0}else if(val==null&&key==="st"){it.sw=0}else{it[key]=val;if(key==="fill")it.hol=false;if(key==="bc"&&!it.bw)it.bw=4;if(key==="st"&&!it.sw)it.sw=4}refreshItem(it)}
  else{const d=p.el[sel.path]=p.el[sel.path]||{};if(val==null)delete d[key];else d[key]=val;applyEl(sel.node,d);cleanEl(p,sel.path)}
@@ -914,7 +915,10 @@ function panelDraw(){
  if(!ON||!sel||!PP.open||sel.kind==="multi"){panel.hidden=true;return}
  panel.hidden=false;const b=panel.querySelector(".pe-pb");const it=sel.kind==="item"?itemOf(sel.id):null;
  const title=panel.querySelector(".pe-ph2 span");
- const sw=(key,cur,none)=>`<div class="pe-row">${none?`<button type="button" class="pe-sw none" data-c="${key}" data-v="" title="None" aria-label="None" aria-pressed="${!cur||cur==="none"}"></button>`:""}${PAL.map(c=>`<button type="button" class="pe-sw" style="background:${c}" data-c="${key}" data-v="${c}" title="${c}" aria-label="Color ${c}" aria-pressed="${(cur||"").toLowerCase()===c}"></button>`).join("")}<label class="pe-any">Any color <input type="color" data-ca="${key}" value="${/^#[0-9a-f]{6}$/i.test(cur||"")?cur:"#ff4fa3"}"></label></div>`;
+ const rec=lsGet(LS+"-recent",[]),recOn=lsGet(LS+"-recentOn",1);
+ const recRow=key=>rec.length?(recOn?`<div class="pe-row pe-recent"><span class="pe-reclab">Recent</span>${rec.map(c=>`<button type="button" class="pe-sw" style="background:${c}" data-c="${key}" data-v="${c}" title="${c}" aria-label="Recent color ${c}" aria-pressed="${(cur0(key)||"").toLowerCase()===c}"></button>`).join("")}<button type="button" class="pe-rectog" data-rectog="0">Hide</button></div>`:`<div class="pe-row pe-recent"><button type="button" class="pe-rectog" data-rectog="1">Show recent colors</button></div>`):"";
+ const cur0=k=>{if(!sel)return "";if(sel.kind==="item"){const x=itemOf(sel.id);return x&&x[k]}const dd=(PX()||{el:{}}).el[sel.path]||{};return dd[k]};
+ const sw=(key,cur,none)=>recRow(key)+`<div class="pe-row">${none?`<button type="button" class="pe-sw none" data-c="${key}" data-v="" title="None" aria-label="None" aria-pressed="${!cur||cur==="none"}"></button>`:""}${PAL.map(c=>`<button type="button" class="pe-sw" style="background:${c}" data-c="${key}" data-v="${c}" title="${c}" aria-label="Color ${c}" aria-pressed="${(cur||"").toLowerCase()===c}"></button>`).join("")}<label class="pe-any">Any color <input type="color" data-ca="${key}" value="${/^#[0-9a-f]{6}$/i.test(cur||"")?cur:"#ff4fa3"}"></label></div>`;
  const sl=(key,lab,min,max,step,val,unit)=>`<label class="pe-sl">${lab}<input type="range" data-s="${key}" min="${min}" max="${max}" step="${step}" value="${val}"><output>${Math.round(val*100)/100}${unit||""}</output></label>`;
  const btn=(t,v,lab,icon,pressed,cls)=>`<button type="button" class="pe-b${cls?" "+cls:""}" data-t="${t}"${v!=null?` data-v="${v}"`:""}${pressed!=null?` aria-pressed="${!!pressed}"`:""}>${icon||""}${lab}</button>`;
  let h="";
@@ -960,12 +964,13 @@ function panelDraw(){
   h+=`<div class="pe-row">${btn("fwd",null,"Forward",IC.fwd)}${btn("back",null,"Back",IC.back)}${d.del?btn("restore",null,"Bring it back",IC.reset):btn("delel",null,"Delete",IC.trash,null,"warn")}${btn("hide",null,d.h?"Show it again":"Hide",d.h?IC.show:IC.hide)}${btn("putback",null,"Put back",IC.reset)}</div>`;
   h+=`<p class="pe-note">Drag it to move it. Corners make it bigger or smaller; side bars make it wider, narrower, taller or shorter. Drop a card on another card to swap them. Hidden parts only show while you're editing.</p>`;
  }
- if(LASTCHG&&LASTCHG.sel===sel){const n=colorHits(LASTCHG.old).n,sk=siteColorKey(LASTCHG.old);if(n||sk)h=`<div class="pe-also"><span style="background:${LASTCHG.old}"></span><span style="background:${LASTCHG.nw}"></span><b>${n?`${n} other thing${n===1?"":"s"} on this page ${n===1?"is":"are"} still the old color.`:"This is one of your site colors."}</b><button type="button" class="pe-b" data-t="chgall">Change ${n?"them":"it"} too${sk?" (every page)":""}</button></div>`+h;else LASTCHG=null}
+ if(LASTCHG&&LASTCHG.sel===sel){const n=colorHits(LASTCHG.old).n,sk=siteColorKey(LASTCHG.old);if((n&&n<=25)||sk)h=`<div class="pe-also"><span style="background:${LASTCHG.old}"></span><span style="background:${LASTCHG.nw}"></span><b>${n?`${n} other thing${n===1?"":"s"} on this page ${n===1?"is":"are"} still the old color.`:"This is one of your site colors."}</b><button type="button" class="pe-b" data-t="chgall">Change ${n?"them":"it"} too${sk?" (every page)":""}</button></div>`+h;else LASTCHG=null}
  b.innerHTML=h;placePanel();
 }
 function panelSync(){if(panel.hidden||!sel)return;const it=sel.kind==="item"&&itemOf(sel.id);if(!it)return;const z=panel.querySelector('[data-s="z"]');if(z){z.value=it.z||1;z.nextElementSibling.textContent=(Math.round((it.z||1)*100)/100)+"x"}}
 panel.addEventListener("click",e=>{
  const pp=e.target.closest("[data-pp]");if(pp){if(pp.dataset.pp==="min"){PP.small=!PP.small}else{PP.open=false}lsSet(LS+"-panel",PP);panelDraw();return}
+ const rt=e.target.closest("[data-rectog]");if(rt){lsSet(LS+"-recentOn",+rt.dataset.rectog);panelDraw();return}
  const c=e.target.closest("[data-c]");if(c){setColor(c.dataset.c,c.dataset.v||(c.dataset.c==="bg"||c.dataset.c==="f"?"none":null));return}
 });
 panel.addEventListener("input",e=>{
@@ -981,7 +986,7 @@ panel.addEventListener("input",e=>{
 let slT;
 function setColorLive(key,val){if(!sel)return;if(!LIVEOLD||LIVEOLD.key!==key||LIVEOLD.sel!==sel)LIVEOLD={key,sel,old:oldColorOf(key)};noteChange(key,LIVEOLD.old,val);snapOnce();if(sel.kind==="item"){const it=itemOf(sel.id);it[key]=val;if(key==="bc"&&!it.bw)it.bw=4;if(key==="st"&&!it.sw)it.sw=4;refreshItem(it)}else{const p=PX(true),d=p.el[sel.path]=p.el[sel.path]||{};d[key]=val;applyEl(sel.node,d)}clearTimeout(slT);slT=setTimeout(save,250)}
 let LIVEOLD=null;
-panel.addEventListener("change",e=>{const t=e.target;
+panel.addEventListener("change",e=>{const t=e.target;if(t.type==="color")addRecent(t.value);
  if(t.dataset.every){const old=t.dataset.every,nw=t.value.toLowerCase();const sk=siteColorKey(old);const n=replaceColor(old,nw);if(sk&&YE().setDesignColor)YE().setDesignColor(sk,nw);say(n||sk?`Changed ${n} thing${n===1?"":"s"}${sk?" and the site color":""}. Undo puts ${n===1&&!sk?"it":"them"} back.`:"Nothing else uses that color");panelDraw();return}
  if(t.dataset.ca){LIVEOLD=null}
  if(["ow","gl"].includes(t.dataset.s)){panelDraw();return}

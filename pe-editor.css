@@ -214,3 +214,8 @@ html:not(.pe-showdel) .pe-del{display:none!important}
 .pe-also>span{width:22px;height:22px;border-radius:50%;border:2px solid #13201f}
 .pe-also b{font-size:13px;line-height:1.25}
 .pe-also .pe-b{grid-column:1/-1;justify-content:center;background:#ffd60a!important;color:#13201f!important}
+
+/* recently used colors (show / hide) */
+.pe-recent{padding-bottom:6px;border-bottom:1px dashed #13201f33}
+.pe-reclab{font:900 11px Nunito,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;opacity:.7;margin-right:2px}
+.pe-rectog{border:0;background:none;text-decoration:underline;font:800 12px Nunito,system-ui,sans-serif;color:inherit;opacity:.75;cursor:pointer;padding:4px}
