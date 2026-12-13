@@ -12,7 +12,7 @@ const LSK=k=>"ych-"+k;
 const lget=(k,d)=>{try{const v=localStorage.getItem(LSK(k));return v?JSON.parse(v):d}catch(e){return d}};
 const lset=(k,v)=>{try{localStorage.setItem(LSK(k),JSON.stringify(v))}catch(e){}};
 const clone=o=>JSON.parse(JSON.stringify(o));
-const blank=()=>({v:1,t:0,text:{},hide:[],order:{},design:{},unitBg:{},pinH:"",showPill:true});
+const blank=()=>({v:1,t:0,text:{},hide:[],order:{},design:{},unitBg:{},pinH:"",showPill:true,api:""});
 const norm=o=>Object.assign(blank(),clone(o||{}));
 const PUB=norm(window.YCH_SITE);
 const DRAFT=lget("siteDraft",null);
@@ -125,7 +125,7 @@ function dataOriginals(){const s=new Set();try{(window.PE||[]).forEach(u=>{u.__o
 const ORIG=new WeakMap();
 const TYPES=[["utile",".utile",1],["lk",".lk",1],["scard",".scard",1],["start",".start",0],["menu",".umenu>button,.umenu>a",1],["mbtn",".mastbtns>button,.mastbtns>a",1],["howto","details.howto",1],["urow",".urow",1],["sec","h2.lsec,h3.lsec,h4.lsub",0],["burst",".mast .burst",0],["cover",".ucover",0],["mtext",".mast>h1,.mast>p",1]];
 const SEL=TYPES.map(t=>t[1]).join(",");
-const inUI=n=>{const e=n.nodeType===1?n:n.parentElement;return !e||!!e.closest(".ych-ui,.ych-hd,.ych-editing,script,style,noscript,textarea,svg,.sv")};
+const inUI=n=>{const e=n.nodeType===1?n:n.parentElement;return !e||!!e.closest(".ych-ui,.ych-free,.ych-hd,.ych-editing,script,style,noscript,textarea,input,select,svg,.sv")};
 function trimKey(s){return s.replace(/\s+/g," ").trim()}
 function textPass(root){
  const T=S.text||{};const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>(!n.nodeValue.trim()||inUI(n))?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
@@ -176,7 +176,7 @@ function commit(redraw){
 }
 function snap(){hist.push(JSON.stringify(S));if(hist.length>60)hist.shift()}
 function undo(){if(!hist.length)return;S=norm(JSON.parse(hist.pop()));applyDesign();commit(true)}
-function rerender(){applyData();const y=scrollY;try{const rd=APP().redraw||route;rd()}catch(e){try{route()}catch(_){}}scrollTo(0,y);applyPage()}
+function rerender(){applyData();const y=scrollY;if(/^#(me|directors|dir-)/.test(location.hash)&&window.YCH_DIR){window.YCH_DIR.refresh();applyPage();return}try{const rd=APP().redraw||route;rd()}catch(e){try{route()}catch(_){}}scrollTo(0,y);applyPage()}
 function token(){return lget("ghToken","")||(()=>{try{const v=localStorage.getItem("m4u-ghToken");return v?JSON.parse(v):""}catch(e){return ""}})()}
 function siteFile(){return "/* ycarehub site edits (made in Admin > Edit). Safe to delete to go back to the original. */\nwindow.YCH_SITE = "+JSON.stringify(S,null,1)+";\n"}
 async function publish(){
@@ -298,6 +298,10 @@ function setBox(){
  <p>${own?"Your GitHub key is saved on this device.":borrowed?"Using the GitHub key you saved for made4u. If saving fails, add a key here that includes "+esc(REPO)+".":"Without a key, edits stay on this device only."} A key works for this device. Make one here: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">https://github.com/settings/personal-access-tokens/new</a> and give it <b>Contents: Read and write</b> for the <b>${esc(REPO)}</b> repo.</p>
  <input class="ych-in" id="ych-tok" type="password" autocomplete="off" placeholder="${own?"Key saved. Paste a new one to replace it":"Paste your GitHub key"}">
  <div class="ych-row"><button class="ych-b main" id="ych-toksave">Save key and publish</button>${own?'<button class="ych-b" id="ych-tokdel">Remove key from this device</button>':""}</div>
+ <div class="ych-h4">Director profiles</div>
+ <p>${S.api?"On. Directors can sign in, make a profile and use the Directors board.":"Off. Paste this copy's web app link to turn on director sign in and profiles."} Each copy of the site uses its own Google Sheet (see apps-script/Code.gs in the repo).</p>
+ <input class="ych-in" id="ych-api" value="${esc(S.api||"")}" placeholder="https://script.google.com/macros/s/.../exec">
+ <div class="ych-row"><button class="ych-b main" id="ych-apisave">${S.api?"Save link":"Turn on profiles"}</button>${S.api?'<button class="ych-b" id="ych-apioff">Turn off</button><button class="ych-b" id="ych-apiopen">Open Directors admin</button>':""}</div>
  <div class="ych-h4">Admin button</div>
  <div class="ych-row"><button class="ych-b ${S.showPill!==false?"on":""}" data-pill="1">Show it to everyone</button><button class="ych-b ${S.showPill===false?"on":""}" data-pill="0">Hide it from visitors</button></div>
  <p>Hidden, you can still get in by adding <b>#admin</b> to the end of the address.</p>
@@ -307,6 +311,9 @@ function setBox(){
  <div class="ych-row"><button class="ych-b warn" id="ych-wipe">Undo every edit</button></div><div id="ych-wipe2"></div>`;
  $("#ych-toksave").onclick=()=>{const v=$("#ych-tok").value.trim();if(v)lset("ghToken",v);publish();setBox()};
  const del=$("#ych-tokdel");if(del)del.onclick=()=>{try{localStorage.removeItem(LSK("ghToken"))}catch(e){}setBox();setStatus("dev")};
+ $("#ych-apisave").onclick=()=>{const v=$("#ych-api").value.trim();if(v&&!/^https:\/\/script\.google\.com\/.+\/exec/.test(v)){$("#ych-api").style.borderColor="#c0392b";$("#ych-api").value=v;$("#ych-api").placeholder="Paste the link that ends in /exec";return}snap();S.api=v;commit();setBox();if(window.YCH_DIR)window.YCH_DIR.refresh()};
+ const off=$("#ych-apioff");if(off)off.onclick=()=>{snap();S.api="";commit();setBox();if(window.YCH_DIR)window.YCH_DIR.refresh()};
+ const op=$("#ych-apiopen");if(op)op.onclick=()=>{stopEdit();location.hash="dir-admin"};
  body.querySelectorAll("[data-pill]").forEach(x=>x.onclick=()=>{snap();S.showPill=x.dataset.pill==="1";commit();setBox()});
  $("#ych-newpin").onclick=()=>{snap();S.pinH="";b.remove();pinBox()};
  $("#ych-lock").onclick=()=>{ADMIN=false;lset("admin",false);closeTool();b.remove();pill()};
@@ -359,7 +366,7 @@ function onDown(e){
 }
 function onClick(e){
  if(!ADMIN||!EDIT)return;const t=e.target;
- if(t.closest(".ych-ui"))return;
+ if(t.closest(".ych-ui,.ych-free"))return;
  if(t.closest(".ych-editing")||(ed&&e.detail===0&&t.contains(ed.sp))){e.preventDefault();e.stopPropagation();return}
  if(t.closest("input,select,textarea,.sv,.svbtn"))return;
  e.preventDefault();e.stopPropagation();
@@ -408,5 +415,6 @@ function boot(){
  else if(ADMIN&&lget("toolOpen",false))drawTool();
 }
 window.addEventListener("beforeunload",()=>lset("toolOpen",!!$("#ych-tool")));
+window.YCH_EDIT={get site(){return S}};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();

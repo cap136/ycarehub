@@ -29,3 +29,21 @@ Each lesson page has an **Add to my Lesson Planner** button. It opens the [Lesso
 - **Settings:** GitHub key (so edits go live for every device and visitor), show or hide the Admin button, change PIN, lock this device, undo every edit.
 - Edits save on the device right away and publish to `data/site.js` in this repo. Delete what's inside `window.YCH_SITE = {...}` to go back to the original. The code is `edit.js`.
 - A copy of this site edits only itself (the repo comes from the address).
+
+## Director profiles (every copy)
+
+Site directors can make a profile, Girls Hub style. No student information anywhere.
+
+- **Director sign in** button in the top bar (shows once profiles are on). New people tap **Ask to join**; an admin lets them in and gets a one-time PIN to send; they pick their own PIN the first time.
+- **My page** (`#me`): picture (crop and zoom), name, title, site, color and banner, About me, What I'm working on (tap to change, tap off to save). **My notes** are private (only that person sees them). **My lessons and week**: the star button at the top of any lesson, game or unit page saves it; drag saved lessons onto Mon to Fri.
+- **Settings follow you:** Adapt choices, answer ways, scores and other site settings save to the profile and come back on any device you sign in on.
+- **Directors** (`#directors`): share ideas, wins, questions and pictures with the other directors on that copy, link a saved lesson, reply, say thanks. See who's here and open anyone's page.
+- **Admin** (`#dir-admin`, owners and admins): join requests, people (roles, New PIN, Remove), posts waiting, settings (title, welcome line, join code, approve posts first).
+- **Every copy (main site owner):** add each copy's web app link and Owner key under Admin, Every copy of this site, then **Manage directors** on that copy from here. Each copy also has its own owner and admins.
+
+### Turn it on for a copy
+
+1. Make a Google Sheet (for example "LPYCare Directors"), Extensions, Apps Script, paste `apps-script/Code.gs`, run `setup()` once.
+2. Deploy, New deployment, Web app, Execute as Me, Who has access Anyone. Copy the link.
+3. On the copy's site: Admin, Settings, Director profiles, paste the link, Turn on profiles.
+4. Sign in as Owner with PIN 1234 and pick a new PIN. The Owner key for the main ycarehub is in the sheet's Settings tab.
