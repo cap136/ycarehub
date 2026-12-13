@@ -186,7 +186,7 @@ function applyFx(n,o,isItem){
  if(o.sh==="soft")sh.push(`0 0.06em 0.2em ${hexA(o.shc||"#13201f",0.45)}`);
  else if(o.sh==="hard")sh.push(`0.07em 0.07em 0 ${o.shc||"#13201f"}`);
  else if(o.sh==="long")sh.push([1,2,3,4,5,6].map(i=>`${i*0.025}em ${i*0.025}em 0 ${o.shc||"#13201f"}`).join(","));
- if(o.gl){const c=o.gc||"#ff4fa3";sh.push(`0 0 ${o.gl*0.4*k}px ${c}`,`0 0 ${o.gl*k}px ${c}`,`0 0 ${o.gl*2*k}px ${hexA(c,0.6)}`)}
+ if(o.gl){const c=o.gc||"#ff4fa3",c2=o.g2||c;sh.push(`0 0 ${o.gl*0.4*k}px ${c}`,`0 0 ${o.gl*k}px ${c2}`,`0 0 ${o.gl*2*k}px ${hexA(c2,0.6)}`)}
  n.style.textShadow=sh.join(",");
  n.style.webkitTextStroke=o.ow?`${o.ow*k}px ${o.oc||"#13201f"}`:"";n.style.paintOrder=o.ow?"stroke fill":"";
  const dc=o.dc;
@@ -668,7 +668,7 @@ function fxAct(a,v){
  if(a==="look"){const L=LOOKS[v];if(!L)return;const set=Object.assign({},L[1]);const bgk=set.bgk;delete set.bgk;
   if(!isItem&&set.font==="Nunito")set.font="";
   for(const k in set){if(set[k]===""||set[k]===0||set[k]===false)delete o[k];else o[k]=set[k]}
-  if(v==="plain"){delete o.dc;delete o.shc;delete o.oc;delete o.gc}
+  if(v==="plain"){delete o.dc;delete o.shc;delete o.oc;delete o.gc;delete o.g2}else delete o.g2
   if(bgk){if(isItem)o.bg=bgk;else o.f=bgk}
   if(o.font)loadFont(o.font)}
  else if(a==="font"){if(v)o.font=v;else delete o.font;loadFont(v)}
@@ -875,16 +875,30 @@ function fxSection(o,isItem,sw,sl,btn){
  const cur=o.font||(isItem?"Nunito":"");
  let h=`<details class="pe-fx" ${lsGet(LS+"-fxopen",1)?"open":""}><summary>Font and effects</summary>`;
  h+=`<h4>Quick looks</h4><div class="pe-looks">${Object.keys(LOOKS).map(k=>`<button type="button" class="pe-look pe-look-${k}" data-t="look" data-v="${k}">${LOOKS[k][0]}</button>`).join("")}</div>`;
+ h+=lookColors(o,isItem);
  h+=`<h4>Font</h4><div class="pe-row pe-fonts">${isItem?"":ab("font","","Site font",!cur)}${FONTS.map(f=>{loadFont(f[0]);return ab("font",f[0],f[0],cur===f[0],`font-family:${f[1].replace(/"/g,"'")}`)}).join("")}</div>`;
  if(!isItem)h+=`<div class="pe-row">${ab("fbold","1","Bold",o.b)}${ab("fital","1","Italic",o.it)}</div>`;
  h+=`<h4>Capitals</h4><div class="pe-row">${ab("tt","","As typed",!o.tt)}${ab("tt","upper","ALL CAPS",o.tt==="upper")}${ab("tt","small","Small Caps",o.tt==="small",'font-variant:small-caps')}${ab("tt","title","Each Word",o.tt==="title")}${ab("tt","lower","lowercase",o.tt==="lower")}</div>`;
  h+=`<h4>Letter spacing</h4><div class="pe-row">${ab("lsp","-1","Tight",o.ls<0)}${ab("lsp","0","Normal",!o.ls)}${ab("lsp","3","Wide",o.ls>0&&o.ls<6)}${ab("lsp","8","Extra wide",o.ls>=6)}</div>`;
  h+=`<h4>Shadow</h4><div class="pe-row">${ab("shd","","None",!o.sh)}${ab("shd","soft","Soft",o.sh==="soft","text-shadow:0 2px 5px #0006")}${ab("shd","hard","Hard",o.sh==="hard","text-shadow:2px 2px 0 #13201f")}${ab("shd","long","Long",o.sh==="long","text-shadow:1px 1px 0 #13201f,2px 2px 0 #13201f,3px 3px 0 #13201f")}</div>`+(o.sh?sw("shc",o.shc||"#13201f"):"");
  h+=`<h4>Outline</h4>`+sl("ow","Thickness",0,10,0.5,o.ow||0,"px")+(o.ow?sw("oc",o.oc||"#13201f"):"");
- h+=`<h4>Glow</h4>`+sl("gl","Glow",0,30,1,o.gl||0)+(o.gl?sw("gc",o.gc||"#ff4fa3"):"");
+ h+=`<h4>Glow</h4>`+sl("gl","Glow",0,30,1,o.gl||0)+(o.gl?`<p class="pe-note">Inside glow color</p>`+sw("gc",o.gc||"#ff4fa3")+`<div class="pe-row"><label class="pe-any">Outside glow color <input type="color" data-ca="g2" value="${/^#[0-9a-f]{6}$/i.test(o.g2||o.gc||"")?(o.g2||o.gc):"#ff4fa3"}"></label>${o.g2?`<button type="button" class="pe-b" data-c="g2" data-v="">Match inside</button>`:""}</div>`:"");
  h+=`<h4>Highlight and lines</h4><div class="pe-row">${ab("dec","","None",!o.dec)}${ab("dec","hl","Marker",o.dec==="hl","background:linear-gradient(transparent 55%,#ffd60acc 55%)")}${ab("dec","u","Underline",o.dec==="u","text-decoration:underline")}${ab("dec","wavy","Squiggle",o.dec==="wavy","text-decoration:underline wavy #ff4fa3")}${ab("dec","strike","Cross out",o.dec==="strike","text-decoration:line-through")}</div>`+(o.dec?sw("dc",o.dc||(o.dec==="hl"?"#ffd60a":"#13201f")):"");
  if(isItem)h+=`<h4>Curve</h4>`+sl("arc","Curve",-100,100,1,o.arc||0)+`<p class="pe-note">Slide right to arch the words up like a rainbow, left for a smile. Tap the words again to type; the curve comes back when you tap off.</p>`;
  return h+`</details>`;
+}
+/* every color the current look uses, editable right under Quick looks */
+function lookColors(o,isItem){
+ const hx=c=>{c=rgbHex(c);return /^#[0-9a-f]{6}$/i.test(c||"")?c:""};
+ const L=[];const add=(key,lab,c)=>{c=hx(c);if(c)L.push([key,lab,c])};
+ add("c","Text",o.c||(isItem?"#13201f":sel&&sel.node?getComputedStyle(sel.node).color:""));
+ if(o.gl){add("gc","Inside glow",o.gc||"#ff4fa3");add("g2","Outside glow",o.g2||o.gc||"#ff4fa3")}
+ if(o.ow)add("oc","Outline",o.oc||"#13201f");
+ if(o.sh)add("shc","Shadow",o.shc||"#13201f");
+ if(o.dec)add("dc",o.dec==="hl"?"Marker":"Line",o.dc||(o.dec==="hl"?"#ffd60a":o.dec==="wavy"?"#ff4fa3":"#13201f"));
+ const bk=isItem?"bg":"f";if(o[bk]&&o[bk]!=="none")add(bk,"Background",o[bk]);
+ if(L.length<2)return "";
+ return `<h4>Colors in this look</h4><div class="pe-row pe-lcs">${L.map(([k,lab,c])=>`<label class="pe-lc" title="Change ${lab.toLowerCase()} color"><span style="background:${c}"></span><small>${lab}</small><input type="color" data-ca="${k}" value="${c}" aria-label="Change ${lab.toLowerCase()} color"></label>`).join("")}</div>`;
 }
 /* ---------- change a color everywhere it's used ---------- */
 function rgbHex(c){return normC(c)}
@@ -981,7 +995,7 @@ panel.addEventListener("click",e=>{
 });
 panel.addEventListener("input",e=>{
  const t=e.target;if(!sel||sel.kind==="multi")return;
- if(t.dataset.ca){setColorLive(t.dataset.ca,t.value);return}
+ if(t.dataset.ca){setColorLive(t.dataset.ca,t.value);const lc=t.closest(".pe-lc");if(lc)lc.querySelector("span").style.background=t.value;return}
  if(t.dataset.sv&&sel.kind==="el"){snapOnce();const p=PX(true),d=p.el[sel.path]=p.el[sel.path]||{};d.sv=d.sv||{};d.sv[t.dataset.sv]=t.value;applyEl(sel.node,d);const sp=t.previousElementSibling;if(sp)sp.style.background=t.value;clearTimeout(slT);slT=setTimeout(save,250);return}
  const k=t.dataset.s;if(!k)return;const v=+t.value;snapOnce();
  if(t.nextElementSibling)t.nextElementSibling.textContent=(Math.round(v*100)/100)+({z:"x",s:"x",r:"°",fs:sel.kind==="el"?"px":""}[k]||"");

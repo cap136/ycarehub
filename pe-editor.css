@@ -207,6 +207,10 @@ html:not(.pe-showdel) .pe-del{display:none!important}
 .pe-look-note{font-family:'Patrick Hand',cursive;font-weight:400;text-decoration:underline wavy #4b8bff}
 .pe-look-plain{font-weight:700;font-size:12px}
 .pe-fonts .pe-b{font-weight:400!important;font-size:15px}
+.pe-lcs{gap:8px}
+.pe-lc{display:grid;justify-items:center;gap:2px;font:800 11px Nunito,system-ui,sans-serif;cursor:pointer;position:relative;min-width:44px}
+.pe-lc span{width:36px;height:36px;border-radius:50%;border:2px solid #13201f;box-shadow:0 1px 3px #0003}
+.pe-lc input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
 .pe-every{display:grid;justify-items:center;gap:2px;font:800 11px Nunito,system-ui,sans-serif;cursor:pointer;position:relative}
 .pe-every span{width:38px;height:38px;border-radius:50%;border:2px solid #13201f;box-shadow:0 1px 3px #0003}
 .pe-every input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
