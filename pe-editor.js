@@ -571,11 +571,13 @@ let wheelT;
 /* quick line up for one picked thing */
 function quickAlign(v){if(!sel)return;snap();
  if(sel.kind==="item"){const it=itemOf(sel.id);if(!it||it.lk)return;const gr=GR(),m=gr.on?gr.m:20;
-  if(v==="l")it.x=m;if(v==="c")it.x=500-it.w/2;if(v==="r")it.x=1000-m-it.w;
+  if(v==="l")it.x=m;if(v==="c")it.x=500-it.w/2;if(v==="r")it.x=1000-m-it.w;if(it.k==="text"&&"lcr".includes(v))it.al={l:"left",c:"center",r:"right"}[v];
   if(v==="m"){const vr=view.getBoundingClientRect(),n=nodeOfItem(it.id),h=it.k==="text"&&n?n.offsetHeight/pu:it.h;it.y=((window.innerHeight/2)-vr.top)/pu-h/2}
   refreshItem(it);save();return}
  if(sel.kind!=="el")return;const n=sel.node,par=(n.parentElement&&n.parentElement!==document.body)?n.parentElement:view;const R=n.getBoundingClientRect(),Q=par.getBoundingClientRect();
  const cs=getComputedStyle(par),pl=parseFloat(cs.paddingLeft)||0,pr=parseFloat(cs.paddingRight)||0,pt=parseFloat(cs.paddingTop)||0,pb=parseFloat(cs.paddingBottom)||0;
+ /* words that already fill the width: Left / Center / Right line up the words themselves */
+ if("lcr".includes(v)&&isTexty(n)&&R.width>=(Q.width-pl-pr)*0.9){const st=PX(true),d=st.el[sel.path]=st.el[sel.path]||{};const ta={l:"left",c:"center",r:"right"}[v];if(ta==="left")delete d.ta;else d.ta=ta;if(d.x){delete d.x}applyEl(n,d);cleanEl(st,sel.path);save();drawSel();panelDraw();say(ta==="center"?"Words centered":"Words lined up "+ta);return}
  let dx=0,dy=0;if(v==="l")dx=Q.left+pl-R.left;if(v==="r")dx=Q.right-pr-R.right;if(v==="c")dx=(Q.left+pl+Q.right-pr)/2-(R.left+R.right)/2;
  if(v==="t")dy=Q.top+pt-R.top;if(v==="b")dy=Q.bottom-pb-R.bottom;if(v==="m")dy=(Q.top+pt+Q.bottom-pb)/2-(R.top+R.bottom)/2;
  const pe=PX(true),d=pe.el[sel.path]=pe.el[sel.path]||{};d.x=(d.x||0)+dx/pu;d.y=(d.y||0)+dy/pu;applyEl(n,d);cleanEl(pe,sel.path);save();drawSel()}
