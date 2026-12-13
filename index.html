@@ -455,7 +455,7 @@ let cur=null; // current game state
 
 /* ---------- views ---------- */
 function crumbs(l,g){
- const u=l&&(l.u||l);const atHome=!(location.hash||"").slice(1);$("#crumbs").innerHTML=(atHome?"":`<button data-go="" class="homeb" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home</button>`)+(!l?"":`${l.u?`<button data-go="u${u.n}">${esc(themeName(u))}</button>`:""}${g?`<button data-go="l${l.n}">Plan ${planNo(l)}: ${esc(l.t)}</button>`:""}`)+(g&&g.ty!=="sheet"&&g.ty!=="cards"&&g.ty!=="res"?`<details class="pmenu"><summary>Print</summary><div><button data-go="l${l.n}-cards-${g.id}">Answer cards for this activity</button><button data-go="l${l.n}-sheet-${g.id}">Make it a worksheet</button></div></details>`:"")+`<button class="adapt" data-act="adopen">Adapt${AD.edit?": picture mode on":""}</button><button class="helpb" data-go="help">Help</button>`;
+ const u=l&&(l.u||l);const atHome=!(location.hash||"").slice(1);$("#crumbs").innerHTML=(atHome?"":`<button data-go="" class="homeb" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home</button>`)+(!l?"":`${l.u?`<button data-go="u${u.n}">${esc(themeName(u))}</button>`:""}${g?`<button data-go="l${l.n}">Plan ${planNo(l)}: ${esc(l.t)}</button>`:""}`)+(g&&g.ty!=="sheet"&&g.ty!=="cards"&&g.ty!=="res"?`<details class="pmenu"><summary>Print</summary><div><button data-go="l${l.n}-cards-${g.id}">Answer cards for this activity</button><button data-go="l${l.n}-sheet-${g.id}">Make it a worksheet</button></div></details>`:"")+`${SHOW_ADAPT?`<button class="adapt" data-act="adopen">Adapt${AD.edit?": picture mode on":""}</button>`:""}<button class="helpb" data-go="help">Help</button>`;
 }
 function startHere(){if(store.get("hidestart",false))return `<p class="noprint" style="margin:10px 0 0"><button class="starthide" data-act="showstart">Show "Start here"</button></p>`;
  return `<section class="start noprint" aria-label="Start here"><h2>Start here</h2><p>New to ycarehub? Pick what you want to do today.</p>
@@ -468,8 +468,7 @@ function startHere(){if(store.get("hidestart",false))return `<p class="noprint" 
   <li><b>Game:</b> a sort (tap the group it goes in) or a pick-the-answer question. Works on a big screen or a tablet.</li>
   <li><b>Stand or Sit:</b> a whole-class game. Stand for one answer, sit for the other.</li>
   <li><b>How students answer:</b> say it, hold up a card, thumbs, fingers, move to a corner and more. Only ways that fit the game are offered.</li>
-  <li><b>Cue cards</b> show the question. <b>Answer cards</b> (response cards) are what students hold up.</li>
-  <li><b>Adapt:</b> picture supports, bigger text, read aloud, and fewer choices (field of 2, 3 or 4).</li></ul></details>
+  <li><b>Cue cards</b> show the question. <b>Answer cards</b> (response cards) are what students hold up.</li></ul></details>
  <button class="starthide" data-act="hidestart">Hide "Start here"</button></section>`}
 function home(){
  crumbs();
@@ -793,7 +792,9 @@ function drawSheet(){
 
 /* ---------- Adapt: settings, picture supports, own pictures ---------- */
 let redraw=null;
-const AD=Object.assign({rate:0.9,pics:true,big:false,fo:"all",auto:false,font:false,steps:false,edit:false},store.get("adapt",{}));
+/* Adapt is turned off for now: set SHOW_ADAPT to true to bring the button and its saved settings back */
+const SHOW_ADAPT=false;
+const AD=Object.assign({rate:0.9,pics:true,big:false,fo:"all",auto:false,font:false,steps:false,edit:false},SHOW_ADAPT?store.get("adapt",{}):{});
 if(AD.two&&AD.fo==="all")AD.fo="2";delete AD.two;if(!["1","2","3","4","all"].includes(AD.fo))AD.fo="all";
 let PICS=store.get("pics",{});
 function applyAD(){const c=document.documentElement.classList;c.toggle("ad-big",AD.big);c.toggle("ad-font",AD.font);c.toggle("ad-edit",AD.edit)}
@@ -1355,7 +1356,7 @@ const TOUR={on:false,i:0,steps:[
  {go:"l1",sel:"#ls-play + div",t:"Activities",x:"Games for the big screen or a tablet, plus Stand or Sit for the whole class. Tap one to play."},
  {go:"l1",sel:"#ls-rout",t:"Warm-ups and closings",x:"Quick routines like Think-Pair-Share and Fist to Five, already filled in with this lesson's words. Each has a timer."},
  {go:"l1",sel:"#ls-print",t:"Print",x:"A worksheet with an answer key, and cue and answer cards to laminate. The cards match how students answer."},
- {go:"l1",sel:".crumbs .adapt",t:"Adapt for your students",x:"Picture supports, bigger text, read aloud, an easy-to-read font, and fewer choices (field of 2, 3 or 4)."},
+ ...(SHOW_ADAPT?[{go:"l1",sel:".crumbs .adapt",t:"Adapt for your students",x:"Picture supports, bigger text, read aloud, an easy-to-read font, and fewer choices (field of 2, 3 or 4)."}]:[]),
  {go:"l1",sel:".crumbs .helpb",t:"Help is always here",x:"Explanations and answers to common questions. You can take this tour again from there."}]};
 function tourStart(){TOUR.on=true;TOUR.i=0;tourGo()}
 function tourEnd(){TOUR.on=false;const t=$("#tour");if(t)t.remove();store.set("seen",1)}
@@ -1384,15 +1385,12 @@ document.addEventListener("keydown",e=>{if(!TOUR.on)return;if(e.key==="Escape")t
 function helpPage(){crumbs();redraw=null;
  const faq=[
   ["Do my students need accounts or logins?","No. Nobody signs in. Open the site on the big screen, a laptop or a tablet and play."],
-  ["Where are my settings saved?","On this device, in this browser. That includes how students answer, Adapt settings, pictures you added, scores and the Student of the Week bag. Another computer or a different browser starts fresh. Clearing your browser history can erase them."],
+  ["Where are my settings saved?","On this device, in this browser. That includes how students answer, scores and the Student of the Week bag. Another computer or a different browser starts fresh. Clearing your browser history can erase them."],
   ["Is any student information collected?","No. Nothing is sent anywhere. Class names you type for picking students stay on this device."],
   ["Why don't I see every way to answer on some games?","The site only offers ways that work for that game. Thumbs or stand or sit only fit games with 2 answers. Fingers fit up to 5 answers. Actions and corners fit up to 4. Fist to five and 0 to 10 show how sure students are, so they are for check-ins, not for picking an answer."],
   ["I picked a way to answer, but this game is using a different one. Why?","Your pick doesn't fit this game, so the game uses the closest way that does and tells you so in the box beside the game. Your pick comes back on games where it fits. Nothing you set is lost."],
   ["Some questions have 2 choices and some have 3. Is that a mistake?","No. Yes-or-no questions have 2 choices. The rest have 3. The letters on the screen (A, B, C) always match the letter cards and the words read to the class."],
   ["What do All-Go, Combo and Solo mean?","All-Go: the whole class answers at once. Combo: partners or small groups talk first, then answer together. Solo: one student answers and a classmate says it again in their own words."],
-  ["What do ISO, FO2, FO3 and FO4 mean in Adapt?","Field of choices. ISO (isolation) shows only the right answer. FO2 shows the right answer and 1 other. FO3 and FO4 show 3 or 4 choices. Use them for students who need fewer choices."],
-  ["Can I add my own pictures?","Yes. Open Adapt and turn on picture mode, then tap any question or choice in a game to add a photo or picture symbol. Your pictures show up on the printed cards too. Turn picture mode off to play."],
-  ["Can I add my own wrong answers to a question?","Yes. In a pick-the-answer game, open Adapt. You can type extra wrong answers for the question that's on the screen."],
   ["How do I print cards so they last?","Print on card stock, cut on the dashed lines and laminate. Large prints 2 per page, medium 4, small 6. If printing is blocked, open the site from its GitHub link (cap136.github.io/paths-extended) and print from there."],
   ["My slides open on slide 1 instead of the lesson. What do I do?","Canva sometimes ignores the slide number. Use the slide number shown next to the link to jump there."],
   ["Can I use this without PATHS?","The games, cards and routines work on their own. The slides and book links follow the PATHS lessons."],
