@@ -302,7 +302,7 @@ function layoutItem(d,it){
   d.style.height=it.h*pu+"px";
   d.setAttribute("style",d.getAttribute("style").replace(/border-radius:[^;]*;?|clip-path:[^;]*;?/g,"")+(FR[it.sh]||FR.rect)[1]);
   d.style.border=it.bw?`${it.bw*pu}px solid ${it.bc||"#13201f"}`:"";
-  const src=it.img&&IMG[it.img];d.classList.toggle("empty",!src);
+  const src=it.img&&(IMG[it.img]||(/^https?:\/\//.test(it.img)?it.img:""));d.classList.toggle("empty",!src);
   if(!src){d.innerHTML=`<div class="pe-ph">${IC.pic}<span>Tap again to<br>choose a picture</span></div>`;return}
   let im=d.querySelector("img");if(!im){d.innerHTML="";im=document.createElement("img");im.alt="";im.draggable=false;d.appendChild(im)}
   if(im.getAttribute("src")!==src)im.src=src;
@@ -698,14 +698,28 @@ function addText(kind){const pr={h:{t:"Heading",font:"Lilita One",fs:56},s:{t:"S
 function addShape(sh){return addItem({k:"shape",sh,w:sh==="line"||sh==="dash"?300:200,h:sh==="line"||sh==="dash"?20:200,fill:"#3dc1d3",st:"#13201f",sw:sh==="line"||sh==="dash"?6:4})}
 let pendingPic=null;
 const fileIn=document.createElement("input");fileIn.type="file";fileIn.accept="image/*";fileIn.hidden=true;document.body.appendChild(fileIn);
-function choosePic(it){pendingPic=it||null;fileIn.value="";fileIn.click()}
-fileIn.addEventListener("change",async()=>{const f=fileIn.files&&fileIn.files[0];if(!f)return;
+/* add a picture: from this device, or from a picture's link address */
+const picBox=document.createElement("div");picBox.className="pe-panel pe-picbox";picBox.hidden=true;picBox.setAttribute("role","dialog");picBox.setAttribute("aria-label","Add a picture");
+picBox.innerHTML=`<div class="pe-ph2"><span>Add a picture</span><button type="button" data-pk="x" title="Close" aria-label="Close">${IC.x}</button></div><div class="pe-pb"><button type="button" class="pe-b" data-pk="file">${IC.pic}From my device</button><h4>Or use a link</h4><input class="pe-url" type="url" inputmode="url" autocomplete="off" placeholder="Paste the picture's link address" aria-label="Picture link address"><button type="button" class="pe-b" data-pk="go">Use this link</button><p class="pe-note pe-pkmsg">On a computer, right-click a picture and pick Copy Image Address. On iPhone, press and hold it, tap Copy, or open it and copy the link. Google Drive share links work too if the picture is shared with anyone who has the link.</p></div>`;
+document.body.appendChild(picBox);
+function pkShow(v){picBox.hidden=!v;if(v){panel.hidden=true;picBox.querySelector(".pe-url").value="";picBox.querySelector(".pe-pkmsg").classList.remove("warn");const w=Math.min(320,window.innerWidth-16);picBox.style.left=Math.max(8,(window.innerWidth-w)/2)+"px";picBox.style.top=(window.innerWidth<480?70:110)+"px"}else panelDraw()}
+function choosePic(it){pendingPic=it||null;pkShow(true)}
+function fixLink(u){u=u.trim();let m=/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{20,})/.exec(u);if(m)return "https://lh3.googleusercontent.com/d/"+m[1];return u}
+function placePic(img,w,h){let it=pendingPic&&itemOf(pendingPic.id);
+ if(it){snap();it.img=img;it.iw=w;it.ih=h;it.z=1;it.px=0;it.py=0;save();refreshItem(it);panelDraw()}
+ else{const ww=340,hh=Math.round(clamp(ww*h/w,120,520));it=addItem({k:"pic",w:ww,h:hh,img,iw:w,ih:h,z:1,px:0,py:0,fit:"fill",sh:"round",bw:0,bc:"#13201f"})}
+ pendingPic=null}
+function useLink(){const inp=picBox.querySelector(".pe-url"),msg=picBox.querySelector(".pe-pkmsg"),u=fixLink(inp.value);
+ if(!/^https?:\/\/\S+$/i.test(u)){msg.textContent="Paste a link that starts with https://";msg.classList.add("warn");return}
+ msg.textContent="Checking the picture...";msg.classList.remove("warn");
+ const im=new Image();im.onload=()=>{const w=im.naturalWidth||400,h=im.naturalHeight||300;picBox.hidden=true;placePic(u,w,h);say("Picture added from the link.")};
+ im.onerror=()=>{msg.textContent="That link didn't open as a picture. Use the picture's own address (it often ends in .jpg or .png), not the page it's on.";msg.classList.add("warn")};im.src=u}
+picBox.addEventListener("click",e=>{const b=e.target.closest("[data-pk]");if(!b)return;const k=b.dataset.pk;
+ if(k==="x"){pendingPic=null;pkShow(false)}else if(k==="file"){picBox.hidden=true;fileIn.value="";fileIn.click()}else if(k==="go")useLink()});
+picBox.querySelector(".pe-url").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();useLink()}});
+fileIn.addEventListener("change",async()=>{const f=fileIn.files&&fileIn.files[0];if(!f){panelDraw();return}
  const r=await shrink(f);if(!r){say("That picture couldn't be opened. Try a JPG or PNG.");return}
- const id=uid();await putImg(id,r.data);
- let it=pendingPic&&itemOf(pendingPic.id);
- if(it){snap();it.img=id;it.iw=r.w;it.ih=r.h;it.z=1;it.px=0;it.py=0;save();refreshItem(it);panelDraw()}
- else{const w=340,h=Math.round(clamp(w*r.h/r.w,120,520));it=addItem({k:"pic",w,h,img:id,iw:r.w,ih:r.h,z:1,px:0,py:0,fit:"fill",sh:"round",bw:0,bc:"#13201f"})}
- pendingPic=null;
+ const id=uid();await putImg(id,r.data);placePic(id,r.w,r.h);
 });
 function shrink(f){return new Promise(res=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const M=1600,k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k);const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);const png=/png|gif|webp/.test(f.type)&&f.size<1500000;let data;try{data=c.toDataURL(png?"image/png":"image/jpeg",.86)}catch(e){data=null}URL.revokeObjectURL(u);res(data?{data,w,h}:null)};im.onerror=()=>{URL.revokeObjectURL(u);res(null)};im.src=u})}
 
@@ -932,6 +946,7 @@ function everySection(){
  return `<details class="pe-fx"><summary>Change a color everywhere</summary><p class="pe-note">Tap a color from this one, pick the new color, and everything on this page in that color changes too.${YE().designColors?" Site colors (top bar, cards, highlight) change on every page.":""}</p><div class="pe-row">${cols.map(c=>{const n=colorHits(c).n,sk=siteColorKey(c);return `<label class="pe-every" title="Change ${c} everywhere"><span style="background:${c}"></span><small>${n} on page${sk?" + site":""}</small><input type="color" data-every="${c}" value="${c}" aria-label="Change ${c} everywhere"></label>`}).join("")}</div></details>`;
 }
 function panelDraw(){
+ if(!picBox.hidden){panel.hidden=true;return}
  if(!ON||!sel||!PP.open||sel.kind==="multi"){panel.hidden=true;return}
  panel.hidden=false;const b=panel.querySelector(".pe-pb");const it=sel.kind==="item"?itemOf(sel.id):null;
  const title=panel.querySelector(".pe-ph2 span");
