@@ -96,6 +96,15 @@ details.howto.mini{margin:6px 0 12px;padding:4px 12px;font-size:15px}details.how
 .ucover .unum{font-family:"Lilita One";font-size:64px;line-height:.9;opacity:.9}.ucover .unum.long{font-size:clamp(30px,5.2vw,48px);line-height:1;max-width:calc(100% - 180px)}
 .ucover h2{font-size:clamp(30px,5vw,42px);max-width:15ch;margin-top:4px}
 .ucover p{margin:6px 0 0;font-weight:800;max-width:40ch}
+.rqsec{margin:14px 0;padding:16px 18px}.rqsec .lsec{margin-top:0}
+.rqbody p{margin:8px 0;font-weight:600;line-height:1.45}.rqbody ul,.rqbody ol{margin:6px 0 10px;padding-left:22px;font-weight:600;line-height:1.45}
+.rqbody a{color:inherit;text-decoration:underline}.rq-h4{margin:14px 0 4px;font-size:17px}
+.rq-tw{overflow-x:auto;margin:10px 0}.rq-t{border-collapse:collapse;width:100%;min-width:480px;font-size:14px}
+.rq-t th,.rq-t td{border:2px solid #13201f;padding:7px 9px;text-align:left;vertical-align:top}.rq-t th{background:var(--yel,#ffd60a);color:var(--ych-on-yel,#13201f)}
+.rq-grp td{background:#f3eef7;font-weight:900}.rq-blank{display:inline-block;min-width:120px;border-bottom:2px solid #13201f;margin:0 4px}
+.crumbs .reqb{margin-left:auto}.crumbs .reqb+.helpb{margin-left:6px}
+.selpick{margin:10px 0 0}.selpick label{display:grid;gap:4px}.selpick select{font:700 14px Nunito,system-ui,sans-serif;padding:8px;border:2px solid #13201f;border-radius:10px;max-width:100%}
+.stdchips .chip{margin:0 4px 4px 0;display:inline-block}
 .tline .ttag{font-size:13px}.ttag-day{background:#ffd60a!important;color:#13201f!important}.ttag-week{background:#4b8bff!important;color:#fff!important}.ttag-idea{background:#a3cb38!important;color:#13201f!important}
 .tname{display:block;font-family:"Lilita One";font-weight:400;font-size:20px;line-height:1.1;margin-bottom:2px}
 .tbox,.pbox{border:3px dashed #13201f;border-radius:16px;padding:12px 14px;margin:12px 0;background:#fff}.pbox{border-style:solid;box-shadow:4px 4px 0 var(--line)}.pbox .lsec{margin-top:0}
@@ -401,6 +410,7 @@ var GOODB=[["Good plan","#a3cb38",UP],["Not a good plan","#ff5a5f",DN]];
 <script src="data/unit09.js"></script>
 <script src="data/unit10.js"></script>
 <script src="data/resources.js"></script>
+<script src="data/requirements.js"></script>
 <script>
 {
 const C=["#ff8a3d","#ffd23f","#ff5a5f","#3dc1d3","#a3cb38","#9b6bff","#4b8bff","#f78fb3","#26de81","#ffa94d"];
@@ -455,7 +465,7 @@ let cur=null; // current game state
 
 /* ---------- views ---------- */
 function crumbs(l,g){
- const u=l&&(l.u||l);const atHome=!(location.hash||"").slice(1);$("#crumbs").innerHTML=(atHome?"":`<button data-go="" class="homeb" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home</button>`)+(!l?"":`${l.u?`<button data-go="u${u.n}">${esc(themeName(u))}</button>`:""}${g?`<button data-go="l${l.n}">Plan ${planNo(l)}: ${esc(l.t)}</button>`:""}`)+(g&&g.ty!=="sheet"&&g.ty!=="cards"&&g.ty!=="res"?`<details class="pmenu"><summary>Print</summary><div><button data-go="l${l.n}-cards-${g.id}">Answer cards for this activity</button><button data-go="l${l.n}-sheet-${g.id}">Make it a worksheet</button></div></details>`:"")+`${SHOW_ADAPT?`<button class="adapt" data-act="adopen">Adapt${AD.edit?": picture mode on":""}</button>`:""}<button class="helpb" data-go="help">Help</button>`;
+ const u=l&&(l.u||l);const atHome=!(location.hash||"").slice(1);$("#crumbs").innerHTML=(atHome?"":`<button data-go="" class="homeb" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home</button>`)+(!l?"":`${l.u?`<button data-go="u${u.n}">${esc(themeName(u))}</button>`:""}${g?`<button data-go="l${l.n}">Plan ${planNo(l)}: ${esc(l.t)}</button>`:""}`)+(g&&g.ty!=="sheet"&&g.ty!=="cards"&&g.ty!=="res"?`<details class="pmenu"><summary>Print</summary><div><button data-go="l${l.n}-cards-${g.id}">Answer cards for this activity</button><button data-go="l${l.n}-sheet-${g.id}">Make it a worksheet</button></div></details>`:"")+`${SHOW_ADAPT?`<button class="adapt" data-act="adopen">Adapt${AD.edit?": picture mode on":""}</button>`:""}<button class="reqb" data-go="req">Requirements</button><button class="helpb" data-go="help">Help</button>`;
 }
 function startHere(){if(store.get("hidestart",false))return `<p class="noprint" style="margin:10px 0 0"><button class="starthide" data-act="showstart">Show "Start here"</button></p>`;
  return `<section class="start noprint" aria-label="Start here"><h2>Start here</h2><p>New to ycarehub? Pick what you want to do today.</p>
@@ -472,7 +482,7 @@ function startHere(){if(store.get("hidestart",false))return `<p class="noprint" 
  <button class="starthide" data-act="hidestart">Hide "Start here"</button></section>`}
 function home(){
  crumbs();
- V().innerHTML=startHere()+`<h2 class="lsec" style="margin-top:6px">Pick a theme</h2><div class="grid">${PE.map(u=>{const n=u.lessons.reduce((a,l)=>a+l.g.length+2,0);const T=UT[u.n]||UT[1];return `<button data-go="u${u.n}" class="tile utile" style="background:${T.bg};color:#13201f;padding-right:96px"><span aria-hidden="true" style="position:absolute;right:10px;top:12px;width:76px">${T.art}</span><span class="num" style="background:${UC(u)}">${u.n}</span><b class="tname">${esc(themeName(u))}</b><h3>${esc(u.t)}</h3><p>${esc(u.d)}</p><span class="stars">${THM(u).tag?`<span class="chip ttag ttag-${THM(u).tag}">${tagName(THM(u).tag)}</span>`:""}<span class="chip">${THM(u).when?esc(THM(u).when)+" · ":""}${u.lessons.length} lesson plans</span></span></button>`}).join("")}</div>`;
+ V().innerHTML=startHere()+`<p class="noprint" style="margin:6px 0 0"><button class="btn alt" data-go="req">Y Care requirements: licensing, Step Up To Quality and SEL codes</button></p><h2 class="lsec" style="margin-top:6px">Pick a theme</h2><div class="grid">${PE.map(u=>{const n=u.lessons.reduce((a,l)=>a+l.g.length+2,0);const T=UT[u.n]||UT[1];return `<button data-go="u${u.n}" class="tile utile" style="background:${T.bg};color:#13201f;padding-right:96px"><span aria-hidden="true" style="position:absolute;right:10px;top:12px;width:76px">${T.art}</span><span class="num" style="background:${UC(u)}">${u.n}</span><b class="tname">${esc(themeName(u))}</b><h3>${esc(u.t)}</h3><p>${esc(u.d)}</p><span class="stars">${THM(u).tag?`<span class="chip ttag ttag-${THM(u).tag}">${tagName(THM(u).tag)}</span>`:""}<span class="chip">${THM(u).when?esc(THM(u).when)+" · ":""}${u.lessons.length} lesson plans</span></span></button>`}).join("")}</div>`;
 }
 /* ---------- unit opening pages ----------
    Each unit has its own look (UT) and a menu: Lessons, Slides, Games, Print,
@@ -504,17 +514,29 @@ const baseName=u=>THEME_NAMES[u.n]||"Theme "+u.n;
 function themeName(u){try{const E=window.PageEditor&&window.PageEditor.data(),p=E&&E.pages&&E.pages["u"+u.n],d=p&&p.el&&p.el["v.0.0"];if(d&&d.t)return d.t}catch(e){}return baseName(u)}
 const planNo=l=>l.u.lessons.indexOf(l)+1;
 function themeLine(u){const t=THM(u),bits=[];if(t.tag)bits.push(`<span class="chip ttag ttag-${t.tag}">${tagName(t.tag)}</span>`);if(t.when)bits.push(esc(t.when));bits.push(`${u.lessons.length} lesson plan${u.lessons.length===1?"":"s"}`);return bits.join(" · ")}
-const PF=[["goal","Goal","What should they learn or practice?"],["time","How long","Like 45 min, or 2 hr 15 min"],["mat","Materials","One item per line"],["steps","Steps","One step per line"],["notes","Notes","Anything else to remember"]];
+const PF=[["goal","Goal","What should they learn or practice?"],["std","Ohio standards","Codes, like D3.2.b or B1.3.a"],["time","How long","Like 45 min, or 2 hr 15 min"],["mat","Materials","One item per line"],["steps","Steps","One step per line"],["notes","Notes","Anything else to remember"]];
 function pfield(kind,n,key,lab,ph,val){return `<div class="pf"><b>${lab}</b><div class="pfin pe-free" contenteditable="true" spellcheck="true" data-pf="${kind}|${n}|${key}" data-ph="${esc(ph)}">${esc(val||"")}</div></div>`}
 function themeBox(u){if(!EDITING())return "";const t=THM(u);
  return `<div class="tbox pe-free noprint"><b>Theme type</b><div class="row">${TAGS.map(([k,lab])=>`<button type="button" class="btn ${(t.tag||"")===k?"":"ghost"}" data-tag="${u.n}|${k}" aria-pressed="${(t.tag||"")===k}">${lab}</button>`).join("")}</div>${pfield("themes",u.n,"when","When (optional)","Like Dec 22 to Jan 2, or Monday",t.when)}<p class="note">Tap the big header above to rename the theme. Each card below is one lesson plan.</p></div>`}
 function planBox(l){const P0=PLN(l),ed=EDITING();
- if(ed)return `<section class="pbox pe-free" id="ls-plan"><h3 class="lsec">Lesson plan</h3><div class="pgrid">${PF.map(([k,lab,ph])=>pfield("plans",l.n,k,lab,ph,P0[k])).join("")}</div><p class="note">Tap a box to type. It saves when you tap off.</p></section>`;
+ if(ed)return `<section class="pbox pe-free" id="ls-plan"><h3 class="lsec">Lesson plan</h3><div class="pgrid">${PF.map(([k,lab,ph])=>pfield("plans",l.n,k,lab,ph,P0[k])).join("")}</div>${selPicker(l)}<p class="note">Tap a box to type. It saves when you tap off. <a href="#req-sel" data-go="req-sel">See all SEL codes</a></p></section>`;
  const has=PF.filter(([k])=>P0[k]);if(!has.length)return "";
  const lines=v=>String(v).split(/\n+/).map(x=>x.trim()).filter(Boolean);
- return `<section class="pbox" id="ls-plan"><h3 class="lsec">Lesson plan</h3><div class="pgrid">${has.map(([k,lab])=>`<div class="pf"><b>${lab}</b>${k==="steps"?`<ol>${lines(P0[k]).map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`:k==="mat"?`<ul>${lines(P0[k]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:`<p>${esc(P0[k])}</p>`}</div>`).join("")}</div></section>`}
+ return `<section class="pbox" id="ls-plan"><h3 class="lsec">Lesson plan</h3><div class="pgrid">${has.map(([k,lab])=>`<div class="pf"><b>${lab}</b>${k==="steps"?`<ol>${lines(P0[k]).map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`:k==="mat"?`<ul>${lines(P0[k]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:k==="std"?`<p class="stdchips">${String(P0[k]).split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean).map(c=>{const sl=selOf(c);return `<span class="chip" title="${esc(sl?sl[3]+": "+(/\.b$/i.test(c)?sl[2]:sl[1]):"")}">${esc(c)}</span>`}).join(" ")}</p>`:`<p>${esc(P0[k])}</p>`}</div>`).join("")}</div></section>`}
+const selOf=c=>{const m=/^([A-E]\d\.\d)/i.exec(String(c).trim());return m&&window.REQ?REQ.sel.find(x=>x[0].toUpperCase()===m[1].toUpperCase()):null};
+function selPicker(l){if(!window.REQ)return "";let og="",h="";REQ.sel.forEach(x=>{if(x[3]!==og){if(og)h+="</optgroup>";og=x[3];h+=`<optgroup label="${esc(og)}">`}h+=`<option value="${x[0]}.a">${x[0]}.a K-2: ${esc(x[1])}</option><option value="${x[0]}.b">${x[0]}.b 3-5: ${esc(x[2])}</option>`});
+ return `<div class="selpick pe-free"><label><b>Add an SEL code</b><select data-selpick="${l.n}"><option value="">Pick a code...</option>${h}</optgroup></select></label></div>`}
+const RQNAV=[["quick","Quick answer"],["who","Who sets what"],["lic","Licensing"],["sutq","Step Up To Quality"],["endorse","Endorsement"],["sel","SEL standards"],["plan","Lesson plans"],["sched","Schedules"],["tpl","Weekly template"],["src","Sources"]];
+function reqPage(go){crumbs();redraw=null;const R=window.REQ;if(!R){V().innerHTML=`<p class="lede">The requirements didn't load. Refresh the page.</p>`;return}
+ V().innerHTML=`<section class="ucover rqcover" style="background:var(--soft,#e6f3fb)"><div class="unum long">Y Care requirements</div><h2>Licensing, Step Up To Quality and Ohio SEL</h2><p>What each Y Care site needs for licensing, what Step Up To Quality adds, and the Ohio SEL codes to put on lesson plans.</p><p class="tline" style="font-weight:700;opacity:.85">Last updated ${esc(R.updated)}</p></section>
+ <nav class="umenu noprint" aria-label="Requirements sections">${RQNAV.map(([k,t])=>`<button data-jump="rq-${k}">${t}</button>`).join("")}</nav>
+ ${R.secs.map(x=>`<section class="card rqsec" id="rq-${x.id}"><h3 class="lsec">${esc(x.t)}</h3>${x.id==="tpl"?`<p class="noprint"><button class="btn" data-act="rqprint">Print this template</button></p>`:""}<div class="rqbody">${x.h}</div></section>`).join("")}`;
+ window.scrollTo(0,0);if(go){const el=document.getElementById("rq-"+go);if(el)setTimeout(()=>el.scrollIntoView({block:"start"}),60)}}
+function rqPrint(){const s=document.getElementById("rq-tpl");if(!s)return;const w=window.open("","_blank");if(!w){window.print();return}
+ w.document.write(`<!DOCTYPE html><html><head><title>Weekly lesson plan template</title><style>body{font:14px Arial,sans-serif;margin:24px;color:#13201f}h3{font-size:20px;margin:0 0 10px}.noprint{display:none}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid #13201f;padding:6px;vertical-align:top;text-align:left}td{height:44px}td:first-child{width:22%;font-weight:700}.rq-blank{display:inline-block;min-width:140px;border-bottom:1px solid #13201f}p{margin:8px 0}</style></head><body>${s.innerHTML}</body></html>`);w.document.close();w.focus();setTimeout(()=>w.print(),300)}
 function wireThemeEdits(){const v=V();if(!v)return;
  v.querySelectorAll("[data-pf]").forEach(el=>{el.addEventListener("blur",()=>{const [kind,n,key]=el.dataset.pf.split("|");const val=el.innerText.replace(/ /g," ").replace(/\n{3,}/g,"\n\n").trim();if(window.YCH_EDIT&&window.YCH_EDIT.setMeta)window.YCH_EDIT.setMeta(kind,n,key,val)})});
+ v.querySelectorAll("[data-selpick]").forEach(sl=>sl.addEventListener("change",()=>{const c=sl.value;if(!c)return;const n=sl.dataset.selpick,f=v.querySelector(`[data-pf="plans|${n}|std"]`);const cur=(f?f.innerText:"").trim();const list=cur?cur.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean):[];if(!list.includes(c))list.push(c);const val=list.join(", ");if(f)f.textContent=val;if(window.YCH_EDIT&&window.YCH_EDIT.setMeta)window.YCH_EDIT.setMeta("plans",n,"std",val);sl.value=""}));
  v.querySelectorAll("[data-tag]").forEach(b=>b.addEventListener("click",e=>{e.preventDefault();const [n,k]=b.dataset.tag.split("|");if(window.YCH_EDIT&&window.YCH_EDIT.setMeta)window.YCH_EDIT.setMeta("themes",n,"tag",k);route()}));}
 function lessonCard(u,l,i){const T=UT[u.n]||UT[1],c=T.pal[i%T.pal.length],r=((i*37)%7-3)*.8,s=l.g.filter(g=>best[l.n+'-'+g.id]!==undefined).length;
  const face=T.look==="faces"?`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="${c}" stroke="#13201f" stroke-width="5"/><circle cx="36" cy="40" r="5" fill="#13201f"/><circle cx="64" cy="40" r="5" fill="#13201f"/><path d="${FACE[i%FACE.length]}" transform="translate(0 20)" fill="none" stroke="#13201f" stroke-width="5" stroke-linecap="round"/></svg>`:"";
@@ -1262,6 +1284,7 @@ function route(){
  const h=(location.hash||"").slice(1),mu=h.match(/^u(\d+)(?:-(\w+))?$/);
  if(h==="otr-cards"){otrCards();window.scrollTo(0,0);return}
  if(h==="help"){helpPage();if(!TOUR.on)window.scrollTo(0,0);return}
+ if(h==="req"||/^req-\w+$/.test(h)){reqPage(h.slice(4));return}
  const mr=h.match(/^l(\d+)-r-(\w+)$/);if(mr){const l=LN(+mr[1]),r=ROUT.find(x=>x.id===mr[2]);if(l&&r){try{speechSynthesis.cancel()}catch(e){}routineView(l,r);window.scrollTo(0,0);return}}
  if(h==="cards"){crumbs();const l0=(cur&&cur.lib&&cur.l)||L[0];cur={l:l0,g:{t:"Card library",d:"Every cue and response card for every lesson, in one place. Pick a lesson and how students will answer."},only:null,from:null,lib:true,resp:true,cue:true,ss:false,sz:"4",ans:false};drawCardsPage();window.scrollTo(0,0);return}
  if(mu){const u=PE.find(x=>x.n===+mu[1]);if(u){try{speechSynthesis.cancel()}catch(e){}unit(u,mu[2]);window.scrollTo(0,0);return}}
@@ -1304,6 +1327,7 @@ document.addEventListener("click",e=>{
  if(a==="hidestart"){store.set("hidestart",true);route();return}
  if(a==="showstart"){store.set("hidestart",false);route();return}
  if(a==="adopen"){adOpen();return}
+ if(a==="rqprint"){rqPrint();return}
  if(a==="adclose"){adClose();return}
  if(a==="piclose"){$("#pim").classList.remove("on");(redraw||route)();return}
  if(a==="pirm"){delete PICS[PK];savePics();drawPrev();return}
@@ -1418,7 +1442,7 @@ route();
 /* lets edit.js (admin edit mode) reach the unit looks, extra activities and the current screen */
 window.YCH_APP={UT,EXTRA,get redraw(){return redraw}};
 (function(){let was=EDITING();new MutationObserver(()=>{const now=EDITING();if(now!==was){was=now;if(/^#?(u\d+|l\d+)$/.test(location.hash.slice(1))||/^u\d+/.test(location.hash.slice(1)))route()}}).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
- new MutationObserver(()=>{if(V().querySelector("[data-pf]:not([data-w]),[data-tag]:not([data-w])")){wireThemeEdits();V().querySelectorAll("[data-pf],[data-tag]").forEach(x=>x.dataset.w=1)}}).observe(V(),{childList:true});
+ new MutationObserver(()=>{if(V().querySelector("[data-pf]:not([data-w]),[data-tag]:not([data-w]),[data-selpick]:not([data-w])")){wireThemeEdits();V().querySelectorAll("[data-pf],[data-tag],[data-selpick]").forEach(x=>x.dataset.w=1)}}).observe(V(),{childList:true});
  window.addEventListener("pe-data",()=>{if(!location.hash||/^#(u\d+|l\d+)/.test(location.hash))try{route()}catch(e){}})})();
 }
 </script>
