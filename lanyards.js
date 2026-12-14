@@ -48,8 +48,8 @@ function cardHTML(d,c,s,ed){
  return `<div class="lan-card${c.safety?" lan-safe":""}" data-card="${c.id}"><h3${ce("t")}>${esc(c.t)}</h3>${c.sub||ed?`<div class="lan-sub"${ce("sub")}>${esc(c.sub||"")}</div>`:""}${body}${ed&&s&&own?`<button type="button" class="lan-mini pe-free" data-act-lan="reset" data-id="${c.id}">Use the all-locations version again</button>`:""}</div>`;
 }
 function cardsFor(d,s){const emerg=TMP_EMERG||(s?s.emerg:d.emerg)||"hand";return d.tpl.filter(c=>!(s&&(s.off||[]).includes(c.id))&&!(c.safety&&emerg==="off")).map(c=>cardFor(d,c,s))}
-function sheets(d,s,ed){const cs=cardsFor(d,s),pages=[];for(let i=0;i<cs.length;i+=6)pages.push(cs.slice(i,i+6));
- return pages.map(p=>`<div class="lan-page">${p.map(c=>`<div class="lan-slot"><div class="lan-tab" aria-hidden="true"><span class="lan-hole"></span></div>${cardHTML(d,c,s,ed)}</div>`).join("")}</div>`).join("")}
+function sheets(d,s,ed){const all=cardsFor(d,s),pages=[];const gen=all.filter(c=>c.k==="list"),loc=all.filter(c=>c.k!=="list");for(let i=0;i<gen.length;i+=6)pages.push({big:false,c:gen.slice(i,i+6)});for(let i=0;i<loc.length;i+=4)pages.push({big:true,c:loc.slice(i,i+4)});
+ return pages.map(P=>{const p=P.c;return `<div class="lan-page${P.big?" big":""}">${p.map(c=>`<div class="lan-slot"><div class="lan-tab" aria-hidden="true"><span class="lan-hole"></span></div>${cardHTML(d,c,s,ed)}</div>`).join("")}</div>`}).join("")}
 
 /* ---------- the page ---------- */
 function page(V){
@@ -111,7 +111,7 @@ function edit(el){if(!EDITING())return;const d=data(),s=siteOf(d,SEL);const card
 }
 function print(d,s){
  const html=sheets(d,s,false),title=(s?s.name+" ":"")+"lanyard cards";const w=window.open("","_blank");if(!w){toast("Allow pop-ups to print.");return}
- w.document.write(`<!DOCTYPE html><html><head><title>${esc(title)}</title><link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet"><style>${PRINTCSS}</style></head><body>${html}<script>${FITJS};(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>{lanFit();setTimeout(()=>print(),300)})<\/script></body></html>`);w.document.close();w.focus()}
+ w.document.write(`<!DOCTYPE html><html><head><title>${esc(title)}</title><link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet"><style>${PRINTCSS}</style></head><body>${html}</body></html>`);w.document.close();w.focus();const fit=()=>{try{(new Function(FITJS+";lanFit(arguments[0])"))(w.document)}catch(e){}};fit();setTimeout(()=>{fit();w.print()},1200)}
 const PRINTCSS=`@page{size:letter;margin:0}body{margin:0;font-family:Nunito,Arial,sans-serif;color:#13201f}
 .lan-page{width:8.5in;height:11in;box-sizing:border-box;padding:.3in .55in;display:grid;grid-template-columns:repeat(2,2.95in);grid-template-rows:repeat(3,3.35in);column-gap:.4in;row-gap:.18in;justify-content:center;align-content:center;page-break-after:always;break-after:page}
 .lan-slot{position:relative;display:flex;flex-direction:column;align-items:center}
@@ -124,8 +124,11 @@ const PRINTCSS=`@page{size:letter;margin:0}body{margin:0;font-family:Nunito,Aria
 .lan-lines>div{position:relative;padding:2px 0 2px 12px;border-bottom:1px dotted #b9c3c2}.lan-lines>div:last-child{border-bottom:0}.lan-lines>div:before{content:"";position:absolute;left:2px;top:.6em;width:5px;height:5px;border-radius:50%;background:#13201f}
 .lan-row{display:flex;gap:5px;align-items:flex-end}.lan-lab{white-space:nowrap}.lan-lab:after{content:":"}
 .lan-val{flex:1;border-bottom:1px solid #13201f;min-height:1.1em;font-weight:800}
-.lan-sched .lan-srow{display:grid;grid-template-columns:.8in 1fr;gap:8px;align-items:end}`;
-const FITJS=`function lanFit(root){(root||document).querySelectorAll(".lan-card").forEach(c=>{let f=13;c.style.fontSize=f+"px";const body=c.querySelector(".lan-lines,.lan-fill,.lan-sched");const over=()=>{if(!body)return c.scrollHeight>c.clientHeight+1;const kids=[...body.children];const need=kids.reduce((a,k)=>a+k.offsetHeight,0);return need>body.clientHeight+1||c.scrollHeight>c.clientHeight+1};while(f>8&&over()){f-=.5;c.style.fontSize=f+"px"}})}`;
+.lan-sched .lan-srow{display:grid;grid-template-columns:.8in 1fr;gap:8px;align-items:end}
+.lan-page.big{grid-template-columns:repeat(2,3.65in);grid-template-rows:repeat(2,4.9in);column-gap:.35in;row-gap:.2in}
+.lan-page.big .lan-card{width:3.65in;height:4.45in;padding:.16in .2in}
+.lan-page.big .lan-sched .lan-srow{grid-template-columns:1in 1fr}`;
+const FITJS=`function lanFit(root){(root||document).querySelectorAll(".lan-card").forEach(c=>{let f=c.closest(".big")?17:13;c.style.fontSize=f+"px";const body=c.querySelector(".lan-lines,.lan-fill,.lan-sched");const over=()=>{if(!body)return c.scrollHeight>c.clientHeight+1;const kids=[...body.children];const need=kids.reduce((a,k)=>a+k.offsetHeight,0);return need>body.clientHeight+1||c.scrollHeight>c.clientHeight+1};while(f>8&&over()){f-=.5;c.style.fontSize=f+"px"}})}`;
 const HOWTO=`<section class="card lan-how noprint"><h3 class="lsec">How to print and put them together</h3><div class="lan-steps">${[
  ["Print",'<rect x="14" y="30" width="72" height="34" rx="6" fill="#e6f3fb" stroke="#13201f" stroke-width="4"/><rect x="26" y="10" width="48" height="22" fill="#fff" stroke="#13201f" stroke-width="4"/><rect x="26" y="56" width="48" height="30" fill="#fff" stroke="#13201f" stroke-width="4"/><path d="M34 66h32M34 74h22" stroke="#13201f" stroke-width="3"/>',"Print at actual size (100%, not Fit to page) on cardstock. Each page holds 6 cards."],
  ["Cut",'<rect x="20" y="24" width="44" height="52" fill="#fff" stroke="#13201f" stroke-width="4" stroke-dasharray="7 5"/><rect x="33" y="12" width="18" height="12" fill="#fff" stroke="#13201f" stroke-width="3" stroke-dasharray="5 4"/><circle cx="74" cy="70" r="8" fill="none" stroke="#ff5a5f" stroke-width="4"/><circle cx="84" cy="54" r="8" fill="none" stroke="#ff5a5f" stroke-width="4"/><path d="M70 62l16-28M78 62L62 36" stroke="#13201f" stroke-width="4" stroke-linecap="round"/>',"Cut around the outside edge of each card, keeping the tab on top."],
