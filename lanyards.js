@@ -42,14 +42,14 @@ function cardHTML(d,c,s,ed){
  if(c.k==="list")body=`<div class="lan-lines"${ce("lines")}>${(c.lines||[]).map(x=>`<div>${esc(x)}</div>`).join("")||"<div><br></div>"}</div>`;
  else if(c.k==="fill"){const vals=(s&&s.vals&&s.vals[c.id])||{};
   body=`<div class="lan-fill">${(c.fields||[]).map((lab,i)=>{const v=c.safety?"":(vals[lab]||"");const canVal=ed&&s&&!c.safety;
-   return `<div class="lan-row"><span class="lan-lab"${ed?` contenteditable="true" data-f="lab" data-i="${i}"`:""}>${esc(lab)}</span>:<span class="lan-val${v?"":" blank"}"${canVal?` contenteditable="true" data-v="${esc(lab)}"`:""}>${esc(v)}</span></div>`}).join("")}</div>`}
+   return `<div class="lan-row"><span class="lan-lab"${ed?` contenteditable="true" data-f="lab" data-i="${i}"`:""}>${esc(lab)}</span><span class="lan-val${v?"":" blank"}"${canVal?` contenteditable="true" data-v="${esc(lab)}"`:""}>${esc(v)}</span></div>`}).join("")}</div>`}
  else if(c.k==="sched"){const rows=(s&&s.sched)||[];const n=Math.max(c.rows||8,rows.length);let r="";for(let i=0;i<n;i++){const x=rows[i]||["",""];const cv=ed&&s;r+=`<div class="lan-srow"><span class="lan-val lan-time${x[0]?"":" blank"}"${cv?` contenteditable="true" data-s="${i}" data-c="0"`:""}>${esc(x[0])}</span><span class="lan-val${x[1]?"":" blank"}"${cv?` contenteditable="true" data-s="${i}" data-c="1"`:""}>${esc(x[1])}</span></div>`}
   body=`<div class="lan-sched"><div class="lan-srow lan-shead"><b>Time</b><b>Activity</b></div>${r}</div>`}
  return `<div class="lan-card${c.safety?" lan-safe":""}" data-card="${c.id}"><h3${ce("t")}>${esc(c.t)}</h3>${c.sub||ed?`<div class="lan-sub"${ce("sub")}>${esc(c.sub||"")}</div>`:""}${body}${ed&&s&&own?`<button type="button" class="lan-mini pe-free" data-act-lan="reset" data-id="${c.id}">Use the all-locations version again</button>`:""}</div>`;
 }
 function cardsFor(d,s){const emerg=TMP_EMERG||(s?s.emerg:d.emerg)||"hand";return d.tpl.filter(c=>!(s&&(s.off||[]).includes(c.id))&&!(c.safety&&emerg==="off")).map(c=>cardFor(d,c,s))}
 function sheets(d,s,ed){const cs=cardsFor(d,s),pages=[];for(let i=0;i<cs.length;i+=6)pages.push(cs.slice(i,i+6));
- return pages.map(p=>`<div class="lan-page${d.squares!==false?" sq":""}">${p.map((c,i)=>`<div class="lan-slot ${i%2?"r":"l"}">${cardHTML(d,c,s,ed)}${d.squares!==false?`<span class="lan-sq" aria-hidden="true"></span>`:""}</div>`).join("")}</div>`).join("")}
+ return pages.map(p=>`<div class="lan-page">${p.map(c=>`<div class="lan-slot"><div class="lan-tab" aria-hidden="true"><span class="lan-hole"></span></div>${cardHTML(d,c,s,ed)}</div>`).join("")}</div>`).join("")}
 
 /* ---------- the page ---------- */
 function page(V){
@@ -66,11 +66,12 @@ function page(V){
    ${s?`<div><b>This location</b><div class="row"><span class="lan-name" contenteditable="true" data-lan-name="1">${esc(s.name)}</span><button type="button" class="btn ghost" data-lan="del">${DELQ===s.id?"Tap again to delete":"Delete location"}</button></div>
     <div class="row lan-offs">${d.tpl.filter(c=>!c.safety).map(c=>{const on=!(s.off||[]).includes(c.id);return `<button type="button" class="btn ${on?"":"ghost"}" data-lan="card" data-v="${c.id}" aria-pressed="${on}">${on?"Printing":"Not printing"}: ${esc(cardFor(d,c,s).t)}</button>`}).join("")}</div></div>`:""}
    <div><b>Add a location</b><div class="row"><input class="lan-in" data-lan-new placeholder="Location name, like Lake Elementary"><button type="button" class="btn" data-lan="add">Add</button></div></div>
-   <div class="row"><button type="button" class="btn ghost" data-lan="squares">${d.squares!==false?"Hide":"Show"} the picture squares</button></div>
    <p class="note">Tap any words on a card to change them, then tap off to save. On list cards, each line is one bullet.${s?" Fill-in answers and the schedule always save for this location only.":""}</p></div>`:`<p class="note">To change cards or fill in a location, turn on edit mode (Admin).</p>`}
  </section>
+ ${HOWTO}
  <div class="lan-sheets pe-free">${sheets(d,s,ed)}</div>`;
  wire(V);
+ fitAll(V);
 }
 let DELQ="";
 function wire(V){
@@ -90,7 +91,6 @@ function act(a,v){const d=data(),s=siteOf(d,SEL);
  if(a==="add"){const i=document.querySelector("[data-lan-new]"),n=i&&i.value.trim();if(!n){toast("Type the location's name first.");return}const id=uid();d.sites.push({id,name:n,vals:{mysite:{Site:n}},sched:[],over:{},off:[],emerg:"hand"});SEL=id;lset("lansite",id);save(d,n+" added.");return redraw()}
  if(a==="del"&&s){if(DELQ!==s.id){DELQ=s.id;return redraw()}d.sites=d.sites.filter(x=>x.id!==s.id);DELQ="";SEL="";lset("lansite","");save(d,"Location deleted.");return redraw()}
  if(a==="card"&&s){s.off=s.off||[];s.off=s.off.includes(v)?s.off.filter(x=>x!==v):s.off.concat(v);save(d);return redraw()}
- if(a==="squares"){d.squares=d.squares===false;save(d);return redraw()}
 }
 function edit(el){if(!EDITING())return;const d=data(),s=siteOf(d,SEL);const cardEl=el.closest("[data-card]");if(!cardEl)return;const id=cardEl.dataset.card,base=d.tpl.find(c=>c.id===id);if(!base)return;
  const txt=el.innerText.replace(/ /g," ").trim();
@@ -111,21 +111,30 @@ function edit(el){if(!EDITING())return;const d=data(),s=siteOf(d,SEL);const card
 }
 function print(d,s){
  const html=sheets(d,s,false),title=(s?s.name+" ":"")+"lanyard cards";const w=window.open("","_blank");if(!w){toast("Allow pop-ups to print.");return}
- w.document.write(`<!DOCTYPE html><html><head><title>${esc(title)}</title><link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet"><style>${PRINTCSS}</style></head><body>${html}</body></html>`);w.document.close();w.focus();setTimeout(()=>w.print(),700)}
+ w.document.write(`<!DOCTYPE html><html><head><title>${esc(title)}</title><link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet"><style>${PRINTCSS}</style></head><body>${html}<script>${FITJS};(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>{lanFit();setTimeout(()=>print(),300)})<\/script></body></html>`);w.document.close();w.focus()}
 const PRINTCSS=`@page{size:letter;margin:0}body{margin:0;font-family:Nunito,Arial,sans-serif;color:#13201f}
-.lan-page{width:8.5in;height:11in;box-sizing:border-box;padding:.35in .45in;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr);gap:.3in .1in;page-break-after:always;break-after:page}
-.lan-slot{position:relative;display:flex;align-items:stretch}
-.lan-card{flex:1;border:5px solid #13201f;padding:.14in .16in;box-sizing:border-box;overflow:hidden;font-size:10.5px;line-height:1.3}
-.lan-card h3{font-family:Nunito,Arial,sans-serif;font-weight:900;font-size:17px;text-align:center;margin:0}
-.lan-sub{text-align:center;color:#2f6fb3;font-weight:900;font-size:9.5px;letter-spacing:.12em;margin:2px 0 6px}
-.lan-lines div{position:relative;padding-left:10px;margin:1px 0}.lan-lines div:before{content:"•";position:absolute;left:0}
-.lan-row{display:flex;gap:4px;margin:7px 0;align-items:flex-end}.lan-lab{white-space:nowrap}
-.lan-val{flex:1;border-bottom:1px solid #13201f;min-height:13px;font-weight:800}
-.lan-sched .lan-srow{display:grid;grid-template-columns:.9in 1fr;gap:8px;margin:6px 0}.lan-shead{margin-bottom:2px}
-.lan-sq{position:absolute;width:.85in;height:.85in;border:4px solid #13201f;top:-.08in;background:#fff}
-.lan-slot.l .lan-sq{left:-.45in}.lan-slot.r .lan-sq{right:-.45in;top:auto;bottom:-.08in}
-.lan-slot.l{padding-left:.42in}.lan-slot.r{padding-right:.42in}`;
+.lan-page{width:8.5in;height:11in;box-sizing:border-box;padding:.3in .55in;display:grid;grid-template-columns:repeat(2,2.95in);grid-template-rows:repeat(3,3.35in);column-gap:.4in;row-gap:.18in;justify-content:center;align-content:center;page-break-after:always;break-after:page}
+.lan-slot{position:relative;display:flex;flex-direction:column;align-items:center}
+.lan-tab{width:.9in;height:.42in;border:3px solid #13201f;border-bottom:0;border-radius:.16in .16in 0 0;background:#fff;display:grid;place-items:center;box-sizing:border-box;margin-bottom:-3px;position:relative;z-index:1}
+.lan-hole{width:.2in;height:.2in;border:2px dashed #13201f;border-radius:50%;box-sizing:border-box}
+.lan-card{width:2.95in;height:2.95in;border:4px solid #13201f;padding:.12in .15in;box-sizing:border-box;overflow:hidden;font-size:11px;line-height:1.25;display:flex;flex-direction:column;background:#fff}
+.lan-card h3{font-family:Nunito,Arial,sans-serif;font-weight:900;font-size:1.55em;text-align:center;margin:0;line-height:1.1}
+.lan-sub{text-align:center;color:#2f6fb3;font-weight:900;font-size:.82em;letter-spacing:.12em;margin:2px 0 4px}
+.lan-lines,.lan-fill,.lan-sched{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;min-height:0}
+.lan-lines>div{position:relative;padding:2px 0 2px 12px;border-bottom:1px dotted #b9c3c2}.lan-lines>div:last-child{border-bottom:0}.lan-lines>div:before{content:"";position:absolute;left:2px;top:.6em;width:5px;height:5px;border-radius:50%;background:#13201f}
+.lan-row{display:flex;gap:5px;align-items:flex-end}.lan-lab{white-space:nowrap}.lan-lab:after{content:":"}
+.lan-val{flex:1;border-bottom:1px solid #13201f;min-height:1.1em;font-weight:800}
+.lan-sched .lan-srow{display:grid;grid-template-columns:.8in 1fr;gap:8px;align-items:end}`;
+const FITJS=`function lanFit(root){(root||document).querySelectorAll(".lan-card").forEach(c=>{let f=13;c.style.fontSize=f+"px";const body=c.querySelector(".lan-lines,.lan-fill,.lan-sched");const over=()=>{if(!body)return c.scrollHeight>c.clientHeight+1;const kids=[...body.children];const need=kids.reduce((a,k)=>a+k.offsetHeight,0);return need>body.clientHeight+1||c.scrollHeight>c.clientHeight+1};while(f>8&&over()){f-=.5;c.style.fontSize=f+"px"}})}`;
+const HOWTO=`<section class="card lan-how noprint"><h3 class="lsec">How to print and put them together</h3><div class="lan-steps">${[
+ ["Print",'<rect x="14" y="30" width="72" height="34" rx="6" fill="#e6f3fb" stroke="#13201f" stroke-width="4"/><rect x="26" y="10" width="48" height="22" fill="#fff" stroke="#13201f" stroke-width="4"/><rect x="26" y="56" width="48" height="30" fill="#fff" stroke="#13201f" stroke-width="4"/><path d="M34 66h32M34 74h22" stroke="#13201f" stroke-width="3"/>',"Print at actual size (100%, not Fit to page) on cardstock. Each page holds 6 cards."],
+ ["Cut",'<rect x="20" y="24" width="44" height="52" fill="#fff" stroke="#13201f" stroke-width="4" stroke-dasharray="7 5"/><rect x="33" y="12" width="18" height="12" fill="#fff" stroke="#13201f" stroke-width="3" stroke-dasharray="5 4"/><circle cx="74" cy="70" r="8" fill="none" stroke="#ff5a5f" stroke-width="4"/><circle cx="84" cy="54" r="8" fill="none" stroke="#ff5a5f" stroke-width="4"/><path d="M70 62l16-28M78 62L62 36" stroke="#13201f" stroke-width="4" stroke-linecap="round"/>',"Cut around the outside edge of each card, keeping the tab on top."],
+ ["Laminate",'<rect x="16" y="14" width="68" height="72" rx="8" fill="#bfe6ff" fill-opacity=".6" stroke="#4b8bff" stroke-width="4"/><rect x="28" y="30" width="44" height="46" fill="#fff" stroke="#13201f" stroke-width="4"/><rect x="41" y="20" width="18" height="10" fill="#fff" stroke="#13201f" stroke-width="3"/>',"Laminate, then trim with a thin clear edge left around each card and tab."],
+ ["Punch",'<rect x="30" y="38" width="40" height="48" fill="#fff" stroke="#13201f" stroke-width="4"/><rect x="40" y="22" width="20" height="16" fill="#fff" stroke="#13201f" stroke-width="4"/><circle cx="50" cy="30" r="4" fill="#13201f"/><path d="M50 4v14" stroke="#ff5a5f" stroke-width="4" stroke-linecap="round"/><path d="M44 12l6 6 6-6" fill="none" stroke="#ff5a5f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',"Punch a hole in the circle on each tab. The tabs all sit in the same spot, so the cards line up."],
+ ["Ring",'<circle cx="50" cy="22" r="13" fill="none" stroke="#9aa5a4" stroke-width="5"/><rect x="26" y="34" width="48" height="52" fill="#ffd23f" stroke="#13201f" stroke-width="4"/><rect x="30" y="30" width="48" height="52" fill="#fff" stroke="#13201f" stroke-width="4"/><path d="M38 48h32M38 58h32M38 68h22" stroke="#13201f" stroke-width="3"/>',"Put the cards in order on a 1-inch binder ring and clip it to the lanyard."]
+].map(([t,svg,d],i)=>`<div class="lan-step"><svg viewBox="0 0 100 96" aria-hidden="true">${svg}</svg><b>${i+1}. ${t}</b><p>${d}</p></div>`).join("")}</div><p class="note">Fill in the Emergency card by hand at the site before laminating, or use a dry-erase marker after.</p></section>`;
+function fitAll(V){try{(new Function(FITJS+";lanFit(arguments[0])"))(V)}catch(e){}}
 window.YCH_LAN={page,redraw};
-{const st=document.createElement("style");st.textContent=PRINTCSS.replace(/@page\{[^}]*\}body\{[^}]*\}/,"").replace(/(^|\})\s*([^{}]+)\{/g,(m,a,sel)=>a+sel.split(",").map(x=>".lan-sheets "+x.trim()).join(",")+"{")+`.lan-sheets{overflow-x:auto;padding:6px 0 30px}.lan-sheets .lan-page{background:#fff;margin:0 auto 24px;box-shadow:0 4px 18px #0002;font-family:Nunito,Arial,sans-serif;color:#13201f}.lan-sheets [contenteditable]{outline:2px dashed #ff4fa366;outline-offset:2px;border-radius:3px;cursor:text}.lan-sheets [contenteditable]:focus{outline:3px solid #ffd60a}.lan-sheets .lan-val.blank[contenteditable]:empty:before{content:"tap to fill";opacity:.35;font-weight:600}.lan-mini{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);font:800 11px Nunito,sans-serif;border:2px solid #13201f;border-radius:8px;background:#fff7c2;padding:3px 8px;cursor:pointer}.lan-sheets .lan-card{position:relative}.lan-sheets .lan-safe{background:repeating-linear-gradient(45deg,#fff 0 12px,#fff8e6 12px 24px)}`;document.head.appendChild(st)}
+{const st=document.createElement("style");st.textContent=PRINTCSS.replace(/@page\{[^}]*\}body\{[^}]*\}/,"").replace(/(^|\})\s*([^{}]+)\{/g,(m,a,sel)=>a+sel.split(",").map(x=>".lan-sheets "+x.trim()).join(",")+"{")+`.lan-sheets{overflow-x:auto;padding:6px 0 30px}.lan-sheets .lan-page{background:#fff;margin:0 auto 24px;box-shadow:0 4px 18px #0002;font-family:Nunito,Arial,sans-serif;color:#13201f}.lan-sheets [contenteditable]{outline:2px dashed #ff4fa366;outline-offset:2px;border-radius:3px;cursor:text}.lan-sheets [contenteditable]:focus{outline:3px solid #ffd60a}.lan-sheets .lan-val.blank[contenteditable]:empty:before{content:"tap to fill";opacity:.35;font-weight:600}.lan-mini{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);font:800 11px Nunito,sans-serif;border:2px solid #13201f;border-radius:8px;background:#fff7c2;padding:3px 8px;cursor:pointer}.lan-sheets .lan-card{position:relative}.lan-how .lan-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.lan-step{border:2px solid #13201f;border-radius:14px;padding:10px;background:#fff;text-align:center}.lan-step svg{width:80px;height:78px}.lan-step b{display:block;font-size:16px}.lan-step p{margin:4px 0 0;font-weight:700;font-size:13px;line-height:1.35}.lan-sheets .lan-safe{background:repeating-linear-gradient(45deg,#fff 0 12px,#fff8e6 12px 24px)}`;document.head.appendChild(st)}
 let was=EDITING();new MutationObserver(()=>{const n=EDITING();if(n!==was){was=n;redraw()}}).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
 })();
