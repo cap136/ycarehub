@@ -496,7 +496,8 @@ function designColors(){const cs=getComputedStyle(document.documentElement);retu
 function setDesignColor(k,v){snap();S.design[k]=v;applyDesign();commit()}
 function setMeta(kind,n,key,val){if(!ADMIN)return;S[kind]=S[kind]||{};const cur=(S[kind][n]||{})[key]||"";if(cur===(val||""))return;snap();const o=S[kind][n]=S[kind][n]||{};if(val)o[key]=val;else delete o[key];if(!Object.keys(o).length)delete S[kind][n];commit(false)}
 function bindText(bind,val){if(!ADMIN)return;const [kind,n,key]=String(bind).split(":");val=(val||"").trim();snap();
- if(kind==="tn"||kind==="pn"){const box=kind==="tn"?"themes":"plans";S[box]=S[box]||{};const o=S[box][n]=S[box][n]||{};if(val)o.name=val;else delete o.name;if(!Object.keys(o).length)delete S[box][n]}
+ if(kind==="pf"||kind==="tf"){const box=kind==="pf"?"plans":"themes";S[box]=S[box]||{};const o=S[box][n]=S[box][n]||{};if(val&&!/^(Add a subtitle|Add a short description|Lesson plan)$/.test(val))o[key]=val;else delete o[key];if(!Object.keys(o).length)delete S[box][n]}
+ else if(kind==="tn"||kind==="pn"){const box=kind==="tn"?"themes":"plans";S[box]=S[box]||{};const o=S[box][n]=S[box][n]||{};if(val)o.name=val;else delete o.name;if(!Object.keys(o).length)delete S[box][n]}
  else{let obj=null;(window.PE||[]).forEach(u=>{if(kind==="u"&&String(u.n)===n)obj=u;if(kind==="l")(u.lessons||[]).forEach(l=>{if(String(l.n)===n)obj=l})});if(!obj)return;
   const orig=(obj.__o&&obj.__o[key]!=null)?obj.__o[key]:obj[key];S.text=S.text||{};if(!val||val===orig)delete S.text[orig];else S.text[orig]=val}
  commit(true)}

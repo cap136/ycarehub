@@ -109,6 +109,7 @@ details.howto.mini{margin:6px 0 12px;padding:4px 12px;font-size:15px}details.how
 .selpick{margin:10px 0 0}.selpick label{display:grid;gap:4px}.selpick select{font:700 14px Nunito,system-ui,sans-serif;padding:8px;border:2px solid #13201f;border-radius:10px;max-width:100%}
 .qa-list{display:grid;gap:4px}.qa-it{display:flex;gap:10px;align-items:flex-start;font-weight:700;padding:6px 8px;border-radius:10px;cursor:pointer}.qa-it:hover{background:#f3eef7}.qa-it input{width:20px;height:20px;margin-top:1px;flex:none;accent-color:var(--teal,#8b238f)}.qa-it input:checked+span{opacity:.7}
 .inv-t td:first-child{min-width:180px}.inv-t td:last-child{font-size:13px}.inv-need{background:#fff2a8!important;color:#13201f!important}.inv-low{background:#ffd5d5!important;color:#8a1010!important}.inv-safe{display:block;font-size:12.5px;opacity:.8;font-weight:700}
+.no-paths .svbtn,.no-paths .sv,.no-paths [data-paths]{display:none!important}
 .stdchips .chip{margin:0 4px 4px 0;display:inline-block}
 [data-bind]{white-space:pre-line}
 .tline .ttag{font-size:13px}.ttag-day{background:#ffd60a!important;color:#13201f!important}.ttag-week{background:#4b8bff!important;color:#fff!important}.ttag-idea{background:#a3cb38!important;color:#13201f!important}
@@ -278,8 +279,8 @@ button.lk{font:inherit;color:inherit;text-align:left;cursor:pointer}
 <nav class="crumbs" id="crumbs"></nav>
 <div id="view"></div>
 <div class="modal" id="wel" role="dialog" aria-modal="true" aria-labelledby="welh"><div class="mbox"><h2 id="welh">Welcome to ycarehub</h2>
-<p class="lede" style="margin:6px 0 10px">Games and printables for every PATHS lesson. Here is all you need to start:</p>
-<ol style="font-weight:800;margin:0 0 12px;padding-left:22px"><li>Pick a <b>theme</b>, then a <b>lesson plan</b>.</li><li>Each lesson page has games, warm-ups, things to print and your slides.</li><li>Open a game on the big screen. The box beside it tells students how to answer.</li></ol>
+<p class="lede" style="margin:6px 0 10px">Themes, lesson plans, materials and site requirements for Y Care. Here is all you need to start:</p>
+<ol style="font-weight:800;margin:0 0 12px;padding-left:22px"><li>Pick a <b>theme</b>, then a <b>lesson plan</b>.</li><li>Each lesson plan has a goal, Ohio standards, materials and steps.</li><li>Check the Requirements and Lanyard cards tabs at the top for site rules.</li></ol>
 <p class="note" style="margin:0 0 12px">Nothing to sign up for. Your settings stay on this device. The Help button is always at the top.</p>
 <div class="row"><button class="btn" data-act="weltour">Show me around (1 minute)</button><button class="btn ghost" data-act="weloff">I'll look around on my own</button></div></div></div>
 <div class="modal" id="adm" role="dialog" aria-modal="true" aria-labelledby="adh"><div class="mbox"><h2 id="adh">Adapt</h2><p class="lede" style="margin:0">Change how the games look and work. Settings stay on this device.</p><div id="adbody"></div><div class="row"><button class="btn" data-act="adclose">Done</button></div></div></div>
@@ -472,24 +473,24 @@ let cur=null; // current game state
 
 /* ---------- views ---------- */
 function crumbs(l,g){
- const u=l&&(l.u||l);const atHome=!(location.hash||"").slice(1);$("#crumbs").innerHTML=(atHome?"":`<button data-go="" class="homeb" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home</button>`)+(!l?"":`${l.u?`<button data-go="u${u.n}">${esc(themeName(u))}</button>`:""}${g?`<button data-go="l${l.n}">${esc(planName(l))}: ${esc(l.t)}</button>`:""}`)+(g&&g.ty!=="sheet"&&g.ty!=="cards"&&g.ty!=="res"?`<details class="pmenu"><summary>Print</summary><div><button data-go="l${l.n}-cards-${g.id}">Answer cards for this activity</button><button data-go="l${l.n}-sheet-${g.id}">Make it a worksheet</button></div></details>`:"")+`${SHOW_ADAPT?`<button class="adapt" data-act="adopen">Adapt${AD.edit?": picture mode on":""}</button>`:""}${(()=>{const u0=PE.find(x=>x.n===TOP_THEME);return u0?`<button class="reqb" data-go="u${u0.n}">${esc(themeName(u0))}</button>`:""})()}<button class="${PE.find(x=>x.n===TOP_THEME)?"reqb2":"reqb"}" data-go="lanyards">Lanyard cards</button><button class="reqb2" data-go="req">Requirements</button><button class="helpb" data-go="help">Help</button>`;
+ const u=l&&(l.u||l);const atHome=!(location.hash||"").slice(1);$("#crumbs").innerHTML=(atHome?"":`<button data-go="" class="homeb" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home</button>`)+(!l?"":`${l.u?`<button data-go="u${u.n}">${esc(themeName(u))}</button>`:""}${g?`<button data-go="l${l.n}">${esc(planName(l))}: ${esc(CLEAR_PATHS?planTitle(l):l.t)}</button>`:""}`)+(g&&g.ty!=="sheet"&&g.ty!=="cards"&&g.ty!=="res"?`<details class="pmenu"><summary>Print</summary><div><button data-go="l${l.n}-cards-${g.id}">Answer cards for this activity</button><button data-go="l${l.n}-sheet-${g.id}">Make it a worksheet</button></div></details>`:"")+`${SHOW_ADAPT?`<button class="adapt" data-act="adopen">Adapt${AD.edit?": picture mode on":""}</button>`:""}${(()=>{const u0=PE.find(x=>x.n===TOP_THEME);return u0?`<button class="reqb" data-go="u${u0.n}">${esc(themeName(u0))}</button>`:""})()}<button class="${PE.find(x=>x.n===TOP_THEME)?"reqb2":"reqb"}" data-go="lanyards">Lanyard cards</button><button class="reqb2" data-go="req">Requirements</button><button class="helpb" data-go="help">Help</button>`;
 }
 function startHere(){if(store.get("hidestart",false))return `<p class="noprint" style="margin:10px 0 0"><button class="starthide" data-act="showstart">Show "Start here"</button></p>`;
  return `<section class="start noprint" aria-label="Start here"><h2>Start here</h2><p>New to ycarehub? Pick what you want to do today.</p>
  <div class="sgrid">
-  <div class="scard"><h3>Teach a lesson</h3><ol><li>Pick a theme below.</li><li>Pick a lesson plan.</li><li>Go top to bottom: a warm-up, a game, a closing.</li></ol><button class="btn" data-act="tour">Show me how</button></div>
+  ${CLEAR_PATHS?`<div class="scard"><h3>Plan a theme</h3><ol><li>Pick a theme below.</li><li>Open a lesson plan card.</li><li>Fill in the goal, standards, materials and steps.</li></ol><button class="btn" data-go="u1">Open Art supplies</button></div><div class="scard"><h3>Find materials</h3><p>Every theme has a Materials tab from the School-Age Master Inventory, with ages and safety notes.</p><button class="btn" data-go="u1-mat">See art materials</button></div><div class="scard"><h3>Site rules and cards</h3><p>Licensing, Step Up To Quality and SEL codes, plus lanyard cards for every location.</p><button class="btn" data-go="req">Open requirements</button></div>`:`<div class="scard"><h3>Teach a lesson</h3><ol><li>Pick a theme below.</li><li>Pick a lesson plan.</li><li>Go top to bottom: a warm-up, a game, a closing.</li></ol><button class="btn" data-act="tour">Show me how</button></div>
   <div class="scard"><h3>Play one game</h3><p>Open a lesson and tap a game. Put it on the big screen. Read it, the class answers, then tap the answer.</p><button class="btn" data-go="l1-goodrule">Try a sample game</button></div>
-  <div class="scard"><h3>Print something</h3><p>Every lesson has a worksheet with an answer key, plus cue and answer cards to laminate.</p><button class="btn" data-go="cards">Open the card library</button></div>
+  <div class="scard"><h3>Print something</h3><p>Every lesson has a worksheet with an answer key, plus cue and answer cards to laminate.</p><button class="btn" data-go="cards">Open the card library</button></div>`}
  </div>
- <details class="howto"><summary>What do the words on this site mean?</summary><ul>
+ ${CLEAR_PATHS?"":`<details class="howto"><summary>What do the words on this site mean?</summary><ul>
   <li><b>Game:</b> a sort (tap the group it goes in) or a pick-the-answer question. Works on a big screen or a tablet.</li>
   <li><b>Stand or Sit:</b> a whole-class game. Stand for one answer, sit for the other.</li>
   <li><b>How students answer:</b> say it, hold up a card, thumbs, fingers, move to a corner and more. Only ways that fit the game are offered.</li>
-  <li><b>Cue cards</b> show the question. <b>Answer cards</b> (response cards) are what students hold up.</li></ul></details>
+  <li><b>Cue cards</b> show the question. <b>Answer cards</b> (response cards) are what students hold up.</li></ul></details>`}
  <button class="starthide" data-act="hidestart">Hide "Start here"</button></section>`}
 function home(){
  crumbs();
- V().innerHTML=startHere()+`<p class="noprint row" style="margin:6px 0 0;gap:8px;flex-wrap:wrap"><button class="btn alt" data-go="req">Y Care requirements: licensing, Step Up To Quality and SEL codes</button><button class="btn alt" data-go="lanyards">Lanyard cards for each site</button></p><h2 class="lsec" style="margin-top:6px">Pick a theme</h2><div class="grid">${PE.filter(u=>u.n!==TOP_THEME).map(u=>{const n=u.lessons.reduce((a,l)=>a+l.g.length+2,0);const T=UT[u.n]||UT[1];return `<button data-go="u${u.n}" class="tile utile" style="background:${T.bg};color:#13201f;padding-right:96px"><span aria-hidden="true" style="position:absolute;right:10px;top:12px;width:76px">${T.art}</span><span class="num" style="background:${UC(u)}">${u.n}</span><b class="tname" data-bind="tn:${u.n}">${esc(themeName(u))}</b><h3 data-bind="u:${u.n}:t">${esc(u.t)}</h3><p data-bind="u:${u.n}:d">${esc(u.d)}</p><span class="stars">${THM(u).tag?`<span class="chip ttag ttag-${THM(u).tag}">${tagName(THM(u).tag)}</span>`:""}<span class="chip">${THM(u).when?esc(THM(u).when)+" · ":""}${u.lessons.length} lesson plans</span>${areaOf(u)?`<span class="chip">${invFor(areaOf(u)).length} materials</span>`:""}</span></button>`}).join("")}</div>`;
+ V().innerHTML=startHere()+`<p class="noprint row" style="margin:6px 0 0;gap:8px;flex-wrap:wrap"><button class="btn alt" data-go="req">Y Care requirements: licensing, Step Up To Quality and SEL codes</button><button class="btn alt" data-go="lanyards">Lanyard cards for each site</button></p><h2 class="lsec" style="margin-top:6px">Pick a theme</h2><div class="grid">${PE.filter(u=>u.n!==TOP_THEME).map(u=>{const n=u.lessons.reduce((a,l)=>a+l.g.length+2,0);const T=UT[u.n]||UT[1];return `<button data-go="u${u.n}" class="tile utile" style="background:${T.bg};color:#13201f;padding-right:96px"><span aria-hidden="true" style="position:absolute;right:10px;top:12px;width:76px">${T.art}</span><span class="num" style="background:${UC(u)}">${u.n}</span><b class="tname" data-bind="tn:${u.n}">${esc(themeName(u))}</b>${CLEAR_PATHS?(THM(u).sub?`<h3 data-bind="tf:${u.n}:sub">${esc(THM(u).sub)}</h3>`:"")+(THM(u).desc?`<p data-bind="tf:${u.n}:desc">${esc(THM(u).desc)}</p>`:""):`<h3 data-bind="u:${u.n}:t">${esc(u.t)}</h3><p data-bind="u:${u.n}:d">${esc(u.d)}</p>`}<span class="stars">${THM(u).tag?`<span class="chip ttag ttag-${THM(u).tag}">${tagName(THM(u).tag)}</span>`:""}<span class="chip">${THM(u).when?esc(THM(u).when)+" · ":""}${u.lessons.length} lesson plans</span>${areaOf(u)?`<span class="chip">${invFor(areaOf(u)).length} materials</span>`:""}</span></button>`}).join("")}</div>`;
 }
 /* ---------- unit opening pages ----------
    Each unit has its own look (UT) and a menu: Lessons, Slides, Games, Print,
@@ -516,6 +517,9 @@ const PLN=l=>((YS().plans||{})[l.n])||{};
 const EDITING=()=>document.documentElement.classList.contains("pe-on");
 const TAGS=[["","No tag"],["day","Theme day"],["week","Theme week"],["idea","Idea"]];
 const tagName=k=>(TAGS.find(t=>t[0]===k&&k)||[,""])[1];
+/* PATHS content is cleared: themes keep their lesson plan cards, each plan starts as a blank template */
+const CLEAR_PATHS=true;if(CLEAR_PATHS)document.documentElement.classList.add("no-paths");
+const planTitle=l=>PLN(l).title||"Lesson plan";
 /* this theme lives in the top bar instead of the Home grid */
 const TOP_THEME=10;
 const THEME_NAMES={1:"Art supplies",2:"Manipulative materials and equipment",3:"Blocks",4:"Science-nature materials",5:"Language arts materials and equipment",6:"Pretend or dramatic play materials",7:"Music equipment",8:"Transportation materials and equipment",9:"Sports and gross motor equipment",10:"School Days Out"};
@@ -574,11 +578,11 @@ function matPicker(l){const a=areaOf(l.u),R=INVR();if(!R.length)return "";const 
  return `<div class="selpick pe-free"><label><b>Add materials from the inventory</b><select data-matpick="${l.n}"><option value="">Pick an item...</option>${areas.map(x=>`<optgroup label="${esc(x)}${x===a?" (this theme)":""}">${R.filter(y=>y.a===x).map(y=>`<option value="${esc(y.i)}">${esc(y.i)}</option>`).join("")}</optgroup>`).join("")}</select></label></div>`}
 function lessonCard(u,l,i){const T=UT[u.n]||UT[1],c=T.pal[i%T.pal.length],r=((i*37)%7-3)*.8,s=l.g.filter(g=>best[l.n+'-'+g.id]!==undefined).length;
  const face=T.look==="faces"?`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="${c}" stroke="#13201f" stroke-width="5"/><circle cx="36" cy="40" r="5" fill="#13201f"/><circle cx="64" cy="40" r="5" fill="#13201f"/><path d="${FACE[i%FACE.length]}" transform="translate(0 20)" fill="none" stroke="#13201f" stroke-width="5" stroke-linecap="round"/></svg>`:"";
- return `<button class="lk" data-go="l${l.n}" style="--c:${c};--r:${r}deg;animation-delay:${i*.05}s">${face}<span class="n" data-pe-o="${T.look==="notebook"?l.n:"Lesson "+l.n}" data-bind="pn:${l.n}">${PLN(l).name?esc(PLN(l).name):T.look==="notebook"?i+1:"Plan "+(i+1)}</span><h4 data-bind="l:${l.n}:t">${esc(l.t)}</h4><p data-bind="l:${l.n}:q">${esc(l.q)}</p><div class="meta">${PLN(l).time?esc(PLN(l).time)+" · ":""}${s} of ${l.g.length} played</div></button>`}
+ return `<button class="lk" data-go="l${l.n}" style="--c:${c};--r:${r}deg;animation-delay:${i*.05}s">${face}<span class="n" data-pe-o="${T.look==="notebook"?l.n:"Lesson "+l.n}" data-bind="pn:${l.n}">${PLN(l).name?esc(PLN(l).name):T.look==="notebook"?i+1:"Plan "+(i+1)}</span>${CLEAR_PATHS?`<h4 data-bind="pf:${l.n}:title">${esc(planTitle(l))}</h4><p>${esc(PLN(l).goal||"")}</p><div class="meta">${esc(PLN(l).time||"")}</div>`:`<h4 data-bind="l:${l.n}:t">${esc(l.t)}</h4><p data-bind="l:${l.n}:q">${esc(l.q)}</p><div class="meta">${PLN(l).time?esc(PLN(l).time)+" · ":""}${s} of ${l.g.length} played</div>`}</button>`}
 function unit(u,view){
  crumbs(u);const T=UT[u.n]||UT[1],v=view||"",dk=DECKS[u.n];
- const menu=`<nav class="umenu noprint" aria-label="Unit ${u.n} menu">${UVIEWS.map(([k,t])=>`<button data-go="u${u.n}${k?"-"+k:""}"${k===v?' class="on" aria-current="page"':""}>${t}</button>`).join("")}</nav>`;
- const cover=`<section class="ucover" style="background:${T.bg}"><div class="unum${themeName(u).length>14?" long":""}" data-pe-o="Unit ${u.n}" data-bind="tn:${u.n}">${esc(themeName(u))}</div><h2 data-bind="u:${u.n}:t">${esc(u.t)}</h2><p data-bind="u:${u.n}:d">${esc(u.d)}</p><p class="tline" style="font-weight:700;opacity:.85" data-pe-o="Lessons ${u.lessons[0].n} to ${u.lessons[u.lessons.length-1].n}">${themeLine(u)}</p><span class="art" aria-hidden="true">${T.art}</span></section>`+themeBox(u);
+ const menu=`<nav class="umenu noprint" aria-label="Theme menu">${UVIEWS.filter(([k])=>!CLEAR_PATHS||k===""||k==="mat").map(([k,t])=>`<button data-go="u${u.n}${k?"-"+k:""}"${k===v?' class="on" aria-current="page"':""}>${t}</button>`).join("")}</nav>`;
+ const cover=`<section class="ucover" style="background:${T.bg}"><div class="unum${themeName(u).length>14?" long":""}" data-pe-o="Unit ${u.n}" data-bind="tn:${u.n}">${esc(themeName(u))}</div>${CLEAR_PATHS?((THM(u).sub||EDITING())?`<h2 data-bind="tf:${u.n}:sub">${esc(THM(u).sub||"Add a subtitle")}</h2>`:"")+((THM(u).desc||EDITING())?`<p data-bind="tf:${u.n}:desc">${esc(THM(u).desc||"Add a short description")}</p>`:""):`<h2 data-bind="u:${u.n}:t">${esc(u.t)}</h2><p data-bind="u:${u.n}:d">${esc(u.d)}</p>`}<p class="tline" style="font-weight:700;opacity:.85" data-pe-o="Lessons ${u.lessons[0].n} to ${u.lessons[u.lessons.length-1].n}">${themeLine(u)}</p><span class="art" aria-hidden="true">${T.art}</span></section>`+themeBox(u);
  let body="";
  if(!v)body=`<div class="L-${T.look}">${u.lessons.map((l,i)=>lessonCard(u,l,i)).join("")}</div>`;
  else if(v==="mat")body=matView(u);
@@ -589,14 +593,22 @@ function unit(u,view){
  else if(v==="books"){const rows=u.lessons.map(l=>{const R=RES[l.n]||{},bk=(R.books||[]).map(b=>`<div class="urow"><b>${esc(b[0])}${b[1]?" by "+esc(b[1]):""}</b>${b[2]?`<a class="lnk" href="${YT(b[2])}" target="_blank" rel="noopener">Read-aloud video</a>`:`<span class="chip">Book</span>`}</div>`),lk=(R.links||[]).map(k=>`<div class="urow"><b>${esc(k[0])}</b><a class="lnk" href="${k[1]}" target="_blank" rel="noopener">Open</a></div>`);return bk.length||lk.length?`<h3>${esc(planName(l))}: ${esc(l.t)}</h3><div class="ulist">${bk.join("")}${lk.join("")}</div>`:""}).join("");
   body=rows||`<p class="lede">No books or videos are linked for this unit yet. Add them in data/resources.js.</p>`}
  else if(v==="plan")body=`<p class="lede">Opens your Lesson Planner with the lesson ready to add to a plan, with its games, worksheet, cards and slides attached.</p><div class="ulist">${u.lessons.map(l=>`<div class="urow"><b>${esc(planName(l))}: ${esc(l.t)}</b><a class="lnk" href="${planLink(l)}" target="_blank" rel="noopener">Add to my Lesson Planner</a></div>`).join("")}</div>`;
- const howto=`<details class="howto noprint"><summary>How to use this theme page</summary><ol><li><b>Lesson plans</b> shows every plan in this theme. Tap one to open it: the plan (goal, time, materials, steps, notes) is at the top, with its games and activities under it.</li><li>While editing, use the <b>Theme type</b> box to tag this theme as a Theme day, Theme week or Idea, and add when it happens.</li><li><b>Slides</b> opens your Canva slides at the slide where each lesson starts.</li><li><b>Games</b> lists every game in the unit if you just want to play.</li><li><b>Print and cards</b> has each lesson's worksheet and laminate-ready cards.</li><li><b>Books and videos</b> lists the read-alouds from your slides.</li><li><b>Lesson Planner</b> adds a lesson to your plan with everything attached.</li></ol></details>`;
+ const howto=`<details class="howto noprint"><summary>How to use this theme page</summary>${CLEAR_PATHS?`<ol><li><b>Lesson plans</b> shows every plan in this theme. Tap one to open its plan: title, goal, Ohio standards, how long, materials, steps and notes.</li><li><b>Materials</b> lists this area's items from the School-Age Master Inventory.</li><li>In edit mode, tap the header, subtitle or a plan card to rename it. Use the Theme type box to tag it as a Theme day, Theme week or Idea.</li></ol>`:""}<ol data-paths="1"><li><b>Lesson plans</b> shows every plan in this theme. Tap one to open it: the plan (goal, time, materials, steps, notes) is at the top, with its games and activities under it.</li><li>While editing, use the <b>Theme type</b> box to tag this theme as a Theme day, Theme week or Idea, and add when it happens.</li><li><b>Slides</b> opens your Canva slides at the slide where each lesson starts.</li><li><b>Games</b> lists every game in the unit if you just want to play.</li><li><b>Print and cards</b> has each lesson's worksheet and laminate-ready cards.</li><li><b>Books and videos</b> lists the read-alouds from your slides.</li><li><b>Lesson Planner</b> adds a lesson to your plan with everything attached.</li></ol></details>`;
  V().innerHTML=cover+menu+howto+`<div class="upanel">${body}</div>`;
 }
 function actKind(g){return g.ty==="quiz"||g.ty==="sort"?"Game":g.ty==="move"?"Whole class":g.ty==="sheet"||g.ty==="cards"?"Print":g.ty==="res"?"Slides and books":"Activity"}
 function actCard(l,g,i){const T=UT[l.u.n]||UT[1],c=T.pal[(i+l.n)%T.pal.length],r=(((i+l.n)*37)%7-3)*.8,b=best[l.n+'-'+g.id];
  const face=T.look==="faces"?`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="${c}" stroke="#13201f" stroke-width="5"/><circle cx="36" cy="40" r="5" fill="#13201f"/><circle cx="64" cy="40" r="5" fill="#13201f"/><path d="${FACE[(i+l.n)%FACE.length]}" transform="translate(0 20)" fill="none" stroke="#13201f" stroke-width="5" stroke-linecap="round"/></svg>`:"";
  return `<button class="lk" data-go="l${l.n}-${g.id}" style="--c:${c};--r:${r}deg;animation-delay:${i*.05}s">${face}<span class="n">${T.look==="notebook"?i+1:actKind(g)}</span><h4>${esc(g.t)}</h4><p>${esc(g.d)}</p><div class="meta">${b!==undefined?"Best: "+esc(b):g.ty==="res"&&RES[l.n]&&(RES[l.n].books||[]).length?RES[l.n].books.length+" book"+(RES[l.n].books.length>1?"s":""):actKind(g)}</div></button>`}
+function planPage(l){
+ crumbs(l);redraw=null;const u=l.u,T=UT[u.n]||UT[1],pos=u.lessons.indexOf(l),prev=u.lessons[pos-1],next=u.lessons[pos+1],ed=EDITING();
+ const cover=`<section class="ucover lcover" style="background:${T.bg}"><div class="unum" style="font-size:22px;opacity:1"><span class="chip" data-pe-o="Unit ${u.n} · Lesson ${l.n}">${THM(u).tag?esc(tagName(THM(u).tag))+" · ":""}${esc(planName(l))}</span> <span style="font-family:Nunito;font-weight:900;font-size:14px">${pos+1} of ${u.lessons.length} in ${esc(themeName(u))}</span></div><h2 data-bind="pf:${l.n}:title">${esc(planTitle(l))}</h2>${PLN(l).goal?`<p style="font-size:20px">${esc(PLN(l).goal)}</p>`:""}<span class="art" aria-hidden="true">${T.art}</span></section>`;
+ const box=planBox(l)||`<section class="pbox"><h3 class="lsec">Lesson plan</h3><p class="note">This lesson plan is empty. Turn on edit mode (Admin) to fill it in.</p></section>`;
+ const steps=`<div class="row noprint" style="margin:18px 0 6px;justify-content:space-between">${prev?`<button class="btn ghost" data-go="l${prev.n}">${esc(planName(prev))}: ${esc(planTitle(prev))}</button>`:`<span></span>`}${next?`<button class="btn" data-go="l${next.n}">Next: ${esc(planName(next))}: ${esc(planTitle(next))}</button>`:`<button class="btn ghost" data-go="u${u.n}">Back to ${esc(themeName(u))}</button>`}</div>`;
+ V().innerHTML=cover+box+(ed?"":`<p class="noprint"><button class="btn ghost" data-act="planprint">Print this plan</button></p>`)+steps;
+}
 function lesson(l){
+ if(CLEAR_PATHS)return planPage(l);
  crumbs(l);
  const u=l.u,T=UT[u.n]||UT[1],d=deckFor(l),X=id=>EXTRA.find(x=>x.id===id),pos=u.lessons.indexOf(l);
  const sec=(id,title,items,start)=>items.length?`<h3 class="lsec" id="${id}">${title}</h3><div class="L-${T.look}">${items.map((g,i)=>actCard(l,g,i+(start||0))).join("")}</div>`:"";
@@ -1364,6 +1376,7 @@ document.addEventListener("click",e=>{
  if(a==="showstart"){store.set("hidestart",false);route();return}
  if(a==="adopen"){adOpen();return}
  if(a==="rqprint"){rqPrint();return}
+ if(a==="planprint"){window.print();return}
  if(a==="qaprint"){rqPrint("rq-quality");return}
  if(a==="adclose"){adClose();return}
  if(a==="piclose"){$("#pim").classList.remove("on");(redraw||route)();return}
@@ -1408,7 +1421,13 @@ document.addEventListener("keydown",e=>{if(e.key==="Enter"){if(e.target.id==="xi
 window.addEventListener("hashchange",()=>{if(OTR.open){OTR.open=false;otrModal()}stopRead();redraw=null;route()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if($("#adm").classList.contains("on"))adClose();else if($("#pim").classList.contains("on")){$("#pim").classList.remove("on");(redraw||route)()}}});
 /* ---------- 1-minute tour: spotlights the real page, one step at a time ---------- */
-const TOUR={on:false,i:0,steps:[
+const TOUR={on:false,i:0,steps:CLEAR_PATHS?[
+ {go:"",sel:".start",t:"Start here",x:"Pick what you want to do today. You can hide this box once you know your way around."},
+ {go:"",sel:".grid .utile",t:"Pick a theme",x:"Each tile is a School-Age area, like Art supplies or Blocks."},
+ {go:"u1",sel:".umenu",t:"Lesson plans and materials",x:"Each theme has its lesson plans and a Materials tab from the inventory."},
+ {go:"u1",sel:".upanel .lk",t:"Open a lesson plan",x:"Tap a plan card to see or fill in its goal, standards, materials and steps."},
+ {go:"",sel:".crumbs .reqb2",t:"Lanyard cards and requirements",x:"Site cards for every location and the licensing, Step Up To Quality and SEL rules."},
+ {go:"",sel:".crumbs .helpb",t:"Help is always here",x:"Answers to common questions. You can take this tour again from there."}]:[
  {go:"",sel:".start",t:"Start here",x:"New teachers start here. Pick what you want to do today. You can hide this box once you know your way around."},
  {go:"",sel:".grid .utile",t:"Pick a unit",x:"Each tile is a PATHS unit. Units 1 to 10 follow your PATHS order."},
  {go:"u1",sel:".umenu",t:"Every unit has a menu",x:"Lessons, your slides, all the games, things to print, read-aloud books and the Lesson Planner."},
@@ -1546,7 +1565,7 @@ setTimeout(invLive,400);
 })();
 </script>
 <script src="data/site.js"></script>
-<script src="edit.js?v=10"></script>
+<script src="edit.js?v=11"></script>
 <script src="pe-editor.js?v=13"></script>
 <script src="lanyards.js?v=2"></script>
 <script src="profiles.js"></script>
