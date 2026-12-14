@@ -423,6 +423,7 @@ function endTyping(){
  const t=(n.innerText||n.textContent||"").replace(/ /g," ").replace(/\n{3,}/g,"\n\n").trim();
  n.removeAttribute("contenteditable");
  if(T.kind==="item"){T.it.t=t;if(!t){const p=P();p.items=p.items.filter(x=>x!==T.it);save();drawItems();deselect(true);return}save();refreshItem(T.it);return}
+ if(n.dataset.bind&&YE().bindText){/* words tied to site data: change them everywhere they show */const p0=PX(true),d0=p0.el[T.path];if(d0){delete d0.t;delete d0.o;if(!Object.keys(d0).length)delete p0.el[T.path]}delete n.dataset.peT;save();YE().bindText(n.dataset.bind,t);return}
  const p=PX(true),d=p.el[T.path]=p.el[T.path]||{};
  if(!t||t===T.orig){delete d.t;delete d.o;n.textContent=T.orig;delete n.dataset.peT}else{d.o=T.orig;d.t=t;n.textContent=t;n.dataset.peT="1"}
  if(!Object.keys(d).length)delete p.el[T.path];
