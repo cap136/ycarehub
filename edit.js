@@ -453,7 +453,7 @@ function onKey(e){
  if(!ed||!e.target.closest||!e.target.closest(".ych-editing"))return;
  e.stopPropagation();
  if(e.key===" "&&e.type==="keydown"){e.preventDefault();document.execCommand("insertText",false," ");return}
- if(e.key==="Enter"){e.preventDefault();ed.sp.blur()}
+ if(e.key==="Enter"){e.preventDefault();document.execCommand("insertLineBreak")}
  else if(e.key==="Escape"){e.preventDefault();finishEdit(false)}
 }
 /* ---------- drag to move ---------- */

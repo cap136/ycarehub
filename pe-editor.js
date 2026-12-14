@@ -257,6 +257,7 @@ function apply(){
  obs.observe(view,{childList:true});applying=false;
 }
 function applyEl(n,d){
+ if(d.t!=null&&/\n/.test(d.t))n.style.whiteSpace="pre-line";
  if(d.t!=null){const cur=norm(n.textContent);if(cur===d.o||(n.dataset.peO&&norm(n.dataset.peO)===d.o)||n.dataset.peT==="1"){n.textContent=d.t;n.dataset.peT="1"}}
  if((d.x||d.y||d.r||(d.s&&d.s!==1))&&getComputedStyle(n).display==="inline")n.style.display="inline-block";
  n.style.translate=(d.x||d.y)?`${(d.x||0)*pu}px ${(d.y||0)*pu}px`:"";
@@ -425,7 +426,7 @@ function endTyping(){
  if(T.kind==="item"){T.it.t=t;if(!t){const p=P();p.items=p.items.filter(x=>x!==T.it);save();drawItems();deselect(true);return}save();refreshItem(T.it);return}
  if(n.dataset.bind&&YE().bindText){/* words tied to site data: change them everywhere they show */const p0=PX(true),d0=p0.el[T.path];if(d0){delete d0.t;delete d0.o;if(!Object.keys(d0).length)delete p0.el[T.path]}delete n.dataset.peT;save();YE().bindText(n.dataset.bind,t);return}
  const p=PX(true),d=p.el[T.path]=p.el[T.path]||{};
- if(!t||t===T.orig){delete d.t;delete d.o;n.textContent=T.orig;delete n.dataset.peT}else{d.o=T.orig;d.t=t;n.textContent=t;n.dataset.peT="1"}
+ if(!t||t===T.orig){delete d.t;delete d.o;n.textContent=T.orig;delete n.dataset.peT}else{d.o=T.orig;d.t=t;n.textContent=t;n.dataset.peT="1";if(/\n/.test(t))n.style.whiteSpace="pre-line"}
  if(!Object.keys(d).length)delete p.el[T.path];
  save();drawSel();
 }
@@ -607,7 +608,7 @@ function onClick(f){clickAct=f;clearTimeout(clickT);clickT=setTimeout(()=>{if(cl
 document.addEventListener("dragstart",e=>{if(ON&&inRoot(e.target))e.preventDefault()},true);
 document.addEventListener("keydown",e=>{
  if(!ON)return;
- if(typing){if(e.key==="Escape"||(e.key==="Enter"&&typing.kind==="el"&&!e.shiftKey)){e.preventDefault();endTyping()}return}
+ if(typing){if(e.key==="Escape"){e.preventDefault();endTyping()}else if(e.key==="Enter"&&!plainOK()){e.preventDefault();document.execCommand("insertLineBreak")}return}
  if(/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||""))||e.target.isContentEditable)return;
  const m=e.metaKey||e.ctrlKey;
  if(m&&e.key.toLowerCase()==="z"){e.preventDefault();e.shiftKey?redo():undo();return}
