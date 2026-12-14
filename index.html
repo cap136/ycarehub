@@ -107,6 +107,7 @@ details.howto.mini{margin:6px 0 12px;padding:4px 12px;font-size:15px}details.how
 .lan-edit{display:grid;gap:12px;margin-top:12px;padding-top:12px;border-top:2px dashed #13201f}.lan-edit .row,.lan-controls .row{gap:6px;flex-wrap:wrap;margin-top:4px}.lan-name{font:900 18px Nunito,sans-serif;padding:6px 10px;border:2px dashed #13201f;border-radius:10px;min-width:160px}
 .lan-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#13201f;color:#fff;font:800 14px Nunito,sans-serif;padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:3000}.lan-toast.on{opacity:1}
 .selpick{margin:10px 0 0}.selpick label{display:grid;gap:4px}.selpick select{font:700 14px Nunito,system-ui,sans-serif;padding:8px;border:2px solid #13201f;border-radius:10px;max-width:100%}
+.qa-list{display:grid;gap:4px}.qa-it{display:flex;gap:10px;align-items:flex-start;font-weight:700;padding:6px 8px;border-radius:10px;cursor:pointer}.qa-it:hover{background:#f3eef7}.qa-it input{width:20px;height:20px;margin-top:1px;flex:none;accent-color:var(--teal,#8b238f)}.qa-it input:checked+span{opacity:.7}
 .stdchips .chip{margin:0 4px 4px 0;display:inline-block}
 .tline .ttag{font-size:13px}.ttag-day{background:#ffd60a!important;color:#13201f!important}.ttag-week{background:#4b8bff!important;color:#fff!important}.ttag-idea{background:#a3cb38!important;color:#13201f!important}
 .tname{display:block;font-family:"Lilita One";font-weight:400;font-size:20px;line-height:1.1;margin-bottom:2px}
@@ -530,14 +531,15 @@ function planBox(l){const P0=PLN(l),ed=EDITING();
 const selOf=c=>{const m=/^([A-E]\d\.\d)/i.exec(String(c).trim());return m&&window.REQ?REQ.sel.find(x=>x[0].toUpperCase()===m[1].toUpperCase()):null};
 function selPicker(l){if(!window.REQ)return "";let og="",h="";REQ.sel.forEach(x=>{if(x[3]!==og){if(og)h+="</optgroup>";og=x[3];h+=`<optgroup label="${esc(og)}">`}h+=`<option value="${x[0]}.a">${x[0]}.a K-2: ${esc(x[1])}</option><option value="${x[0]}.b">${x[0]}.b 3-5: ${esc(x[2])}</option>`});
  return `<div class="selpick pe-free"><label><b>Add an SEL code</b><select data-selpick="${l.n}"><option value="">Pick a code...</option>${h}</optgroup></select></label></div>`}
-const RQNAV=[["quick","Quick answer"],["who","Who sets what"],["lic","Licensing"],["sutq","Step Up To Quality"],["endorse","Endorsement"],["sel","SEL standards"],["plan","Lesson plans"],["sched","Schedules"],["tpl","Weekly template"],["src","Sources"]];
+const RQNAV=[["quick","Quick answer"],["who","Who sets what"],["lic","Licensing"],["sutq","Step Up To Quality"],["endorse","Endorsement"],["sel","SEL standards"],["move","Physical activity"],["quality","Quality self-check"],["plan","Lesson plans"],["sched","Schedules"],["tpl","Weekly template"],["src","Sources"]];
 function reqPage(go){crumbs();redraw=null;const R=window.REQ;if(!R){V().innerHTML=`<p class="lede">The requirements didn't load. Refresh the page.</p>`;return}
  V().innerHTML=`<section class="ucover rqcover" style="background:var(--soft,#e6f3fb)"><div class="unum long">Y Care requirements</div><h2>Licensing, Step Up To Quality and Ohio SEL</h2><p>What each Y Care site needs for licensing, what Step Up To Quality adds, and the Ohio SEL codes to put on lesson plans.</p><p class="tline" style="font-weight:700;opacity:.85">Last updated ${esc(R.updated)}</p></section>
  <nav class="umenu noprint" aria-label="Requirements sections">${RQNAV.map(([k,t])=>`<button data-jump="rq-${k}">${t}</button>`).join("")}</nav>
  ${R.secs.map(x=>`<section class="card rqsec" id="rq-${x.id}"><h3 class="lsec">${esc(x.t)}</h3>${x.id==="tpl"?`<p class="noprint"><button class="btn" data-act="rqprint">Print this template</button></p>`:""}<div class="rqbody">${x.h}</div></section>`).join("")}`;
+ const QA=store.get("qa",{});V().querySelectorAll("[data-qa]").forEach(c=>{c.checked=!!QA[c.dataset.qa];c.addEventListener("change",()=>{const q=store.get("qa",{});if(c.checked)q[c.dataset.qa]=1;else delete q[c.dataset.qa];store.set("qa",q)})});
  window.scrollTo(0,0);if(go){const el=document.getElementById("rq-"+go);if(el)setTimeout(()=>el.scrollIntoView({block:"start"}),60)}}
-function rqPrint(){const s=document.getElementById("rq-tpl");if(!s)return;const w=window.open("","_blank");if(!w){window.print();return}
- w.document.write(`<!DOCTYPE html><html><head><title>Weekly lesson plan template</title><style>body{font:14px Arial,sans-serif;margin:24px;color:#13201f}h3{font-size:20px;margin:0 0 10px}.noprint{display:none}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid #13201f;padding:6px;vertical-align:top;text-align:left}td{height:44px}td:first-child{width:22%;font-weight:700}.rq-blank{display:inline-block;min-width:140px;border-bottom:1px solid #13201f}p{margin:8px 0}</style></head><body>${s.innerHTML}</body></html>`);w.document.close();w.focus();setTimeout(()=>w.print(),300)}
+function rqPrint(id){const s=document.getElementById(id||"rq-tpl");if(!s)return;const w=window.open("","_blank");if(!w){window.print();return}
+ w.document.write(`<!DOCTYPE html><html><head><title>${id?"Quality self-check":"Weekly lesson plan template"}</title><style>.qa-it{display:flex;gap:8px;margin:5px 0}.qa-it input{width:16px;height:16px}h4{margin:14px 0 4px}body{font:14px Arial,sans-serif;margin:24px;color:#13201f}h3{font-size:20px;margin:0 0 10px}.noprint{display:none}table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid #13201f;padding:6px;vertical-align:top;text-align:left}td{height:44px}td:first-child{width:22%;font-weight:700}.rq-blank{display:inline-block;min-width:140px;border-bottom:1px solid #13201f}p{margin:8px 0}</style></head><body>${s.innerHTML}</body></html>`);w.document.close();w.focus();setTimeout(()=>w.print(),300)}
 function wireThemeEdits(){const v=V();if(!v)return;
  v.querySelectorAll("[data-pf]").forEach(el=>{el.addEventListener("blur",()=>{const [kind,n,key]=el.dataset.pf.split("|");const val=el.innerText.replace(/ /g," ").replace(/\n{3,}/g,"\n\n").trim();if(window.YCH_EDIT&&window.YCH_EDIT.setMeta)window.YCH_EDIT.setMeta(kind,n,key,val)})});
  v.querySelectorAll("[data-selpick]").forEach(sl=>sl.addEventListener("change",()=>{const c=sl.value;if(!c)return;const n=sl.dataset.selpick,f=v.querySelector(`[data-pf="plans|${n}|std"]`);const cur=(f?f.innerText:"").trim();const list=cur?cur.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean):[];if(!list.includes(c))list.push(c);const val=list.join(", ");if(f)f.textContent=val;if(window.YCH_EDIT&&window.YCH_EDIT.setMeta)window.YCH_EDIT.setMeta("plans",n,"std",val);sl.value=""}));
@@ -1333,6 +1335,7 @@ document.addEventListener("click",e=>{
  if(a==="showstart"){store.set("hidestart",false);route();return}
  if(a==="adopen"){adOpen();return}
  if(a==="rqprint"){rqPrint();return}
+ if(a==="qaprint"){rqPrint("rq-quality");return}
  if(a==="adclose"){adClose();return}
  if(a==="piclose"){$("#pim").classList.remove("on");(redraw||route)();return}
  if(a==="pirm"){delete PICS[PK];savePics();drawPrev();return}
@@ -1515,7 +1518,7 @@ window.YCH_APP={UT,EXTRA,get redraw(){return redraw}};
 <script src="data/site.js"></script>
 <script src="edit.js?v=9"></script>
 <script src="pe-editor.js?v=12"></script>
-<script src="lanyards.js?v=1"></script>
+<script src="lanyards.js?v=2"></script>
 <script src="profiles.js"></script>
 </body>
 </html>
