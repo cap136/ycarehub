@@ -37,7 +37,7 @@ const isM=path=>/^m/.test(path||"");
 function SP(make){let p=E.pages[SITE];if(!p&&make)p=E.pages[SITE]={el:{},ord:{},items:[]};if(p){p.el=p.el||{};p.ord=p.ord||{};p.items=p.items||[]}return p}
 function PX(make){return sel&&sel.kind==="el"&&isM(sel.path)?SP(make):P(make)}
 const inRoot=t=>!!t&&(view.contains(t)||(!!MAST&&MAST.contains(t)));
-function tidy(){for(const k in E.pages){const p=E.pages[k];if(!Object.keys(p.el||{}).length&&!Object.keys(p.ord||{}).length&&!(p.items||[]).length&&!p.grid)delete E.pages[k]}}
+function tidy(){for(const k in E.pages){const p=E.pages[k];if(!Object.keys(p.el||{}).length&&!Object.keys(p.ord||{}).length&&!(p.items||[]).length&&!p.grid&&!(p.lib||[]).length)delete E.pages[k]}}
 let savedT;
 function say(m){const s=document.querySelector(".pe-bar .saved");if(!s)return;s.textContent=m;s.classList.add("show");clearTimeout(savedT);savedT=setTimeout(()=>s.classList.remove("show"),3500)}
 let lastSite=null;
@@ -215,7 +215,7 @@ const INLINE=/^(B|I|EM|STRONG|BR|SMALL|U|SUB|SUP)$/;
 function isTexty(n){
  if(!n||n.nodeType!==1||n.closest("svg")||!n.matches(TEXTSEL))return false;
  if(!norm(n.textContent))return false;
- for(const c of n.children){if(INLINE.test(c.tagName))continue;if(c.tagName==="SPAN"&&!c.querySelector("*:not(span):not(b):not(i)"))continue;return false}
+ for(const c of n.children){if(INLINE.test(c.tagName)||c.classList.contains("pe-elpic"))continue;if(c.tagName==="SPAN"&&!c.querySelector("*:not(span):not(b):not(i)"))continue;return false}
  return true;
 }
 let mastHTML=MAST?MAST.innerHTML:"";
@@ -273,6 +273,14 @@ function applyEl(n,d){
  n.style.borderColor=d.bc||"";
  applyFx(n,d,false);
  n.classList.toggle("pe-hid",!!d.h);n.classList.toggle("pe-del",!!d.del);
+ {const src=picSrc(d.pic),pp=d.pp||"top";let pi=n.querySelector(":scope>img.pe-elpic");
+  if(src&&pp!=="bg"){if(!pi){pi=document.createElement("img");pi.className="pe-elpic";pi.alt="";pi.draggable=false}pi.dataset.pp=pp;if(pi.getAttribute("src")!==src)pi.src=src;
+   pi.style.width=pp==="icon"?"auto":(d.pw||(pp==="top"?100:35))+"%";pi.style.height=pp==="icon"?((d.pw||30)/20)+"em":"";
+   if(pp==="right")n.appendChild(pi);else if(n.firstChild!==pi)n.insertBefore(pi,n.firstChild)}
+  else if(pi)pi.remove();
+  if(src&&pp==="bg"){n.style.backgroundImage=`url("${src.replace(/"/g,"%22")}")`;n.style.backgroundSize=d.pw&&d.pw<100?"contain":"cover";n.style.backgroundRepeat="no-repeat";n.style.backgroundPosition="center";n.dataset.peBg="1"}
+  else if(n.dataset.peBg){n.style.backgroundImage="";n.style.backgroundSize="";n.style.backgroundRepeat="";n.style.backgroundPosition="";delete n.dataset.peBg}
+  n.classList.toggle("pe-hideart",!!d.ha)}
  if(d.sv||n.dataset.peSv){const map=d.sv||{};svgParts(n).forEach(el=>{for(const a of ["fill","stroke"]){const o=normC(el.getAttribute(a));el.style[a]=o&&map[o]?map[o]:""}});if(d.sv)n.dataset.peSv="1";else delete n.dataset.peSv}
 }
 function svgParts(n){const out=[];if(n.tagName&&n.tagName.toLowerCase()!=="svg"&&!n.querySelector("svg"))return out;(n.matches("svg *,svg")?[n]:[]).concat([...n.querySelectorAll("svg, svg *")]).forEach(el=>{if(el.hasAttribute("fill")||el.hasAttribute("stroke"))out.push(el)});return out}
@@ -302,7 +310,7 @@ function layoutItem(d,it){
   d.style.height=it.h*pu+"px";
   d.setAttribute("style",d.getAttribute("style").replace(/border-radius:[^;]*;?|clip-path:[^;]*;?/g,"")+(FR[it.sh]||FR.rect)[1]);
   d.style.border=it.bw?`${it.bw*pu}px solid ${it.bc||"#13201f"}`:"";
-  const src=it.img&&(IMG[it.img]||(/^https?:\/\//.test(it.img)?it.img:""));d.classList.toggle("empty",!src);
+  const src=picSrc(it.img);d.classList.toggle("empty",!src);d.classList.toggle("pe-stk",!!it.stk);
   if(!src){d.innerHTML=`<div class="pe-ph">${IC.pic}<span>Tap again to<br>choose a picture</span></div>`;return}
   let im=d.querySelector("img");if(!im){d.innerHTML="";im=document.createElement("img");im.alt="";im.draggable=false;d.appendChild(im)}
   if(im.getAttribute("src")!==src)im.src=src;
@@ -333,6 +341,7 @@ function layoutItem(d,it){
 function inkD(a){if(!a||!a.length)return "";let d="M"+a[0]+" "+a[1];for(let i=2;i<a.length;i+=2)d+="L"+a[i]+" "+a[i+1];if(a.length===2)d+="l.1 0";return d}
 function imgBox(it){const W=it.w*pu,H=it.h*pu,iw=it.iw||1,ih=it.ih||1,base=it.fit==="whole"?Math.min(W/iw,H/ih):Math.max(W/iw,H/ih),z=it.z||1,dw=iw*base*z,dh=ih*base*z;return {W,H,dw,dh}}
 function clampPan(it){const b=imgBox(it),mx=Math.abs(b.dw-b.W)/2/b.W,my=Math.abs(b.dh-b.H)/2/b.H;it.px=clamp(it.px||0,-mx,mx);it.py=clamp(it.py||0,-my,my)}
+function picSrc(k){return k?(IMG[k]||(/^(https?:|data:image\/)/.test(k)?k:"")):""}
 function placeImg(im,it){clampPan(it);const b=imgBox(it);Object.assign(im.style,{width:b.dw+"px",height:b.dh+"px",left:(b.W-b.dw)/2+(it.px||0)*b.W+"px",top:(b.H-b.dh)/2+(it.py||0)*b.H+"px"})}
 const nodeOfItem=id=>layer&&layer.querySelector(`.pe-item[data-id="${CSS.escape(id)}"]`);
 function refreshItem(it){const n=nodeOfItem(it.id);if(n)layoutItem(n,it);drawSel()}
@@ -628,6 +637,9 @@ function act(a,v){
   case "panel":panelOpen();return;
   case "type":startTyping();return;
   case "photo":choosePic(it);return;
+  case "stk":{snap();it.stk=it.stk?0:1;if(it.stk){it.fit="whole";it.bw=0;it.sh="rect";it.z=1;it.px=0;it.py=0;if(it.iw&&it.ih)it.h=Math.max(30,Math.round(it.w*it.ih/it.iw))}else{it.fit="fill";it.sh="round"}save();refreshItem(it);panelDraw();return}
+  case "elpic":chooseElPic();return;
+  case "pp":case "nopicel":case "ha":{snap();const dd=p.el[sel.path]=p.el[sel.path]||{};if(a==="pp")dd.pp=v;else if(a==="ha")dd.ha=dd.ha?0:1;else{delete dd.pic;delete dd.pp;delete dd.pw;delete dd.ha}applyEl(sel.node,dd);cleanEl(p,sel.path);save();drawSel();panelDraw();return}
   case "adjust":adjust=!adjust;drawSel();panelDraw();return;
   case "bigger":{const par=chainOf(sel.node.parentElement||view)[0];if(par)select({kind:"el",node:par,path:pathOf(par)});return}
   case "copy":{snap();const c=JSON.parse(JSON.stringify(it));c.id=uid();c.x+=24;c.y+=24;p.items.push(c);save();drawItems();select({kind:"item",id:c.id});return}
@@ -698,28 +710,70 @@ function addText(kind){const pr={h:{t:"Heading",font:"Lilita One",fs:56},s:{t:"S
 function addShape(sh){return addItem({k:"shape",sh,w:sh==="line"||sh==="dash"?300:200,h:sh==="line"||sh==="dash"?20:200,fill:"#3dc1d3",st:"#13201f",sw:sh==="line"||sh==="dash"?6:4})}
 let pendingPic=null;
 const fileIn=document.createElement("input");fileIn.type="file";fileIn.accept="image/*";fileIn.hidden=true;document.body.appendChild(fileIn);
-/* add a picture: from this device, or from a picture's link address */
+/* add a picture: Elements (searchable stickers), My pictures (saved, every device), or From my device / a link */
+let pendingEl=null;
+const ELQ=["art","paint","crayon","scissors","blocks","puzzle","science","plant","leaf","book","pencil","letter","music","drum","guitar","bus","car","train","ball","soccer","basketball","star","heart","sun","cloud","snowflake","tree","arrow","check","school","house","gift","balloon","trophy"];
+const ELSETS={color:"flat-color-icons,fluent-emoji-flat,noto,twemoji,openmoji,streamline-color,fxemoji,emojione",line:"mdi,ph,tabler,lucide,material-symbols,game-icons"};
 const picBox=document.createElement("div");picBox.className="pe-panel pe-picbox";picBox.hidden=true;picBox.setAttribute("role","dialog");picBox.setAttribute("aria-label","Add a picture");
-picBox.innerHTML=`<div class="pe-ph2"><span>Add a picture</span><button type="button" data-pk="x" title="Close" aria-label="Close">${IC.x}</button></div><div class="pe-pb"><button type="button" class="pe-b" data-pk="file">${IC.pic}From my device</button><h4>Or use a link</h4><input class="pe-url" type="url" inputmode="url" autocomplete="off" placeholder="Paste the picture's link address" aria-label="Picture link address"><button type="button" class="pe-b" data-pk="go">Use this link</button><p class="pe-note pe-pkmsg">On a computer, right-click a picture and pick Copy Image Address. On iPhone, press and hold it, tap Copy, or open it and copy the link. Google Drive share links work too if the picture is shared with anyone who has the link.</p></div>`;
+picBox.innerHTML=`<div class="pe-ph2"><span>Add a picture</span><button type="button" data-pk="x" title="Close" aria-label="Close">${IC.x}</button></div><div class="pe-pktabs" role="tablist"><button type="button" data-pkt="el">Elements</button><button type="button" data-pkt="lib">My pictures</button><button type="button" data-pkt="up">Device or link</button></div><div class="pe-pb pe-pkbody"></div>`;
 document.body.appendChild(picBox);
-function pkShow(v){picBox.hidden=!v;if(v){panel.hidden=true;picBox.querySelector(".pe-url").value="";picBox.querySelector(".pe-pkmsg").classList.remove("warn");const w=Math.min(320,window.innerWidth-16);picBox.style.left=Math.max(8,(window.innerWidth-w)/2)+"px";picBox.style.top=(window.innerWidth<480?70:110)+"px"}else panelDraw()}
-function choosePic(it){pendingPic=it||null;pkShow(true)}
+let PKT=lsGet(LS+"-pkt","el"),ELS={q:"",set:lsGet(LS+"-elset","color"),col:lsGet(LS+"-elcol","#13201f"),res:[],busy:false,msg:""};
+const asSticker=()=>lsGet(LS+"-stk",1);
+function libList(){const sp=SP();return (sp&&sp.lib)||[]}
+function libAdd(img,t,w,h){if(!img)return;const sp=SP(true);sp.lib=(sp.lib||[]).filter(x=>x.img!==img);sp.lib.unshift({img,t:t||"",w:w||0,h:h||0});sp.lib=sp.lib.slice(0,240);save([SITE])}
+function pkDraw(){const b=picBox.querySelector(".pe-pkbody");picBox.querySelectorAll("[data-pkt]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.pkt===PKT));
+ const tgt=pendingEl?`<p class="pe-note">This picture goes on the part of the page you picked.</p>`:pendingPic?`<p class="pe-note">This picture goes in the frame you picked.</p>`:`<div class="pe-row"><button type="button" class="pe-b" data-pk="stk" data-v="1" aria-pressed="${!!asSticker()}">Sticker (see-through)</button><button type="button" class="pe-b" data-pk="stk" data-v="0" aria-pressed="${!asSticker()}">Framed picture</button></div>`;
+ if(PKT==="el"){
+  b.innerHTML=`<input class="pe-url pe-elq" type="search" placeholder="Search elements: star, bus, paint..." value="${esc(ELS.q)}" aria-label="Search elements"><div class="pe-row"><button type="button" class="pe-b" data-pk="set" data-v="color" aria-pressed="${ELS.set==="color"}">Colorful</button><button type="button" class="pe-b" data-pk="set" data-v="line" aria-pressed="${ELS.set==="line"}">Simple</button>${ELS.set==="line"?`<label class="pe-any">Color <input type="color" data-pk="col" value="${ELS.col}"></label>`:""}</div>${tgt}
+  ${ELS.q?"":`<div class="pe-row pe-elq-chips">${ELQ.map(w=>`<button type="button" class="pe-chip" data-pk="q" data-v="${w}">${w}</button>`).join("")}</div>`}
+  <div class="pe-elgrid">${ELS.res.map(n=>{const u=elUrl(n);return `<button type="button" data-pk="el" data-v="${esc(n)}" title="${esc(n.split(":")[1].replace(/-/g," "))}"><img src="${esc(u)}" alt="" loading="lazy"></button>`}).join("")}</div><p class="pe-note pe-pkmsg">${esc(ELS.msg||(ELS.q?"":"Pick a word or search. Elements come from free icon sets (Iconify)."))}</p>`;
+ }else if(PKT==="lib"){const L=libList();
+  b.innerHTML=tgt+(L.length?`<div class="pe-elgrid pe-libgrid">${L.map((x,i)=>{const src=picSrc(x.img);return src?`<span class="pe-libit"><button type="button" data-pk="lib" data-v="${i}" title="${esc(x.t||"My picture")}"><img src="${esc(src)}" alt="" loading="lazy"></button><button type="button" class="pe-libx" data-pk="libx" data-v="${i}" aria-label="Remove from My pictures">${IC.x}</button></span>`:""}).join("")}</div><p class="pe-note">Every picture and element you add is saved here, on all your devices. The small x only removes it from this list.</p>`:`<p class="pe-note">Nothing saved yet. Pictures and elements you add show up here so you can use them again on any page.</p>`);
+ }else{
+  b.innerHTML=tgt+`<button type="button" class="pe-b" data-pk="file">${IC.pic}From my device</button><h4>Or use a link</h4><input class="pe-url pe-link" type="url" inputmode="url" autocomplete="off" placeholder="Paste the picture's link address" aria-label="Picture link address"><button type="button" class="pe-b" data-pk="go">Use this link</button><p class="pe-note pe-pkmsg">On a computer, right-click a picture and pick Copy Image Address. On iPhone, press and hold it, tap Copy, or open it and copy the link. Google Drive share links work too if the picture is shared with anyone who has the link. For a see-through sticker, use a PNG or SVG that has no background.</p>`;
+ }
+ const q=b.querySelector(".pe-elq");if(q){q.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();elSearch(q.value)}});q.addEventListener("search",()=>elSearch(q.value))}
+ const l=b.querySelector(".pe-link");if(l)l.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();useLink()}});
+}
+function elUrl(n){const [pre,name]=n.split(":");return `https://api.iconify.design/${pre}/${name}.svg`+(ELS.set==="line"?`?color=${encodeURIComponent(ELS.col)}`:"")}
+let elT=0;
+async function elSearch(q){q=(q||"").trim();ELS.q=q;if(!q){ELS.res=[];ELS.msg="";pkDraw();return}const my=++elT;ELS.msg="Looking...";pkDraw();
+ try{const r=await fetch(`https://api.iconify.design/search?query=${encodeURIComponent(q)}&limit=96&prefixes=${ELSETS[ELS.set]}`);const j=await r.json();if(my!==elT)return;ELS.res=(j.icons||[]).slice(0,96);ELS.msg=ELS.res.length?"":"Nothing found. Try a simpler word."}
+ catch(e){if(my!==elT)return;ELS.res=[];ELS.msg="Couldn't reach the elements library. Check your internet and try again."}
+ pkDraw()}
+function pkShow(v,tab){picBox.hidden=!v;if(v){if(tab)PKT=tab;panel.hidden=true;pkDraw();const w=Math.min(360,window.innerWidth-16);picBox.style.left=Math.max(8,(window.innerWidth-w)/2)+"px";picBox.style.top=(window.innerWidth<480?60:90)+"px"}else{pendingPic=null;pendingEl=null;panelDraw()}}
+function choosePic(it,tab){pendingPic=it||null;pendingEl=null;pkShow(true,tab)}
+function chooseElPic(){if(!sel||sel.kind!=="el")return;pendingEl={path:sel.path,node:sel.node};pendingPic=null;pkShow(true)}
 function fixLink(u){u=u.trim();let m=/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{20,})/.exec(u);if(m)return "https://lh3.googleusercontent.com/d/"+m[1];return u}
-function placePic(img,w,h){let it=pendingPic&&itemOf(pendingPic.id);
- if(it){snap();it.img=img;it.iw=w;it.ih=h;it.z=1;it.px=0;it.py=0;save();refreshItem(it);panelDraw()}
- else{const ww=340,hh=Math.round(clamp(ww*h/w,120,520));it=addItem({k:"pic",w:ww,h:hh,img,iw:w,ih:h,z:1,px:0,py:0,fit:"fill",sh:"round",bw:0,bc:"#13201f"})}
- pendingPic=null}
-function useLink(){const inp=picBox.querySelector(".pe-url"),msg=picBox.querySelector(".pe-pkmsg"),u=fixLink(inp.value);
+function placePic(img,w,h,t,keepLib){
+ if(!keepLib)libAdd(img,t,w,h);
+ if(pendingEl){const {path,node}=pendingEl;pendingEl=null;picBox.hidden=true;snap();const st=elStore(path),d=st.el[path]=st.el[path]||{};d.pic=img;if(!d.pp)d.pp=node.matches("button,a")&&!node.querySelector("h3,h4,p")?"icon":"top";applyEl(node,d);save([pk]);if(sel&&sel.node===node){drawSel();panelDraw()}else select({kind:"el",node,path});say("Picture added. Pick where it sits in the edit box.");return}
+ picBox.hidden=true;let it=pendingPic&&itemOf(pendingPic.id);
+ if(it){snap();it.img=img;it.iw=w;it.ih=h;it.z=1;it.px=0;it.py=0;save();refreshItem(it);pendingPic=null;panelDraw();return}
+ pendingPic=null;const stk=!!asSticker();
+ if(stk){const ww=w>=h?220:Math.round(220*w/h),hh=w>=h?Math.round(220*h/w):220;addItem({k:"pic",w:ww,h:Math.max(30,hh),img,iw:w,ih:h,z:1,px:0,py:0,fit:"whole",sh:"rect",bw:0,bc:"#13201f",stk:1})}
+ else{const ww=340,hh=Math.round(clamp(ww*h/w,120,520));addItem({k:"pic",w:ww,h:hh,img,iw:w,ih:h,z:1,px:0,py:0,fit:"fill",sh:"round",bw:0,bc:"#13201f"})}}
+function loadSize(u){return new Promise(res=>{const im=new Image();im.onload=()=>res({w:im.naturalWidth||300,h:im.naturalHeight||300});im.onerror=()=>res(null);im.src=u})}
+async function useLink(){const inp=picBox.querySelector(".pe-link"),msg=picBox.querySelector(".pe-pkmsg"),u=fixLink(inp.value);
  if(!/^https?:\/\/\S+$/i.test(u)){msg.textContent="Paste a link that starts with https://";msg.classList.add("warn");return}
  msg.textContent="Checking the picture...";msg.classList.remove("warn");
- const im=new Image();im.onload=()=>{const w=im.naturalWidth||400,h=im.naturalHeight||300;picBox.hidden=true;placePic(u,w,h);say("Picture added from the link.")};
- im.onerror=()=>{msg.textContent="That link didn't open as a picture. Use the picture's own address (it often ends in .jpg or .png), not the page it's on.";msg.classList.add("warn")};im.src=u}
-picBox.addEventListener("click",e=>{const b=e.target.closest("[data-pk]");if(!b)return;const k=b.dataset.pk;
- if(k==="x"){pendingPic=null;pkShow(false)}else if(k==="file"){picBox.hidden=true;fileIn.value="";fileIn.click()}else if(k==="go")useLink()});
-picBox.querySelector(".pe-url").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();useLink()}});
-fileIn.addEventListener("change",async()=>{const f=fileIn.files&&fileIn.files[0];if(!f){panelDraw();return}
+ const z=await loadSize(u);if(!z){msg.textContent="That link didn't open as a picture. Use the picture's own address (it often ends in .jpg or .png), not the page it's on.";msg.classList.add("warn");return}
+ placePic(u,z.w,z.h,"");say("Picture added from the link.")}
+picBox.addEventListener("click",async e=>{const tb=e.target.closest("[data-pkt]");if(tb){PKT=tb.dataset.pkt;lsSet(LS+"-pkt",PKT);pkDraw();return}
+ const b=e.target.closest("[data-pk]");if(!b||b.tagName==="INPUT")return;const k=b.dataset.pk,v=b.dataset.v;
+ if(k==="x")pkShow(false);
+ else if(k==="file"){picBox.hidden=true;fileIn.value="";fileIn.click()}
+ else if(k==="go")useLink();
+ else if(k==="stk"){lsSet(LS+"-stk",+v);pkDraw()}
+ else if(k==="set"){ELS.set=v;lsSet(LS+"-elset",v);elSearch(ELS.q)}
+ else if(k==="q"){elSearch(v)}
+ else if(k==="el"){const u=elUrl(v);const z=await loadSize(u)||{w:300,h:300};placePic(u,z.w,z.h,v.split(":")[1].replace(/-/g," "))}
+ else if(k==="lib"){const x=libList()[+v];if(x){const z=x.w?x:(await loadSize(picSrc(x.img))||{w:300,h:300});libAdd(x.img,x.t,z.w,z.h);placePic(x.img,z.w,z.h,x.t,true)}}
+ else if(k==="libx"){const sp=SP(true);sp.lib=(sp.lib||[]).filter((_,i)=>i!==+v);save([SITE]);pkDraw()}});
+picBox.addEventListener("change",e=>{if(e.target.dataset.pk==="col"){ELS.col=e.target.value;lsSet(LS+"-elcol",ELS.col);pkDraw()}});
+fileIn.addEventListener("change",async()=>{const f=fileIn.files&&fileIn.files[0];if(!f){pendingPic=null;pendingEl=null;panelDraw();return}
  const r=await shrink(f);if(!r){say("That picture couldn't be opened. Try a JPG or PNG.");return}
- const id=uid();await putImg(id,r.data);placePic(id,r.w,r.h);
+ const id=uid();await putImg(id,r.data);placePic(id,r.w,r.h,f.name||"");
 });
 function shrink(f){return new Promise(res=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const M=1600,k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k);const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(im,0,0,w,h);const png=/png|gif|webp/.test(f.type)&&f.size<1500000;let data;try{data=c.toDataURL(png?"image/png":"image/jpeg",.86)}catch(e){data=null}URL.revokeObjectURL(u);res(data?{data,w,h}:null)};im.onerror=()=>{URL.revokeObjectURL(u);res(null)};im.src=u})}
 
@@ -750,7 +804,7 @@ function paste(){if(!CLIP||!CLIP.length)return;snap();const p=P(1);const add=clo
  p.items.push(...add);save();drawItems();setTool("move");select(add.length>1?{kind:"multi",ids:add.map(x=>x.id),drill:true}:{kind:"item",id:add[0].id,drill:true});say(`Pasted ${add.length}`)}
 
 /* ---------- Tools box: draw, cover, cut and more right on the page ---------- */
-const TOOLS=[["move","Pick and move",IC.move],["multi","Pick several",IC.multi],["cut","Cut & move",IC.cut],["text","Text",IC.text],["note","Sticky note",IC.note],["pen","Pen",IC.pen],["hl","Marker",IC.marker],["box","Box",IC.box],["cover","Cover up",IC.cover],["shape","Shape",IC.shape],["erase","Eraser",IC.erase],["pic","Picture",IC.pic],["frame","Frame",IC.frame],["grid","Snap & grid",IC.gridI]];
+const TOOLS=[["move","Pick and move",IC.move],["multi","Pick several",IC.multi],["cut","Cut & move",IC.cut],["text","Text",IC.text],["note","Sticky note",IC.note],["pen","Pen",IC.pen],["hl","Marker",IC.marker],["box","Box",IC.box],["cover","Cover up",IC.cover],["shape","Shape",IC.shape],["erase","Eraser",IC.erase],["pic","Picture",IC.pic],["elements","Elements",IC.star||IC.shape],["frame","Frame",IC.frame],["grid","Snap & grid",IC.gridI]];
 let GRIDV=false;
 let TOOL="move";
 const TS=Object.assign({pen:{c:"#13201f",lw:4},hl:{c:"#ffd60a",lw:24},box:{c:"#ff5a5f",lw:4},cover:{c:"#ffffff"},shape:{sh:"circle",fill:"#3dc1d3",st:"#13201f"},text:{c:"#13201f",font:"Nunito"},note:{bg:"#ffef8a"},cut:{keep:false}},lsGet(LS+"-tools",{}));
@@ -787,7 +841,7 @@ function palDraw(){
 }
 pal.addEventListener("click",e=>{
  const pl=e.target.closest("[data-pl]");if(pl){if(pl.dataset.pl==="min")PL.small=!PL.small;else{PL.open=false;setTool("move")}lsSet(LS+"-pal",PL);palDraw();barState();return}
- const tl=e.target.closest("[data-tl]");if(tl){const k=tl.dataset.tl;if(k==="pic"){choosePic(null);return}if(k==="grid"){GRIDV=!GRIDV;palDraw();return}GRIDV=false;setTool(TOOL===k&&k!=="move"?"move":k);return}
+ const tl=e.target.closest("[data-tl]");if(tl){const k=tl.dataset.tl;if(k==="pic"){choosePic(null,"up");return}if(k==="elements"){choosePic(null,"el");return}if(k==="grid"){GRIDV=!GRIDV;palDraw();return}GRIDV=false;setTool(TOOL===k&&k!=="move"?"move":k);return}
  const gb=e.target.closest("[data-gr]");if(gb){snap();const sp=SP(true);const gr=GR();let v=gb.dataset.v;v=v==="true"?true:v==="false"?false:+v;gr[gb.dataset.gr]=v;sp.grid=gr;save([SITE]);drawItems();if(sel)drawSel();palDraw();return}
  const ts=e.target.closest("[data-ts]");if(ts){const [a,b]=ts.dataset.ts.split(".");let v=ts.dataset.v;if(b==="lw")v=+v;if(b==="keep")v=!!v;TS[a][b]=v;saveTS();palDraw();return}
  const tx=e.target.closest("[data-tx]");if(tx){if(tx.dataset.tx==="paste")paste();else{const p=P();setTool("move");if(p&&p.items.length)select({kind:"multi",ids:p.items.map(x=>x.id),drill:true})}}
@@ -961,8 +1015,9 @@ function panelDraw(){
   title.textContent="Picture frame";
   h+=`<div class="pe-row">${btn("photo",null,it.img?"Change picture":"Choose picture",IC.pic)}${it.img?btn("nopic",null,"Empty the frame",IC.frame):""}</div>`;
   if(it.img){h+=`<h4>Inside the frame</h4><div class="pe-row">${btn("adjust",null,adjust?"Done adjusting":"Slide the picture",IC.adjust,adjust)}${btn("recenter",null,"Center it",IC.reset)}</div>`+sl("z","Zoom",it.fit==="whole"?0.3:1,8,0.01,it.z||1,"x")+`<div class="pe-row">${btn("fit","fill","Fill the frame",null,it.fit!=="whole")}${btn("fit","whole","Whole picture",null,it.fit==="whole")}</div><p class="pe-note">Tap the picture again (or Slide the picture) and drag to move it inside the frame. Pinch or scroll to zoom. Drag a side bar to crop the frame, or a corner to make it bigger or smaller.</p>`}
-  h+=`<h4>Frame shape</h4><div class="pe-row">${Object.keys(FR).map(k=>btn("frame",k,FR[k][0],null,(it.sh||"rect")===k)).join("")}</div>`;
-  h+=`<h4>Frame border</h4>`+sw("bc",it.bw?it.bc:"",true)+sl("bw","Thickness",0,24,1,it.bw||0);
+  if(it.img)h+=`<div class="pe-row">${btn("stk",null,it.stk?"Sticker: on (see-through, no frame)":"Make it a sticker (see-through, no frame)",null,!!it.stk)}</div>`;
+  if(!it.stk)h+=`<h4>Frame shape</h4><div class="pe-row">${Object.keys(FR).map(k=>btn("frame",k,FR[k][0],null,(it.sh||"rect")===k)).join("")}</div>`;
+  if(!it.stk)h+=`<h4>Frame border</h4>`+sw("bc",it.bw?it.bc:"",true)+sl("bw","Thickness",0,24,1,it.bw||0);
   h+=sl("op","See-through",0.1,1,0.05,it.op!=null?it.op:1)+sl("r","Turn",-180,180,1,it.r||0,"°");
   h+=`<div class="pe-row">${btn("copy",null,"Copy",IC.copy)}${btn("fwd",null,"Forward",IC.fwd)}${btn("back",null,"Back",IC.back)}${btn("del",null,"Delete",IC.trash,null,"warn")}</div>`;
  }else if(it&&it.k==="text"){
@@ -990,6 +1045,10 @@ function panelDraw(){
   const drawingOnly=sel.node.matches("svg,.art,.burst,.die");
   if(!drawingOnly)h+=`<h4>${tx?"Text color":"Text color inside"}</h4>`+sw("c",d.c,true);
   h+=`<h4>Fill</h4>`+sw("f",d.f,true);
+  if(!drawingOnly){const hasArt=[...sel.node.querySelectorAll("svg,.art,.ico,img")].some(x=>!x.classList.contains("pe-elpic"));
+   h+=`<h4>Picture</h4><div class="pe-row">${btn("elpic",null,d.pic?"Change picture":"Add a picture",IC.pic)}${d.pic?btn("nopicel",null,"Remove picture",IC.trash):""}</div>`;
+   if(d.pic)h+=`<div class="pe-row">${[["top","Top"],["left","Left"],["right","Right"],["icon","Small icon"],["bg","Background"]].map(([k,l])=>btn("pp",k,l,null,(d.pp||"top")===k)).join("")}</div>`+sl("pw",d.pp==="bg"?"Size (100 fills it)":"Picture size",10,100,1,d.pw||(d.pp==="icon"?30:!d.pp||d.pp==="top"||d.pp==="bg"?100:35),"%");
+   if(hasArt)h+=`<div class="pe-row">${btn("ha",null,d.ha?"Show the old picture":"Hide the old picture",null,!!d.ha)}</div>`}
   if(tx)h+=sl("fs","Text size",8,120,1,d.fs||parseFloat(getComputedStyle(sel.node).fontSize)||17,"px");
   if(!drawingOnly)h+=fxSection(d,false,sw,sl,btn);
   h+=everySection();
