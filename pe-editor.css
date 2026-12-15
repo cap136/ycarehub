@@ -257,3 +257,8 @@ img.pe-elpic[data-pp="left"]{float:left;margin:0 10px 6px 0}
 img.pe-elpic[data-pp="right"]{float:right;margin:0 0 6px 10px}
 img.pe-elpic[data-pp="icon"]{display:inline-block;vertical-align:middle;margin:0 .35em 0 0;border-radius:4px}
 .pe-hideart>svg,.pe-hideart>.art,.pe-hideart>.ico,.pe-hideart>img:not(.pe-elpic){display:none!important}
+
+/* pictures inside cards: easy to find and grab while editing */
+.pe-on #view :is(.lk,.tile,.urow,.otr,.ws) :is(svg,img,.art){cursor:grab;border-radius:10px;transition:outline-color .12s}
+.pe-on #view :is(.lk,.tile,.urow,.otr,.ws):hover :is(svg,img,.art){outline:2px dashed #0d8f8a88;outline-offset:3px}
+.pe-on #view :is(.lk,.tile,.urow,.otr,.ws) :is(svg,img,.art):hover{outline:3px solid #0d8f8a;outline-offset:3px;background:#0d8f8a14}

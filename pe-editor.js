@@ -396,6 +396,8 @@ function drawTools(R){
   const d=(PX()||{el:{}}).el[sel.path]||{};
   h+=tb("panel",IC.sliders,"Edit box");
   if(isTexty(sel.node))h+=tb("type",IC.type,"Type new words");
+  if(sel.node.matches(PICSEL)&&cardOf(sel.node))h+=tb("grpup",IC.group,"Group with its box");
+  else if(sel.node.matches(CARDSEL)&&[...sel.node.querySelectorAll("svg,.art,img")].some(x=>!x.classList.contains("pe-elpic")))h+=tb("grp",d.grp?IC.multi:IC.group,d.grp?"Ungroup the picture":"Group the picture with this box",!!d.grp);
   const par=chainOf(sel.node.parentElement||view)[0];if(par)h+=tb("bigger",IC.bigger,"Pick the bigger part");
   h+=tb("fwd",IC.fwd,"Bring forward")+tb("back",IC.back,"Send back");
   if(d.del){tools.innerHTML=tb("restore",IC.reset,"Bring it back");tools.hidden=false;const tw0=tools.offsetWidth;tools.style.left=clamp(R.l+R.w/2-tw0/2,-4,Math.max(0,view.clientWidth-tw0+4))+"px";tools.style.top=Math.max(-60,R.t-tools.offsetHeight-12)+"px";return}
@@ -434,12 +436,19 @@ function endTyping(){
 /* ---------- pointer: pick, drag, resize, turn, slide, pinch ---------- */
 let g=null;const ptrs=new Map();
 function inUI(t){return t.closest&&t.closest(".pe-bar,.pe-panel,.pe-pal,.pe-menu,.pe-tools,.pe-tip,.pe-toggle,.pe-free")}
+const PICSEL="svg,img,.art";const CARDSEL=".lk,.tile,.urow,.btn,.umenu > *,.otr,.ws";
+function cardOf(n){const c=n&&n.parentElement&&n.parentElement.closest(CARDSEL);return c&&inRoot(c)?c:null}
+function elData(n){const pa=pathOf(n),p=P();return (p&&p.el&&p.el[pa])||(SP()&&SP().el&&SP().el[pa])||{}}
+function cardGrouped(c){try{return !!elData(c).grp}catch(e){return false}}
 function hit(t){
  const itn=t.closest&&t.closest(".pe-item");if(itn&&view.contains(itn))return {kind:"item",id:itn.dataset.id};
  if(!inRoot(t)||t===view||t===layer)return null;
  const ch=chainOf(t);if(!ch.length)return null;
  if(sel&&sel.kind==="el"){const i=ch.indexOf(sel.node);if(i>0)return {kind:"el",node:ch[i-1]};if(i===0)return {kind:"el",node:ch[0]}}
  const card=[...ch].reverse().find(n=>n.matches(".lk,.tile,.urow,.btn,.umenu > *,.otr,.ws"));
+ /* pictures inside a card are their own piece unless the card is grouped */
+ const pic=ch.find(n=>n.matches(PICSEL));
+ if(card&&pic&&pic!==card&&!cardGrouped(card))return {kind:"el",node:pic};
  const n=card||ch[0];return {kind:"el",node:n};
 }
 const same=(a,b)=>a&&b&&((b.kind==="multi"&&a.kind==="item")?b.ids.includes(a.id):a.kind===b.kind&&(a.kind==="item"?a.id===b.id:a.node===b.node));
@@ -637,6 +646,8 @@ function act(a,v){
  const d=sel.kind==="el"&&/^(fwd|back|hide|delel|restore)$/.test(a)?(p.el[sel.path]=p.el[sel.path]||{}):null;
  switch(a){
   case "panel":panelOpen();return;
+  case "grp":{snap();const dd=p.el[sel.path]=p.el[sel.path]||{};if(dd.grp)delete dd.grp;else dd.grp=1;cleanEl(p,sel.path);save();say(dd.grp?"Grouped. The picture moves with its box.":"Ungrouped. You can grab the picture by itself.");drawSel();panelDraw();return}
+  case "grpup":case "pickbox":{const c=cardOf(sel.node);if(!c)return;const cp=pathOf(c);if(a==="grpup"){snap();const dd=p.el[cp]=p.el[cp]||{};dd.grp=1;save();say("Grouped. The picture moves with its box.")}select({kind:"el",node:c,path:cp});return}
   case "type":startTyping();return;
   case "photo":choosePic(it);return;
   case "stk":{snap();it.stk=it.stk?0:1;if(it.stk){it.fit="whole";it.bw=0;it.sh="rect";it.z=1;it.px=0;it.py=0;if(it.iw&&it.ih)it.h=Math.max(30,Math.round(it.w*it.ih/it.iw))}else{it.fit="fill";it.sh="round"}save();refreshItem(it);panelDraw();return}
@@ -1050,7 +1061,9 @@ function panelDraw(){
   if(!drawingOnly){const hasArt=[...sel.node.querySelectorAll("svg,.art,.ico,img")].some(x=>!x.classList.contains("pe-elpic"));
    h+=`<h4>Picture</h4><div class="pe-row">${btn("elpic",null,d.pic?"Change picture":"Add a picture",IC.pic)}${d.pic?btn("nopicel",null,"Remove picture",IC.trash):""}</div>`;
    if(d.pic)h+=`<div class="pe-row">${[["top","Top"],["left","Left"],["right","Right"],["icon","Small icon"],["bg","Background"]].map(([k,l])=>btn("pp",k,l,null,(d.pp||"top")===k)).join("")}</div>`+sl("pw",d.pp==="bg"?"Size (100 fills it)":"Picture size",10,100,1,d.pw||(d.pp==="icon"?30:!d.pp||d.pp==="top"||d.pp==="bg"?100:35),"%");
-   if(hasArt)h+=`<div class="pe-row">${btn("ha",null,d.ha?"Show the old picture":"Hide the old picture",null,!!d.ha)}</div>`}
+   if(hasArt)h+=`<div class="pe-row">${btn("ha",null,d.ha?"Show the old picture":"Hide the old picture",null,!!d.ha)}</div>`;
+   if(hasArt&&sel.node.matches(CARDSEL))h+=`<h4>Picture and box</h4><div class="pe-row">${btn("grp",null,d.grp?"Ungroup the picture":"Group the picture with this box",IC.group,!!d.grp)}</div><p class="pe-note">${d.grp?"Grouped: grabbing the picture moves the whole box.":"Not grouped: grab the picture to move or size it by itself."}</p>`}
+  if(drawingOnly&&cardOf(sel.node))h+=`<h4>Picture and box</h4><div class="pe-row">${btn("grpup",null,"Group with its box",IC.group)}${btn("pickbox",null,"Pick the whole box",null)}</div><p class="pe-note">Right now this picture moves by itself. Group it to move it with its box.</p>`;
   if(tx)h+=sl("fs","Text size",8,120,1,d.fs||parseFloat(getComputedStyle(sel.node).fontSize)||17,"px");
   if(!drawingOnly)h+=fxSection(d,false,sw,sl,btn);
   h+=everySection();
