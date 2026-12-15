@@ -369,7 +369,7 @@ function selRect(){
  if(sel.kind==="item"){const it=itemOf(sel.id);if(!it)return null;const n=nodeOfItem(it.id);return {l:it.x*pu,t:it.y*pu,w:it.w*pu,h:(it.k==="text"&&n?n.offsetHeight:it.h*pu),r:it.r||0}}
  const r=sel.node.getBoundingClientRect();return {l:r.left-vr.left,t:r.top-vr.top,w:r.width,h:r.height,r:0};
 }
-function drawSel(){
+function drawSel(){try{if(!(g&&g.started))setTimeout(grabSync,0);else grab.hidden=true}catch(e){}
  if(!selBox)return;const R=ON&&selRect();
  if(!R){selBox.hidden=true;tools.hidden=true;return}
  Object.assign(selBox.style,{left:R.l+"px",top:R.t+"px",width:R.w+"px",height:R.h+"px",rotate:R.r?R.r+"deg":""});
@@ -451,9 +451,29 @@ function hit(t){
  if(card&&pic&&pic!==card&&!cardGrouped(card))return {kind:"el",node:pic};
  const n=card||ch[0];return {kind:"el",node:n};
 }
+/* ---------- floating grab spot for pictures inside cards ---------- */
+const grab=document.createElement("button");grab.type="button";grab.className="pe-grab";grab.hidden=true;grab.title="Grab the picture";grab.setAttribute("aria-label","Grab the picture");
+grab.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M12 2l-3 3M12 2l3 3M12 22l-3-3M12 22l3-3M2 12l3-3M2 12l3 3M22 12l-3-3M22 12l-3 3"/></svg>';
+document.body.appendChild(grab);let grabFor=null;
+function cardPics(c){return [...c.querySelectorAll(PICSEL)].filter(x=>!x.closest("svg")||x.matches("svg")).filter(x=>!x.parentElement.closest("svg")&&!x.classList.contains("pe-elpic")&&x.getBoundingClientRect().width>8)}
+function showGrab(pic){if(!ON||!pic||!document.contains(pic)){grab.hidden=true;grabFor=null;return}
+ const c=cardOf(pic);if(c&&cardGrouped(c)){grab.hidden=true;grabFor=null;return}
+ const r=pic.getBoundingClientRect();grabFor=pic;grab.hidden=false;
+ const gw=grab.offsetWidth||36;grab.style.left=(r.left+scrollX-gw-14)+"px";grab.style.top=(r.top+scrollY+r.height/2-gw/2)+"px"}
+function grabSync(){if(!ON){grab.hidden=true;return}
+ if(sel&&sel.kind==="el"&&sel.node){if(sel.node.matches(PICSEL)&&cardOf(sel.node))return showGrab(sel.node);if(sel.node.matches(CARDSEL)&&!cardGrouped(sel.node)){const ps=cardPics(sel.node);if(ps.length)return showGrab(ps[0])}}
+ if(grabFor&&!grabHover)grab.hidden=true}
+let grabHover=false;
+document.addEventListener("pointermove",e=>{if(!ON||e.pointerType!=="mouse"||(g&&g.started))return;if(e.target===grab||grab.contains(e.target))return;
+ const t=e.target;const c=t.closest&&t.closest(CARDSEL);if(c&&inRoot(c)&&!cardGrouped(c)){const ps=cardPics(c);if(ps.length){const near=ps.find(x=>x.contains(t))||ps[0];grabHover=true;showGrab(near);return}}
+ grabHover=false;grabSync()},{passive:true});
+addEventListener("scroll",()=>{if(!grab.hidden&&grabFor)showGrab(grabFor)},{passive:true});
 const same=(a,b)=>a&&b&&((b.kind==="multi"&&a.kind==="item")?b.ids.includes(a.id):a.kind===b.kind&&(a.kind==="item"?a.id===b.id:a.node===b.node));
 document.addEventListener("pointerdown",e=>{
  if(!ON)return;const t=e.target;
+ if(grabFor&&(t===grab||grab.contains(t))){e.preventDefault();e.stopPropagation();closeMenus();if(typing)endTyping();const node=grabFor;
+  const h={kind:"el",node};const isSel=same(h,sel);if(!isSel)select({kind:"el",node,path:pathOf(node)});
+  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});g={h,isSel:true,inSel:false,x0:e.clientX,y0:e.clientY,moved:false,mouse:true,pid:e.pointerId,started:false,fromGrab:true};return}
  if(t.closest&&t.closest(".pe-draw"))return;
  if(t.closest&&t.closest(".pe-h")){startHandle(e,t.closest(".pe-h").dataset.h);return}
  if(inUI(t))return;
@@ -534,6 +554,7 @@ function endPtr(e){
  if(sel&&sel.kind==="el"&&sel.node)sel.node.style.pointerEvents="";
  if(!G.moved){
   if(!G.h){deselect();return}
+  if(G.fromGrab){drawSel();return}
   if(G.isSel&&sel&&sel.kind==="multi"){const its=sel.ids.map(itemOf);if(G.h.kind==="item"&&its.length&&its[0]&&its[0].g&&its.every(x=>x&&x.g===its[0].g))select({kind:"item",id:G.h.id,drill:true});return}
   if(G.isSel)secondTap();
   else select(G.h.kind==="el"?{kind:"el",node:G.h.node,path:pathOf(G.h.node)}:{kind:"item",id:G.h.id});
@@ -1179,7 +1200,7 @@ pinBox.addEventListener("click",e=>{const b=e.target.closest("[data-pin]");if(!b
 pinBox.querySelector("input").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();tryPin()}});
 
 /* ---------- on / off ---------- */
-function setOn(v){if(v&&!ADM()){YE().askPin?YE().askPin(()=>setOn(true)):0;return}ON=!!v;lsSet(LS+"-on",ON);if(!ON){SHOWDEL=false;document.documentElement.classList.remove("pe-showdel")}document.documentElement.classList.toggle("pe-on",ON);if(!ON){TOOL="move";placeDraw();deselect();closeMenus();panel.hidden=true;pal.hidden=true;tip.classList.remove("show")}else{palDraw();if(!lsGet(LS+"-tip",0))tip.classList.add("show")}toggleBtn();drawSel();barState()}
+function setOn(v){if(v&&!ADM()){YE().askPin?YE().askPin(()=>setOn(true)):0;return}ON=!!v;if(!ON){grab.hidden=true;grabFor=null}lsSet(LS+"-on",ON);if(!ON){SHOWDEL=false;document.documentElement.classList.remove("pe-showdel")}document.documentElement.classList.toggle("pe-on",ON);if(!ON){TOOL="move";placeDraw();deselect();closeMenus();panel.hidden=true;pal.hidden=true;tip.classList.remove("show")}else{palDraw();if(!lsGet(LS+"-tip",0))tip.classList.add("show")}toggleBtn();drawSel();barState()}
 function toggleBtn(){const c=document.getElementById("crumbs");if(!c)return;let b=c.querySelector(".pe-toggle");if(!ADM()){if(b)b.remove();return}if(!b){b=document.createElement("button");b.type="button";b.className="pe-toggle";c.appendChild(b)}b.setAttribute("aria-pressed",ON);b.innerHTML=IC.pencil+(ON?"Editing":"Edit page")}
 document.addEventListener("click",e=>{const b=e.target.closest(".pe-toggle");if(b){e.preventDefault();setOn(!ON)}});
 new MutationObserver(()=>{const c=document.getElementById("crumbs");if(c&&!c.querySelector(".pe-toggle")&&ADM())toggleBtn()}).observe(document.getElementById("crumbs")||document.body,{childList:true});
