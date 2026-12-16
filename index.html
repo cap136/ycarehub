@@ -95,6 +95,7 @@ details.howto.mini{margin:6px 0 12px;padding:4px 12px;font-size:15px}details.how
 .ucover{position:relative;border:4px solid #13201f;border-radius:22px;padding:20px 20px 18px;color:#13201f;box-shadow:6px 6px 0 var(--line);overflow:hidden;margin-top:6px}
 .ucover .unum{font-family:"Lilita One";font-size:64px;line-height:.9;opacity:.9}.ucover .unum.long{font-size:clamp(30px,5.2vw,48px);line-height:1;max-width:calc(100% - 180px)}
 .ych-ph{display:none!important}
+.dayb summary{align-items:flex-start!important}.dtime{flex:0 0 96px;font-weight:900;padding-top:2px}.dname{flex:1}.defs{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}.defs .chip{background:var(--soft,#e6f3fb);color:#13201f;border:1.5px solid #13201f;font-size:13px}.dayb.lit{border-left-color:#8b238f;background:#fbeefb;color:#13201f}.dfoc{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.dfoc select{font:inherit;font-weight:700;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:44px;max-width:100%}@media(max-width:560px){.dayb summary{flex-wrap:wrap}.dtime{flex:0 0 100%}}
 @media(min-width:760px){.pf.pfw{grid-column:span 2}}.pfw li{margin:5px 0}.pfw p+p{margin-top:8px}
 .ucover h2{font-size:clamp(30px,5vw,42px);max-width:15ch;margin-top:4px}
 .ucover p{margin:6px 0 0;font-weight:800;max-width:40ch}
@@ -440,6 +441,7 @@ var GOODB=[["Good plan","#a3cb38",UP],["Not a good plan","#ff5a5f",DN]];
 <script src="data/inventory.js"></script>
 <script src="data/reference.js?v=2"></script>
 <script src="data/samples.js?v=1"></script>
+<script src="data/day.js?v=1"></script>
 <script>
 {
 const C=["#ff8a3d","#ffd23f","#ff5a5f","#3dc1d3","#a3cb38","#9b6bff","#4b8bff","#f78fb3","#26de81","#ffa94d"];
@@ -500,7 +502,7 @@ let cur=null; // current game state
 
 /* ---------- views ---------- */
 function crumbs(l,g){
- const u=l&&(l.u||l);const atHome=!(location.hash||"").slice(1);$("#crumbs").innerHTML=(atHome?"":`<button data-go="" class="homeb" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home</button>`)+(!l?"":`${l.u?`<button data-go="u${u.n}">${esc(themeName(u))}</button>`:""}${g?`<button data-go="l${l.n}">${esc(planName(l))}: ${esc(CLEAR_PATHS?planTitle(l):l.t)}</button>`:""}`)+(g&&g.ty!=="sheet"&&g.ty!=="cards"&&g.ty!=="res"?`<details class="pmenu"><summary>Print</summary><div><button data-go="l${l.n}-cards-${g.id}">Answer cards for this activity</button><button data-go="l${l.n}-sheet-${g.id}">Make it a worksheet</button></div></details>`:"")+`${SHOW_ADAPT?`<button class="adapt" data-act="adopen">Adapt${AD.edit?": picture mode on":""}</button>`:""}${(()=>{const u0=PE.find(x=>x.n===TOP_THEME);return u0?`<button class="reqb" data-go="u${u0.n}">${esc(themeName(u0))}</button>`:""})()}<button class="${PE.find(x=>x.n===TOP_THEME)?"reqb2":"reqb"}" data-go="lanyards">Lanyard cards</button><button class="reqb2" data-go="req">Requirements</button><button class="reqb2" data-go="ref">Reference</button><button class="helpb" data-go="help">Help</button>`;
+ const u=l&&(l.u||l);const atHome=!(location.hash||"").slice(1);$("#crumbs").innerHTML=(atHome?"":`<button data-go="" class="homeb" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home</button>`)+(!l?"":`${l.u?`<button data-go="u${u.n}">${esc(themeName(u))}</button>`:""}${g?`<button data-go="l${l.n}">${esc(planName(l))}: ${esc(CLEAR_PATHS?planTitle(l):l.t)}</button>`:""}`)+(g&&g.ty!=="sheet"&&g.ty!=="cards"&&g.ty!=="res"?`<details class="pmenu"><summary>Print</summary><div><button data-go="l${l.n}-cards-${g.id}">Answer cards for this activity</button><button data-go="l${l.n}-sheet-${g.id}">Make it a worksheet</button></div></details>`:"")+`${SHOW_ADAPT?`<button class="adapt" data-act="adopen">Adapt${AD.edit?": picture mode on":""}</button>`:""}${(()=>{const u0=PE.find(x=>x.n===TOP_THEME);return u0?`<button class="reqb" data-go="u${u0.n}">${esc(themeName(u0))}</button>`:""})()}<button class="${PE.find(x=>x.n===TOP_THEME)?"reqb2":"reqb"}" data-go="lanyards">Lanyard cards</button><button class="reqb2" data-go="day">Daily schedule</button><button class="reqb2" data-go="req">Requirements</button><button class="reqb2" data-go="ref">Reference</button><button class="helpb" data-go="help">Help</button>`;
 }
 function startHere(){if(store.get("hidestart",false))return `<p class="noprint" style="margin:10px 0 0"><button class="starthide" data-act="showstart">Show "Start here"</button></p>`;
  return `<section class="start noprint" aria-label="Start here"><h2>Start here</h2><p>New to ycarehub? Pick what you want to do today.</p>
@@ -589,7 +591,8 @@ function efOrder(R){const O=R.order||[],look=n=>(R.ef.find(x=>x[0]===n)||[])[1]|
  const layer=t=>`<div class="efl" style="--c:${t.c}"><b>${esc(t.t)}</b><div class="efbs">${t.s.map(x=>`<button type="button" class="efb" data-efj="${efId(x.n)}">${x.k?`<span class="efn">${x.k}</span>`:""}${esc(x.n)}</button>`).join("")}</div></div>`;
  const card=(t,x)=>{const ps=plans(x.n);return `<details class="howto efc" id="${efId(x.n)}" style="--c:${t.c}"><summary>${x.k?`<span class="efn">${x.k}</span>`:""}<span><b>${esc(x.n)}</b>: ${esc(look(x.n))}</span></summary>
   ${x.on?`<p><b>How it builds:</b> ${esc(x.on)}</p>`:""}<p><b>Ways to practice at Y Care:</b> ${esc(x.p)}</p>${x.r?`<p><b>Ready for the next block when:</b> ${esc(x.r)}</p>`:""}
-  ${ps.length?`<p><b>Lesson plans with this skill:</b> ${ps.map(l=>`<a href="#l${l.n}" data-go="l${l.n}">${esc(planTitle(l))}</a>`).join(", ")}</p>`:""}</details>`};
+  ${window.YCH_DAY?`<p><b>When it comes up in the day:</b> ${dayLinks(Object.keys(YCH_DAY.blocks).filter(k=>YCH_DAY.blocks[k].ef.includes(x.n)))}</p>`:""}
+  ${ps.length?`<p><b>Lesson plans with this skill:</b> ${ps.map(l=>`<a href="#l${l.n}" data-go="l${l.n}">${esc(planTitle(l))}</a>`).join(" · ")}</p>`:""}</details>`};
  return `<section class="card rqsec" id="rf-ef"><h3 class="lsec">Executive functioning: a suggested building order</h3><div class="rqbody">
  <p>Skills stack like blocks, so each one is easier when the ones under it are stronger. This is a suggestion, not a rule. If a child needs a skill that's higher up, start there, at the level they're at now.</p>
  <p>Read the picture from the bottom up. Tap a block to see what the skill looks like and how to practice it.</p>
@@ -599,6 +602,29 @@ function efOrder(R){const O=R.order||[],look=n=>(R.ef.find(x=>x[0]===n)||[])[1]|
  <p>For books, slides and printables that match each skill, <a href="https://cap136.github.io/thrive/#order" target="_blank" rel="noopener">open the Building order page on Thrive Bank</a>.</p>
  <p class="note">Based on the order in Dawson and Guare's list of executive skills, with Emotional Control moved ahead of Working Memory. No one order has been proven best.</p></div></section>`}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-efj]");if(!b||document.documentElement.classList.contains("pe-on"))return;const d=document.getElementById(b.dataset.efj);if(d){d.open=true;d.scrollIntoView({block:"center",behavior:"smooth"});const s=d.querySelector("summary");if(s)s.focus({preventScroll:true})}});
+/* ---------- Daily schedule: each part of the day, its executive functioning skills, how to support them, and what fits ---------- */
+const efOf=l=>PLN(l).std?String(PLN(l).std).split(/[,;\n]+/).map(x=>x.trim()).filter(x=>/^EF: /i.test(x)).map(x=>x.slice(4).trim()):[];
+const dayFits=(b,l)=>efOf(l).length>0&&((b.any||[]).includes(l.u.n)||b.cats.includes(l.u.n)&&efOf(l).some(e=>b.ef.includes(e)));
+const DAYNAME={arrive:"Arrival",circle:"Community circle",active:"Active play",homework:"Homework time",centers:"Choice centers",cleanup:"Clean-up and pickup",meal:"Meals and snack",quiet:"Quiet time",project:"Project block",small:"Small-group games"};
+const dayGo=k=>{const D=window.YCH_DAY,d=D.days.find(x=>x.rows.some(r=>r[2]===k));return d?"day"+(d.id?"-"+d.id:""):"day"};
+const dayLinks=ks=>ks.map(k=>`<a href="#${dayGo(k)}" data-go="${dayGo(k)}">${DAYNAME[k]}</a>`).join(", ");
+function dayPage(id){crumbs();setCat(null);redraw=null;const D=window.YCH_DAY;if(!D){V().innerHTML=`<p class="lede">The schedule didn't load. Refresh the page.</p>`;return}
+ const d=D.days.find(x=>x.id===(id||""))||D.days[0],foc=store.get("dayfocus",""),used=[...new Set(D.days.flatMap(x=>x.rows.flatMap(r=>D.blocks[r[2]].ef)))],names=(window.REF?REF.ef.map(x=>x[0]):used).filter(n=>used.includes(n));
+ const ext=u=>/^https/.test(u);
+ V().innerHTML=`<section class="ucover" style="background:var(--soft,#e6f3fb)"><div class="unum long">Daily schedule</div><h2>The skills in every part of the day</h2><p>Each part of the day asks kids to use executive functioning skills. Tap one to see how to support them, and which lesson plans and tools fit.</p></section>
+ <nav class="umenu noprint" aria-label="Schedules">${D.days.map(x=>`<button data-go="day${x.id?"-"+x.id:""}"${x===d?' class="on" aria-current="page"':""}>${esc(x.name)}</button>`).join("")}</nav>
+ <section class="card rqsec"><h3 class="lsec">${esc(d.name)}, ${esc(d.when)}</h3><div class="rqbody">
+ <p class="dfoc noprint pe-free"><label><b>Skill we're working on:</b> <select data-dayfoc><option value="">All skills</option>${names.map(n=>`<option${n===foc?" selected":""}>${esc(n)}</option>`).join("")}</select></label> <span class="note">Pick one to light up where it comes up in the day.</span> <button type="button" class="btn ghost" data-dayall="1">Open all</button></p>
+ ${d.rows.map(([t,n,k])=>{const b=D.blocks[k],ps=L.filter(l=>dayFits(b,l)).slice(0,5);
+  return `<details class="howto efc dayb${foc&&b.ef.includes(foc)?" lit":""}" data-ef="${esc(b.ef.join("|"))}" style="--c:#7cc4ef"><summary><span class="dtime">${esc(t)}</span><span class="dname"><b>${esc(n)}</b><span class="defs">${b.ef.map(e=>`<span class="chip" data-efc="${esc(e)}">${esc(e)}</span>`).join("")}</span></span></summary>
+  <p><b>What it asks of kids:</b> ${esc(b.ask)}</p><p><b>How to support it:</b></p><ul>${b.sup.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><p><b>Try saying:</b> "${esc(b.say)}"</p>
+  <p><b>SEL standards:</b> ${esc(b.sel)}</p>
+  ${ps.length?`<p><b>Lesson plans that fit:</b> ${ps.map(l=>`<a href="#l${l.n}" data-go="l${l.n}">${esc(planTitle(l))}</a>`).join(" · ")}</p>`:""}
+  <p><b>Tools that help:</b> ${b.tools.map(([a,u])=>ext(u)?`<a href="${u}" target="_blank" rel="noopener">${esc(a)}</a>`:`<a href="${u}" data-go="${u.slice(1)}">${esc(a)}</a>`).join(", ")}</p></details>`}).join("")}
+ <p class="note">Times are the sample schedule from the <a href="#req-sched" data-go="req-sched">Requirements page</a>. Change them to match your site.</p></div></section>`;
+ window.scrollTo(0,0)}
+document.addEventListener("change",e=>{if(!e.target.matches||!e.target.matches("[data-dayfoc]"))return;const v=e.target.value;store.set("dayfocus",v);document.querySelectorAll(".dayb").forEach(d=>d.classList.toggle("lit",!!v&&d.dataset.ef.split("|").includes(v)))});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-dayall]");if(!b)return;const on=b.dataset.dayall==="1";document.querySelectorAll(".dayb").forEach(d=>d.open=on);b.dataset.dayall=on?"0":"1";b.textContent=on?"Close all":"Open all"});
 function reqPage(go){crumbs();setCat(null);redraw=null;const R=window.REQ;if(!R){V().innerHTML=`<p class="lede">The requirements didn't load. Refresh the page.</p>`;return}
  V().innerHTML=`<section class="ucover rqcover" style="background:var(--soft,#e6f3fb)"><div class="unum long">Y Care requirements</div><h2>Licensing, Step Up To Quality and Ohio SEL</h2><p>What each Y Care site needs for licensing, what Step Up To Quality adds, and the Ohio SEL codes to put on lesson plans.</p><p class="tline" style="font-weight:700;opacity:.85">Last updated ${esc(R.updated)}</p></section>
  <nav class="umenu noprint" aria-label="Requirements sections">${RQNAV.map(([k,t])=>`<button data-jump="rq-${k}">${t}</button>`).join("")}</nav>
@@ -715,7 +741,8 @@ function planPage(l){
  const box=planBox(l)||`<section class="pbox"><h3 class="lsec">Lesson plan</h3><p class="note">This lesson plan is empty. Turn on edit mode (Admin) to fill it in.</p></section>`;
  const steps=`<div class="row noprint" style="margin:18px 0 6px;justify-content:space-between">${prev?`<button class="btn ghost" data-go="l${prev.n}">${esc(planName(prev))}: ${esc(planTitle(prev))}</button>`:`<span></span>`}${next?`<button class="btn" data-go="l${next.n}">Next: ${esc(planName(next))}: ${esc(planTitle(next))}</button>`:`<button class="btn ghost" data-go="u${u.n}-plans">Back to ${esc(themeName(u))} plans</button>`}</div>`;
  const del=SMP(l)?(ed?`<p class="noprint pe-free"><button class="btn ghost" data-act="smptog" data-n="${l.n}">${PLN(l).nosample?"Bring back the sample":"Clear this sample"}</button></p>`:PH()):!l.custom?"":ed?`<p class="noprint pe-free"><button class="btn ghost" data-act="delplan" data-n="${l.n}">Remove this plan</button></p>`:PH();
- V().innerHTML=cover+box+(ed?PH():`<p class="noprint"><button class="btn ghost" data-act="planprint">Print this plan</button></p>`)+del+steps;
+ V().innerHTML=cover+box+(ed?PH():`<p class="noprint"><button class="btn ghost" data-act="planprint">Print this plan</button></p>`)+del+steps+(()=>{const es=efOf(l),D=window.YCH_DAY;if(!D||!es.length)return PH("section");const ks=Object.keys(D.blocks).filter(k=>dayFits(D.blocks[k],l));
+  return `<section class="pbox"><h3 class="lsec">How this connects</h3><div class="rqbody"><p><b>Skills it builds:</b> ${es.map(e=>`<a href="#ref" data-go="ref">${esc(e)}</a>`).join(", ")}</p>${ks.length?`<p><b>Where it fits in the day:</b> ${dayLinks(ks)}</p>`:""}<p><b>More for these skills:</b> <a href="https://cap136.github.io/thrive/#order" target="_blank" rel="noopener">Building order and resources on Thrive Bank</a></p></div></section>`})();
 }
 function lesson(l){
  if(CLEAR_PATHS)return planPage(l);
@@ -1445,6 +1472,7 @@ function route(){
  if(h==="help"){helpPage();if(!TOUR.on)window.scrollTo(0,0);return}
  if(h==="req"||/^req-\w+$/.test(h)){reqPage(h.slice(4));return}
  if(h==="ref"){refPage();return}
+ if(/^day(-\w+)?$/.test(h)){dayPage(h.slice(4));return}
  if(h==="lanyards"){crumbs();setCat(null);redraw=null;if(window.YCH_LAN)window.YCH_LAN.page(V());else V().innerHTML=`<p class="lede">Loading the lanyard cards...</p>`;window.scrollTo(0,0);return}
  const mr=h.match(/^l(\d+)-r-(\w+)$/);if(mr){const l=LN(+mr[1]),r=ROUT.find(x=>x.id===mr[2]);if(l&&r){try{speechSynthesis.cancel()}catch(e){}routineView(l,r);window.scrollTo(0,0);return}}
  if(h==="cards"){crumbs();const l0=(cur&&cur.lib&&cur.l)||L[0];cur={l:l0,g:{t:"Card library",d:"Every cue and response card for every lesson, in one place. Pick a lesson and how students will answer."},only:null,from:null,lib:true,resp:true,cue:true,ss:false,sz:"4",ans:false};drawCardsPage();window.scrollTo(0,0);return}
