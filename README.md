@@ -34,7 +34,10 @@ Each lesson page has an **Add to my Lesson Planner** button. It opens the [Lesso
 
 - **Visuals** tab (`#visuals`): the pages from the Canva deck "YMCA Visuals & Policy References" (space signs, staff and student sheets, ratio charts, OCCRRA tips). Each page (`#vis-music`, `#vis-ratio1`...) is one landscape letter sheet with a Print button.
 - Every word, box and picture is a page-editor piece: turn on Edit page to retype, drag, resize, recolor, swap or delete it. Edits save to `data/pages.json`. More, Reset this page goes back to the starting version.
-- In edit mode the Visuals page also has New blank page, Make a copy, Remove (with Bring back), tap a name to rename, and drag dots to reorder. That list saves in `data/site.js` (`visuals`).
+- **Folders:** New folder, tap a folder's name to rename it, drag a folder's button to reorder. Move a page by dragging its dots to another folder (or onto a folder button), or with its Folder menu. Deleting a folder keeps its pages under Not in a folder.
+- **New page:** pick a starting layout (blank, sign, First / Then, choice board, picture schedule, cut-out cards, labels, checklist, chart) or tap Make a copy on any page. Layouts are the `tpl-` pages in `data/visuals.js`.
+- **Print together (everyone):** Add to print on any pages, then set copies, order, and 1, 2, 4, 6 or 9 on a sheet. Admins can save the pile as a Print set, or put the pages all on one new editable page (up to 9).
+- Folders, names, order and print sets save in `data/site.js` (`visuals`). A visitor's print pile stays on their device.
 - Starting pages are in `data/visuals.js`, pictures in `data/pics/vis-*.png`, code in `visuals.js`. Names and birthdays are written by hand on the printed sheets, never typed on the site.
 
 ## Director profiles (every copy)

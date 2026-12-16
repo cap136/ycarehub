@@ -1219,5 +1219,6 @@ if(ON&&!ADM()){ON=false;lsSet(LS+"-on",false);document.documentElement.classList
 window.PageEditor={apply,setOn,toggleBtn,get on(){return ON},data:()=>E,
  /* a still picture of any page's added pieces, w pixels wide (Visuals thumbnails and printing) */
  renderPage(k,w){const d=document.createElement("div"),p=E.pages[k]||seedOf(k),o=pu;pu=w/1000;try{((p&&p.items)||[]).forEach(it=>d.appendChild(itemNode(JSON.parse(JSON.stringify(it)))))}finally{pu=o}return d},
+ getPage(k){return JSON.parse(JSON.stringify(E.pages[k]||seedOf(k)||{el:{},ord:{},items:[]}))},setPage(k,p){E.pages[k]=p;save([k])},
  copyPage(from,to){const p=E.pages[from]||seedOf(from);E.pages[to]=JSON.parse(JSON.stringify(p||{el:{},ord:{},items:[]}));save([to])}};
 })();
