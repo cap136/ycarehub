@@ -40,7 +40,7 @@ document.addEventListener("focusout",()=>setTimeout(()=>{if(PEND&&!typing())draw
 /* ---------- frame ---------- */
 function page(V,h){
  TAB=(h.split("-")[1]||"");
- const head=`<section class="ucover pe-free noprint" style="background:var(--soft,#e6f3fb)"><div class="unum long">Supplies</div><h2>What every site has and needs</h2><p>Log what you have, ask for what you need, and trade with other sites.</p></section>`;
+ const head=`<section class="ucover noprint" style="background:var(--soft,#e6f3fb)"><div class="unum long">Supplies</div><h2>What every site has and needs</h2><p>Log what you have, ask for what you need, and trade with other sites.</p></section>`;
  if(!API()){V.innerHTML=head+`<section class="card pe-free"><h3 class="lsec">Almost ready</h3><p>The supply list isn't connected to its Google Sheet yet. Once it is, this page opens for staff with a code.</p></section>`;return}
  if(!ID||(!D&&err)){V.innerHTML=head+signIn();wireIn();hello();return}
  if(!D){V.innerHTML=head+`<section class="card pe-free"><p class="lede" role="status">Getting the supply list...</p></section>`;if(!loading){loading=true;call("load",{}).then(()=>{loading=false})}return}

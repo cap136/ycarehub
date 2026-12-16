@@ -63,7 +63,7 @@ function index(V){
  const loose=inFold(o,"");
  const secs=o.folders.map(f=>({id:f.id,t:f.t,L:inFold(o,f.id)})).concat(loose.length?[{id:"-",t:"Not in a folder",L:loose}]:[]).filter(s=>ed||s.L.length);
  const chip=(id,t,n)=>`<span class="vis-chip${FOCUS===id?" on":""}" data-chip="${id}">${ed&&id&&id!=="-"?`<span class="vis-grip" data-grip="chip" title="Drag to reorder folders">${GRIP}</span>`:""}<button type="button" data-vf="${id}" aria-pressed="${FOCUS===id}">${esc(t)} <i>${n}</i></button></span>`;
- V.innerHTML=`<section class="ucover pe-free" style="background:var(--soft,#e6f3fb)"><div class="unum long">Visuals</div><h2>Signs, sheets and ratio charts</h2><p>Open a page, or pick a few and print them together.</p></section>
+ V.innerHTML=`<section class="ucover" style="background:var(--soft,#e6f3fb)"><div class="unum long">Visuals</div><h2>Signs, sheets and ratio charts</h2><p>Open a page, or pick a few and print them together.</p></section>
  <div class="pe-free vis-all">
  ${ADMIN()?`<div class="row vis-top noprint"><button type="button" class="btn" data-vis="new" aria-expanded="${NEWP}">New page</button><button type="button" class="btn ghost" data-vis="newfold">New folder</button>${ed?`<span class="note">Tap a name to change it. Drag the dots to move a page or a folder.</span>`:""}</div>`:""}
  <div id="vis-new">${NEWP?newPanel(o):""}</div>
