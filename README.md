@@ -30,6 +30,13 @@ Each lesson page has an **Add to my Lesson Planner** button. It opens the [Lesso
 - Edits save on the device right away and publish to `data/site.js` in this repo. Delete what's inside `window.YCH_SITE = {...}` to go back to the original. The code is `edit.js`.
 - A copy of this site edits only itself (the repo comes from the address).
 
+## Visuals
+
+- **Visuals** tab (`#visuals`): the pages from the Canva deck "YMCA Visuals & Policy References" (space signs, staff and student sheets, ratio charts, OCCRRA tips). Each page (`#vis-music`, `#vis-ratio1`...) is one landscape letter sheet with a Print button.
+- Every word, box and picture is a page-editor piece: turn on Edit page to retype, drag, resize, recolor, swap or delete it. Edits save to `data/pages.json`. More, Reset this page goes back to the starting version.
+- In edit mode the Visuals page also has New blank page, Make a copy, Remove (with Bring back), tap a name to rename, and drag dots to reorder. That list saves in `data/site.js` (`visuals`).
+- Starting pages are in `data/visuals.js`, pictures in `data/pics/vis-*.png`, code in `visuals.js`. Names and birthdays are written by hand on the printed sheets, never typed on the site.
+
 ## Director profiles (every copy)
 
 Site directors can make a profile, Girls Hub style. No student information anywhere.

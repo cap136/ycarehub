@@ -29,7 +29,11 @@ let E=lsGet(LS,{v:1,pages:{}});if(!E.pages)E={v:1,pages:{}};
 let ON=lsGet(LS+"-on",false);
 let pk=pageKey();
 function pageKey(){return (location.hash||"").slice(1)||"home"}
-function P(make){let p=E.pages[pk];if(!p&&make)p=E.pages[pk]={el:{},ord:{},items:[]};if(p){p.el=p.el||{};p.ord=p.ord||{};p.items=p.items||[]}return p}
+/* pages that start out with pieces on them (Visuals tab, data/visuals.js). Used until the page is changed, then the saved copy wins. */
+const SEEDS=window.YCH_VIS_DATA||{seed:{},pics:{}},SEEDC={};
+function seedOf(k){const s=SEEDS.seed[k];return s?(SEEDC[k]=SEEDC[k]||{el:{},ord:{},items:JSON.parse(JSON.stringify(s))}):null}
+function own(){if(!E.pages[pk]){const s=seedOf(pk);if(s){E.pages[pk]=s;delete SEEDC[pk]}}}
+function P(make){if(make)own();let p=E.pages[pk]||seedOf(pk);if(!p&&make)p=E.pages[pk]={el:{},ord:{},items:[]};if(p){p.el=p.el||{};p.ord=p.ord||{};p.items=p.items||[]}return p}
 /* the top header (title, line under it, badge) is the same on every page: its edits live in "_site" */
 const MAST=document.querySelector("header.mast");
 const SITE="_site";
@@ -37,11 +41,11 @@ const isM=path=>/^m/.test(path||"");
 function SP(make){let p=E.pages[SITE];if(!p&&make)p=E.pages[SITE]={el:{},ord:{},items:[]};if(p){p.el=p.el||{};p.ord=p.ord||{};p.items=p.items||[]}return p}
 function PX(make){return sel&&sel.kind==="el"&&isM(sel.path)?SP(make):P(make)}
 const inRoot=t=>!!t&&(view.contains(t)||(!!MAST&&MAST.contains(t)));
-function tidy(){for(const k in E.pages){const p=E.pages[k];if(!Object.keys(p.el||{}).length&&!Object.keys(p.ord||{}).length&&!(p.items||[]).length&&!p.grid&&!(p.lib||[]).length)delete E.pages[k]}}
+function tidy(){for(const k in E.pages){if(/^vis-/.test(k))continue;const p=E.pages[k];if(!Object.keys(p.el||{}).length&&!Object.keys(p.ord||{}).length&&!(p.items||[]).length&&!p.grid&&!(p.lib||[]).length)delete E.pages[k]}}
 let savedT;
 function say(m){const s=document.querySelector(".pe-bar .saved");if(!s)return;s.textContent=m;s.classList.add("show");clearTimeout(savedT);savedT=setTimeout(()=>s.classList.remove("show"),3500)}
 let lastSite=null;
-function save(keys){tidy();keys=(keys||[pk]).slice();const sj=JSON.stringify(E.pages[SITE]||null);if(lastSite!==null&&sj!==lastSite)keys.push(SITE);lastSite=sj;const ok=lsSet(LS,E);keys.forEach(k=>DIRTY.add(k));lsSet(LS+"-dirty",[...DIRTY]);
+function save(keys){own();tidy();keys=(keys||[pk]).slice();const sj=JSON.stringify(E.pages[SITE]||null);if(lastSite!==null&&sj!==lastSite)keys.push(SITE);lastSite=sj;const ok=lsSet(LS,E);keys.forEach(k=>DIRTY.add(k));lsSet(LS+"-dirty",[...DIRTY]);
  if(tok()){say("Saving...");clearTimeout(pushT);pushT=setTimeout(push,1500)}else say(ok?"Saved on this device. Add your GitHub key (More > Settings) so everyone sees it":"Not saved: this device is full")}
 
 /* ---------- the Google Sheet ---------- */
@@ -78,7 +82,7 @@ window.addEventListener("pagehide",()=>{if(DIRTY.size&&tok())push(true)});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){if(DIRTY.size&&tok())push(true)}else if(!typing&&!g){pull().then(ch=>{if(ch){deselect();rerender()}})}});
 
 /* pictures live in IndexedDB (they're too big for normal browser storage) */
-const IMG={};
+const IMG=Object.assign({},SEEDS.pics);
 const dbp=new Promise(res=>{try{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore("img");r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
 async function putImg(id,data,noSend){IMG[id]=data;if(!noSend&&!PICQ.includes(id)){PICQ.push(id);lsSet(LS+"-picq",PICQ)}const db=await dbp;if(!db)return false;return new Promise(res=>{try{const t=db.transaction("img","readwrite");t.objectStore("img").put(data,id);t.oncomplete=()=>res(true);t.onerror=()=>res(false)}catch(e){res(false)}})}
 async function loadAllImg(){const db=await dbp;if(!db)return;await new Promise(res=>{try{const t=db.transaction("img","readonly"),s=t.objectStore("img"),r=s.openCursor();r.onsuccess=()=>{const c=r.result;if(c){IMG[c.key]=c.value;c.continue()}else res()};r.onerror=()=>res()}catch(e){res()}})}
@@ -89,7 +93,7 @@ const UNDO={},REDO={};
 const uchip=document.createElement("div");uchip.className="pe-undochip";uchip.setAttribute("role","status");document.body.appendChild(uchip);let uchipT;
 function showUndo(msg,btnLab,fn){if(!ON)return;uchip.innerHTML=`<span>${msg}</span><button type="button">${btnLab}</button>`;uchip.querySelector("button").onclick=()=>{fn();};uchip.classList.add("show");clearTimeout(uchipT);uchipT=setTimeout(()=>uchip.classList.remove("show"),6000)}
 let uchipQ=0;
-function snap(){clearTimeout(uchipQ);uchipQ=setTimeout(()=>showUndo("Changed.",IC.undo+"Undo",()=>undo()),350);const p=JSON.stringify({p:P()||null,s:E.pages[SITE]||null});(UNDO[pk]=UNDO[pk]||[]).push(p);if(UNDO[pk].length>80)UNDO[pk].shift();REDO[pk]=[];barState()}
+function snap(){clearTimeout(uchipQ);uchipQ=setTimeout(()=>showUndo("Changed.",IC.undo+"Undo",()=>undo()),350);const p=JSON.stringify({p:P()||null,s:E.pages[SITE]||null});(UNDO[pk]=UNDO[pk]||[]).push(p);if(UNDO[pk].length>80)UNDO[pk].shift();REDO[pk]=[];own();barState()}
 function restoreSnap(j){const o=JSON.parse(j);if(o&&("p" in o||"s" in o)){if(o.p)E.pages[pk]=o.p;else delete E.pages[pk];if(o.s)E.pages[SITE]=o.s;else delete E.pages[SITE];resetMast()}else E.pages[pk]=o}
 function curSnap(){return JSON.stringify({p:P()||null,s:E.pages[SITE]||null})}
 function undo(){const u=UNDO[pk];if(!u||!u.length){showUndo("Nothing left to undo on this page.","OK",()=>uchip.classList.remove("show"));return}setTimeout(()=>{clearTimeout(uchipQ);showUndo("Undid your last change.",IC.redo+"Redo",()=>redo())},0);(REDO[pk]=REDO[pk]||[]).push(curSnap());restoreSnap(u.pop());save();deselect();rerender();barState()}
@@ -163,9 +167,10 @@ const SH={
  arrow:'<path d="M0 35H62V8L100 50L62 92V65H0Z"/>',
  banner:'<path d="M0 0H100L88 50L100 100H0L12 50Z"/>',
  line:'<line x1="0" y1="50" x2="100" y2="50"/>',
- dash:'<line x1="0" y1="50" x2="100" y2="50" stroke-dasharray="8 6"/>'
+ dash:'<line x1="0" y1="50" x2="100" y2="50" stroke-dasharray="8 6"/>',
+ dashbox:'<rect x="0" y="0" width="100" height="100" stroke-dasharray="7 4"/>'
 };
-const SHN={rect:"Square",round:"Rounded",circle:"Circle",triangle:"Triangle",diamond:"Diamond",hexagon:"Hexagon",star:"Star",heart:"Heart",badge:"Badge",blob:"Blob",arch:"Arch",speech:"Speech bubble",arrow:"Arrow",banner:"Banner",line:"Line",dash:"Dashed line"};
+const SHN={rect:"Square",round:"Rounded",circle:"Circle",triangle:"Triangle",diamond:"Diamond",hexagon:"Hexagon",star:"Star",heart:"Heart",badge:"Badge",blob:"Blob",arch:"Arch",speech:"Speech bubble",arrow:"Arrow",banner:"Banner",line:"Line",dash:"Dashed line",dashbox:"Dashed box"};
 const shapeIcon=k=>`<svg viewBox="-4 -4 108 108" preserveAspectRatio="xMidYMid meet"><g fill="${k==="line"||k==="dash"?"none":"#3dc1d3"}" stroke="#13201f" stroke-width="7">${SH[k]}</g></svg>`;
 /* picture frame shapes */
 const FR={rect:["Square corners",""],round:["Rounded","border-radius:9%"],circle:["Circle","border-radius:50%"],arch:["Arch","border-radius:50% 50% 0 0 / 38% 38% 0 0"],blob:["Blob","border-radius:42% 58% 55% 45% / 48% 40% 60% 52%"],hexagon:["Hexagon","clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)"],star:["Star","clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 92%,50% 71%,21% 92%,32% 57%,2% 35%,39% 35%)"]};
@@ -173,7 +178,7 @@ const PAL=["#13201f","#ffffff","#9aa5a4","#0d8f8a","#3dc1d3","#4b8bff","#9b6bff"
 const FONTS=[["Nunito","Nunito,system-ui,sans-serif"],["Lilita One","'Lilita One',Impact,sans-serif"],["Easy to read","'Atkinson Hyperlegible',system-ui,sans-serif"],["Handwriting","'Patrick Hand','Comic Sans MS',cursive","Patrick Hand"],["Classic","Georgia,'Times New Roman',serif"],
  ["Fredoka","'Fredoka',system-ui,sans-serif","Fredoka:wght@400;700"],["Baloo 2","'Baloo 2',system-ui,sans-serif","Baloo 2:wght@400;800"],["Poppins","'Poppins',system-ui,sans-serif","Poppins:wght@400;800"],["Quicksand","'Quicksand',system-ui,sans-serif","Quicksand:wght@400;700"],
  ["Comic Neue","'Comic Neue','Comic Sans MS',cursive","Comic Neue:wght@400;700"],["Lexend","'Lexend',system-ui,sans-serif","Lexend:wght@400;800"],["Merriweather","'Merriweather',Georgia,serif","Merriweather:wght@400;900"],
- ["Marker","'Permanent Marker',cursive","Permanent Marker"],["Chalk","'Schoolbell','Patrick Hand',cursive","Schoolbell"],["Neon","'Monoton',Impact,sans-serif","Monoton"],["Typewriter","'Courier Prime','Courier New',monospace","Courier Prime:wght@400;700"]];
+ ["Marker","'Permanent Marker',cursive","Permanent Marker"],["Chalk","'Schoolbell','Patrick Hand',cursive","Schoolbell"],["Neon","'Monoton',Impact,sans-serif","Monoton"],["Typewriter","'Courier Prime','Courier New',monospace","Courier Prime:wght@400;700"],["Arial","Arial,Helvetica,sans-serif"],["Inter","'Inter',Arial,sans-serif","Inter:wght@400;900"]];
 const fontsLoaded=new Set();
 function loadFont(name){const f=FONTS.find(x=>x[0]===name);if(!f||!f[2]||fontsLoaded.has(f[2]))return;fontsLoaded.add(f[2]);const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+f[2].replace(/ /g,"+")+"&display=swap";document.head.appendChild(l)}
 /* ---------- text effects: shadow, outline, glow, highlight/underline, capitals (added text and words on the page) ---------- */
@@ -1209,7 +1214,10 @@ window.addEventListener("resize",()=>{if(!pal.hidden)placePal()});
 
 document.documentElement.classList.toggle("pe-on",ON);
 toggleBtn();apply();barState();if(ON)palDraw();lastSite=JSON.stringify(E.pages[SITE]||null);if(ON&&!lsGet(LS+"-tip",0))tip.classList.add("show");
-loadAllImg().then(()=>apply()).then(()=>pull()).then(ch=>{if(ch)rerender();if(tok()&&(DIRTY.size||PICQ.length))push()});
+loadAllImg().then(()=>apply()).then(()=>pull()).then(ch=>{if(ch)rerender();document.dispatchEvent(new Event("pe-ready"));if(tok()&&(DIRTY.size||PICQ.length))push()});
 if(ON&&!ADM()){ON=false;lsSet(LS+"-on",false);document.documentElement.classList.remove("pe-on");toggleBtn()}
-window.PageEditor={apply,setOn,toggleBtn,get on(){return ON},data:()=>E};
+window.PageEditor={apply,setOn,toggleBtn,get on(){return ON},data:()=>E,
+ /* a still picture of any page's added pieces, w pixels wide (Visuals thumbnails and printing) */
+ renderPage(k,w){const d=document.createElement("div"),p=E.pages[k]||seedOf(k),o=pu;pu=w/1000;try{((p&&p.items)||[]).forEach(it=>d.appendChild(itemNode(JSON.parse(JSON.stringify(it)))))}finally{pu=o}return d},
+ copyPage(from,to){const p=E.pages[from]||seedOf(from);E.pages[to]=JSON.parse(JSON.stringify(p||{el:{},ord:{},items:[]}));save([to])}};
 })();
