@@ -40,6 +40,15 @@ Each lesson page has an **Add to my Lesson Planner** button. It opens the [Lesso
 - Folders, names, order and print sets save in `data/site.js` (`visuals`). A visitor's print pile stays on their device.
 - Starting pages are in `data/visuals.js`, pictures in `data/pics/vis-*.png`, code in `visuals.js`. Names and birthdays are written by hand on the printed sheets, never typed on the site.
 
+## Supplies
+
+- **Supplies** tab (`#supplies`): one county-wide inventory by location, with search, categories, county totals per item, low-stock warnings, pictures, a spreadsheet download and a print list. Add an item, or Count a whole area from the School-Age Master Inventory names.
+- **Requests** (`#supplies-requests`): ask for something new, or ask another site for what they have. Statuses: Waiting, Approved, Ordered, On the way, Got it, Not now. Got it adds the items to the right inventory and takes them off the giving site's.
+- **Trade** (`#supplies-trade`): post what a site has or is looking for, make offers, agree, then It's been moved updates both counts.
+- **Locations and settings** (`#supplies-setup`, coordinator code only): staff code, email for new requests, locations, history.
+- Staff open it once per device with their name, location and the staff code. They change their own location's items; the coordinator can change everything. No children's names or information.
+- Data lives in the "Y Care County Supplies" Google Sheet through `apps-script/supplies/Code.gs` (setup steps are at the top of that file). The web app link goes in `data/supplies.js`. Codes are in the sheet's Settings tab, never in this repo. Page code: `supplies.js`.
+
 ## Director profiles (every copy)
 
 Site directors can make a profile, Girls Hub style. No student information anywhere.
