@@ -95,6 +95,7 @@ details.howto.mini{margin:6px 0 12px;padding:4px 12px;font-size:15px}details.how
 .ucover{position:relative;border:4px solid #13201f;border-radius:22px;padding:20px 20px 18px;color:#13201f;box-shadow:6px 6px 0 var(--line);overflow:hidden;margin-top:6px}
 .ucover .unum{font-family:"Lilita One";font-size:64px;line-height:.9;opacity:.9}.ucover .unum.long{font-size:clamp(30px,5.2vw,48px);line-height:1;max-width:calc(100% - 180px)}
 .ych-ph{display:none!important}
+@media(min-width:760px){.pf.pfw{grid-column:span 2}}.pfw li{margin:5px 0}.pfw p+p{margin-top:8px}
 .ucover h2{font-size:clamp(30px,5vw,42px);max-width:15ch;margin-top:4px}
 .ucover p{margin:6px 0 0;font-weight:800;max-width:40ch}
 .rqsec{margin:14px 0;padding:16px 18px}.rqsec .lsec{margin-top:0}
@@ -438,6 +439,7 @@ var GOODB=[["Good plan","#a3cb38",UP],["Not a good plan","#ff5a5f",DN]];
 <script src="data/requirements.js"></script>
 <script src="data/inventory.js"></script>
 <script src="data/reference.js?v=2"></script>
+<script src="data/samples.js?v=1"></script>
 <script>
 {
 const C=["#ff8a3d","#ffd23f","#ff5a5f","#3dc1d3","#a3cb38","#9b6bff","#4b8bff","#f78fb3","#26de81","#ffa94d"];
@@ -539,7 +541,9 @@ function deckFor(l){const s=SLIDE[l.n];return s?{url:DECKS[s[0]],slide:s[1],name
 /* ---------- themes (day / week / idea) and lesson plans ---------- */
 const YS=()=>(window.YCH_EDIT&&window.YCH_EDIT.site)||window.YCH_SITE||{};
 const THM=u=>((YS().themes||{})[u.n])||{};
-const PLN=l=>((YS().plans||{})[l.n])||{};
+/* a plan is the sample (data/samples.js) with whatever has been typed on the site on top. nosample: the sample was cleared */
+const SMP=l=>(window.YCH_SAMPLES||{})[l.n]||null;
+const PLN=l=>{const o=((YS().plans||{})[l.n])||{},s=SMP(l);return s&&!o.nosample?{...s,...o}:o};
 const EDITING=()=>document.documentElement.classList.contains("pe-on");
 /* Page edits are saved by position. Anything drawn only while editing (or only while viewing) leaves this hidden
    placeholder in the other view, so both views count the same pieces and edits land on the right one. */
@@ -565,7 +569,7 @@ function planBox(l){const P0=PLN(l),ed=EDITING();
  if(ed)return `<section class="pbox pe-free" id="ls-plan"><h3 class="lsec">Lesson plan</h3><div class="pgrid">${PF.map(([k,lab,ph])=>pfield("plans",l.n,k,lab,ph,P0[k])).join("")}</div>${matPicker(l)}${selPicker(l)}<p class="note">Tap a box to type. It saves when you tap off. <a href="#req-sel" data-go="req-sel">See all SEL codes</a></p></section>`;
  const has=PF.filter(([k])=>P0[k]);if(!has.length)return "";
  const lines=v=>String(v).split(/\n+/).map(x=>x.trim()).filter(Boolean);
- return `<section class="pbox" id="ls-plan"><h3 class="lsec">Lesson plan</h3><div class="pgrid">${has.map(([k,lab])=>`<div class="pf"><b>${lab}</b>${k==="steps"?`<ol>${lines(P0[k]).map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`:k==="mat"?`<ul>${lines(P0[k]).map(x=>{const it=invItem(x);return `<li>${esc(x)}${it&&it.s?`<small class="inv-safe">Safety: ${esc(it.s)}</small>`:""}</li>`}).join("")}</ul>`:k==="std"?`<p class="stdchips">${String(P0[k]).split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean).map(c=>{const sl=selOf(c);return `<span class="chip" title="${esc(sl?sl[3]+": "+(/\.b$/i.test(c)?sl[2]:sl[1]):"")}">${esc(c)}</span>`}).join(" ")}</p>`:`<p>${esc(P0[k])}</p>`}</div>`).join("")}</div></section>`}
+ return `<section class="pbox" id="ls-plan"><h3 class="lsec">Lesson plan</h3><div class="pgrid">${has.map(([k,lab])=>`<div class="pf${k==="steps"||k==="notes"?" pfw":""}"><b>${lab}</b>${k==="steps"?`<ol>${lines(P0[k]).map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`:k==="mat"?`<ul>${lines(P0[k]).map(x=>{const it=invItem(x);return `<li>${esc(x)}${it&&it.s?`<small class="inv-safe">Safety: ${esc(it.s)}</small>`:""}</li>`}).join("")}</ul>`:k==="std"?`<p class="stdchips">${String(P0[k]).split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean).map(c=>{const sl=selOf(c);return `<span class="chip" title="${esc(sl?sl[3]+": "+(/\.b$/i.test(c)?sl[2]:sl[1]):"")}">${esc(c)}</span>`}).join(" ")}</p>`:k==="notes"?lines(P0[k]).map(x=>`<p>${esc(x)}</p>`).join(""):`<p>${esc(P0[k])}</p>`}</div>`).join("")}</div></section>`}
 const selOf=c=>{const m=/^([A-E]\d\.\d)/i.exec(String(c).trim());return m&&window.REQ?REQ.sel.find(x=>x[0].toUpperCase()===m[1].toUpperCase()):null};
 function selPicker(l){if(!window.REQ)return "";let og="",h="";REQ.sel.forEach(x=>{if(x[3]!==og){if(og)h+="</optgroup>";og=x[3];h+=`<optgroup label="${esc(og)}">`}h+=`<option value="${x[0]}.a">${x[0]}.a K-2: ${esc(x[1])}</option><option value="${x[0]}.b">${x[0]}.b 3-5: ${esc(x[2])}</option>`});
  if(window.REF)h+=`</optgroup><optgroup label="Executive functioning">${REF.ef.map(([n])=>`<option value="EF: ${esc(n)}">EF: ${esc(n)}</option>`).join("")}`;
@@ -585,7 +589,7 @@ function efOrder(R){const O=R.order||[],look=n=>(R.ef.find(x=>x[0]===n)||[])[1]|
  const layer=t=>`<div class="efl" style="--c:${t.c}"><b>${esc(t.t)}</b><div class="efbs">${t.s.map(x=>`<button type="button" class="efb" data-efj="${efId(x.n)}">${x.k?`<span class="efn">${x.k}</span>`:""}${esc(x.n)}</button>`).join("")}</div></div>`;
  const card=(t,x)=>{const ps=plans(x.n);return `<details class="howto efc" id="${efId(x.n)}" style="--c:${t.c}"><summary>${x.k?`<span class="efn">${x.k}</span>`:""}<span><b>${esc(x.n)}</b>: ${esc(look(x.n))}</span></summary>
   ${x.on?`<p><b>How it builds:</b> ${esc(x.on)}</p>`:""}<p><b>Ways to practice at Y Care:</b> ${esc(x.p)}</p>${x.r?`<p><b>Ready for the next block when:</b> ${esc(x.r)}</p>`:""}
-  ${ps.length?`<p><b>Lesson plans with this skill:</b> ${ps.map(l=>`<a href="#l${l.n}" data-go="l${l.n}">${esc(planName(l))}</a>`).join(", ")}</p>`:""}</details>`};
+  ${ps.length?`<p><b>Lesson plans with this skill:</b> ${ps.map(l=>`<a href="#l${l.n}" data-go="l${l.n}">${esc(planTitle(l))}</a>`).join(", ")}</p>`:""}</details>`};
  return `<section class="card rqsec" id="rf-ef"><h3 class="lsec">Executive functioning: a suggested building order</h3><div class="rqbody">
  <p>Skills stack like blocks, so each one is easier when the ones under it are stronger. This is a suggestion, not a rule. If a child needs a skill that's higher up, start there, at the level they're at now.</p>
  <p>Read the picture from the bottom up. Tap a block to see what the skill looks like and how to practice it.</p>
@@ -633,7 +637,7 @@ function matPicker(l){const a=areaOf(l.u),R=INVR();if(!R.length)return "";const 
 let MPICK=new Set(),MQ="",MT="",MCAT=0;
 const YEd=()=>window.YCH_EDIT||null;
 function asAdmin(fn){const Y=YEd();if(Y&&Y.isAdmin&&Y.isAdmin())fn();else if(Y&&Y.askPin)Y.askPin(fn)}
-function plansUsing(item){const t=String(item).trim().toLowerCase(),P=YS().plans||{};return L.filter(l=>String((P[l.n]||{}).mat||"").split(/\n+/).some(x=>x.trim().toLowerCase()===t))}
+function plansUsing(item){const t=String(item).trim().toLowerCase();return L.filter(l=>String(PLN(l).mat||"").split(/\n+/).some(x=>x.trim().toLowerCase()===t))}
 function matCard(x,u){const k=esc(x.i),used=plansUsing(x.i),on=MPICK.has(x.i);
  return `<div class="mcard${on?" on":""}" data-mitem="${k}" data-mtype="${esc(x.t||"Other")}"><label class="mpick"><input type="checkbox" data-mpick="${k}"${on?" checked":""}> Pick</label><h4>${k}</h4><p class="mmeta">${[x.t,x.age].filter(Boolean).map(esc).join(" · ")}</p>${x.s?`<p class="msafe">Safety: ${esc(x.s)}</p>`:""}${x.low?`<span class="chip inv-low">Low</span>`:""}${used.length?`<div class="mused"><b>In ${used.length} plan${used.length>1?"s":""}:</b> ${used.map(l=>`<button class="lnk" data-go="l${l.n}">${esc(planTitle(l))}</button>`).join(" ")}</div>`:""}<div class="mact"><button class="btn" data-mbuild="${k}">Build an activity</button>${u.lessons.length?`<select data-madd="${k}" aria-label="Add ${k} to a plan"><option value="">Add to a plan...</option>${u.lessons.map(l=>`<option value="${l.n}">${esc(planName(l))}: ${esc(planTitle(l))}</option>`).join("")}</select>`:""}</div></div>`}
 function mIdx(x){return INVR().indexOf(x)}
@@ -661,7 +665,7 @@ function buildPlan(u,items){asAdmin(()=>{const Y=YEd();if(!Y||!Y.addPlan)return;
  const n=Y.addPlan({cat:String(u.n),title:t?"Activity with "+t:"New activity",mat:items.join("\n")});if(!n)return;
  MPICK.clear();syncCustom();try{if(window.PageEditor&&!EDITING())window.PageEditor.setOn(true)}catch(e){}
  if(location.hash==="#l"+n)route();else location.hash="l"+n;setTimeout(route,80)})}
-function addToPlan(n,item){asAdmin(()=>{const Y=YEd();if(!Y||!Y.setMeta)return;const cur=String(((YS().plans||{})[n]||{}).mat||"");const list=cur.split(/\n+/).map(x=>x.trim()).filter(Boolean);if(!list.some(x=>x.toLowerCase()===item.toLowerCase()))list.push(item);Y.setMeta("plans",n,"mat",list.join("\n"));route()})}
+function addToPlan(n,item){asAdmin(()=>{const Y=YEd();if(!Y||!Y.setMeta)return;const cur=String((LN(+n)?PLN(LN(+n)):{}).mat||"");const list=cur.split(/\n+/).map(x=>x.trim()).filter(Boolean);if(!list.some(x=>x.toLowerCase()===item.toLowerCase()))list.push(item);Y.setMeta("plans",n,"mat",list.join("\n"));route()})}
 function mFilter(){const v=V();if(!v)return;const q=MQ.trim().toLowerCase();
  v.querySelectorAll(".mrow").forEach(c=>{const ok=(!MT||c.dataset.mtype===MT)&&(!q||c.dataset.mitem.toLowerCase().includes(q)||c.dataset.mtype.toLowerCase().includes(q));c.style.display=ok?"":"none"});
  v.querySelectorAll(".mgroup").forEach(g=>{g.style.display=[...g.querySelectorAll(".mrow")].some(c=>c.style.display!=="none")?"":"none"});
@@ -710,7 +714,7 @@ function planPage(l){
  const cover=`<section class="ucover lcover" style="background:${T.bg};box-shadow:inset 0 -14px 0 ${UC(u)},6px 6px 0 var(--line)"><div class="unum" style="font-size:22px;opacity:1"><span class="chip" style="background:${UC(u)};color:#fff" data-pe-o="Unit ${u.n} · Lesson ${l.n}">${THM(u).tag?esc(tagName(THM(u).tag))+" · ":""}${esc(planName(l))}</span> <span style="font-family:Nunito;font-weight:900;font-size:14px">${pos+1} of ${u.lessons.length} in ${esc(themeName(u))}</span></div><h2 data-bind="pf:${l.n}:title">${esc(planTitle(l))}</h2>${PLN(l).goal?`<p style="font-size:20px">${esc(PLN(l).goal)}</p>`:PH("p")}<span class="art" aria-hidden="true">${T.art}</span></section>`;
  const box=planBox(l)||`<section class="pbox"><h3 class="lsec">Lesson plan</h3><p class="note">This lesson plan is empty. Turn on edit mode (Admin) to fill it in.</p></section>`;
  const steps=`<div class="row noprint" style="margin:18px 0 6px;justify-content:space-between">${prev?`<button class="btn ghost" data-go="l${prev.n}">${esc(planName(prev))}: ${esc(planTitle(prev))}</button>`:`<span></span>`}${next?`<button class="btn" data-go="l${next.n}">Next: ${esc(planName(next))}: ${esc(planTitle(next))}</button>`:`<button class="btn ghost" data-go="u${u.n}-plans">Back to ${esc(themeName(u))} plans</button>`}</div>`;
- const del=!l.custom?"":ed?`<p class="noprint pe-free"><button class="btn ghost" data-act="delplan" data-n="${l.n}">Remove this plan</button></p>`:PH();
+ const del=SMP(l)?(ed?`<p class="noprint pe-free"><button class="btn ghost" data-act="smptog" data-n="${l.n}">${PLN(l).nosample?"Bring back the sample":"Clear this sample"}</button></p>`:PH()):!l.custom?"":ed?`<p class="noprint pe-free"><button class="btn ghost" data-act="delplan" data-n="${l.n}">Remove this plan</button></p>`:PH();
  V().innerHTML=cover+box+(ed?PH():`<p class="noprint"><button class="btn ghost" data-act="planprint">Print this plan</button></p>`)+del+steps;
 }
 function lesson(l){
@@ -1487,6 +1491,7 @@ document.addEventListener("click",e=>{
  if(a==="adopen"){adOpen();return}
  if(a==="rqprint"){rqPrint();return}
  if(a==="planprint"){window.print();return}
+ if(a==="smptog"){const l=LN(+t.dataset.n),Y=YEd();if(l&&Y&&Y.setMeta){Y.setMeta("plans",l.n,"nosample",PLN(l).nosample?"":"1");route()}return}
  if(a==="qaprint"){rqPrint("rq-quality");return}
  if(a==="adclose"){adClose();return}
  if(a==="piclose"){$("#pim").classList.remove("on");(redraw||route)();return}
@@ -1675,7 +1680,7 @@ setTimeout(invLive,400);
 })();
 </script>
 <script src="data/site.js"></script>
-<script src="edit.js?v=12"></script>
+<script src="edit.js?v=13"></script>
 <script src="pe-editor.js?v=14"></script>
 <script src="lanyards.js?v=4"></script>
 <script src="profiles.js"></script>
