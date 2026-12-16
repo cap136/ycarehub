@@ -99,6 +99,7 @@ details.howto.mini{margin:6px 0 12px;padding:4px 12px;font-size:15px}details.how
 .rqsec{margin:14px 0;padding:16px 18px}.rqsec .lsec{margin-top:0}
 .rqbody p{margin:8px 0;font-weight:600;line-height:1.45}.rqbody ul,.rqbody ol{margin:6px 0 10px;padding-left:22px;font-weight:600;line-height:1.45}
 .rqbody a{color:inherit;text-decoration:underline}.rq-h4{margin:14px 0 4px;font-size:17px}
+.efpic{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:10px;margin:12px 0}.efstack{display:grid;gap:10px}.efl{border:3px solid var(--line);border-radius:14px;padding:9px 11px;display:flex;flex-direction:column;gap:7px;background:var(--card)}.efbs{display:flex;flex-wrap:wrap;gap:8px;flex:1}.efb{flex:1 1 140px;min-height:50px;display:flex;align-items:center;justify-content:center;gap:8px;border:2px solid #13201f;border-radius:10px;background:var(--c);color:#13201f;font-weight:900;font-size:15px;line-height:1.2;padding:7px 9px}.efpic>.efl .efbs{flex-direction:column}.efpic>.efl .efb{flex:1 1 50px}.efn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#13201f;color:#fff;font-weight:900;font-size:15px}details.efc{border-style:solid;border-left:14px solid var(--c);margin:8px 0}details.efc summary{gap:10px;font-weight:700;padding:4px 0}details.efc summary::after{content:"";flex:none;width:10px;height:10px;margin:0 6px 0 auto;border:solid currentColor;border-width:0 3px 3px 0;transform:rotate(45deg)}details.efc[open] summary::after{transform:rotate(225deg)}@media(max-width:700px){.efpic{grid-template-columns:minmax(0,1fr)}.efpic>.efl{order:-1}.efpic>.efl .efbs{flex-direction:row}.efpic>.efl .efb{flex:1 1 120px}}
 .rq-tw{overflow-x:auto;margin:10px 0}.rq-t{border-collapse:collapse;width:100%;min-width:480px;font-size:14px}
 .rq-t th,.rq-t td{border:2px solid #13201f;padding:7px 9px;text-align:left;vertical-align:top}.rq-t th{background:var(--yel,#ffd60a);color:var(--ych-on-yel,#13201f)}
 .rq-grp td{background:#f3eef7;font-weight:900}.rq-blank{display:inline-block;min-width:120px;border-bottom:2px solid #13201f;margin:0 4px}
@@ -435,7 +436,7 @@ var GOODB=[["Good plan","#a3cb38",UP],["Not a good plan","#ff5a5f",DN]];
 <script src="data/resources.js"></script>
 <script src="data/requirements.js"></script>
 <script src="data/inventory.js"></script>
-<script src="data/reference.js"></script>
+<script src="data/reference.js?v=2"></script>
 <script>
 {
 const C=["#ff8a3d","#ffd23f","#ff5a5f","#3dc1d3","#a3cb38","#9b6bff","#4b8bff","#f78fb3","#26de81","#ffa94d"];
@@ -569,10 +570,27 @@ const RQNAV=[["quick","Quick answer"],["who","Who sets what"],["lic","Licensing"
 function refPage(){crumbs();setCat(null);redraw=null;const R=window.REF;if(!R){V().innerHTML=`<p class="lede">The reference didn't load. Refresh the page.</p>`;return}
  const sel=c=>(window.REQ?REQ.sel:[]).filter(x=>x[0][0]===c);
  V().innerHTML=`<section class="ucover" style="background:var(--soft,#e6f3fb)"><div class="unum long">Reference</div><h2>SEL domains and executive functioning</h2><p>The skills to name in lesson plans. Add them to a plan from its Ohio standards box in edit mode.</p><p class="tline" style="font-weight:700;opacity:.85"><a href="${R.sheet}" target="_blank" rel="noopener">Open the SEL &amp; EF Skills sheet</a></p></section>
- <nav class="umenu noprint" aria-label="Reference sections"><button data-jump="rf-sel">SEL domains</button><button data-jump="rf-ef">Executive functioning</button><button data-go="req-sel">All SEL codes</button></nav>
+ <nav class="umenu noprint" aria-label="Reference sections"><button data-jump="rf-sel">SEL domains</button><button data-jump="rf-ef">EF building order</button><button data-go="req-sel">All SEL codes</button></nav>
  <section class="card rqsec" id="rf-sel"><h3 class="lsec">SEL domains (Ohio K-12 SEL, CASEL 5)</h3><div class="rqbody"><p>Ohio's SEL standards group skills into 5 domains. Each domain's codes start with its letter, like D3.2.b.</p>${R.sel.map(([c,n,d])=>`<details class="howto"><summary><b>${c}. ${esc(n)}</b>: ${esc(d)}</summary><div class="rq-tw"><table class="rq-t"><thead><tr><th>Code</th><th>K-2</th><th>3-5</th></tr></thead><tbody>${sel(c).map(x=>`<tr><td><b>${x[0]}</b></td><td>${esc(x[1])}</td><td>${esc(x[2])}</td></tr>`).join("")}</tbody></table></div></details>`).join("")}</div></section>
- <section class="card rqsec" id="rf-ef"><h3 class="lsec">Executive functioning skills</h3><div class="rqbody"><p>The 11 executive functioning skills and what each one looks like during an activity.</p><div class="rq-tw"><table class="rq-t"><thead><tr><th>Skill</th><th>What it looks like in an activity</th></tr></thead><tbody>${R.ef.map(([n,d])=>`<tr><td><b>${esc(n)}</b></td><td>${esc(d)}</td></tr>`).join("")}</tbody></table></div></div></section>`;
+ ${efOrder(R)}`;
  window.scrollTo(0,0)}
+/* executive functioning skills as blocks that stack (REF.order in data/reference.js), then one fold-open card per skill */
+const efId=n=>"ef-"+n.toLowerCase().replace(/[^a-z]+/g,"-");
+function efOrder(R){const O=R.order||[],look=n=>(R.ef.find(x=>x[0]===n)||[])[1]||"";let k=0;const T=O.map(t=>({...t,s:t.s.map(x=>({...x,k:t.help?0:++k}))}));
+ const plans=n=>L.filter(l=>String(PLN(l).std||"").split(/[,;\n]+/).some(c=>c.trim().toLowerCase()===("ef: "+n).toLowerCase()));
+ const layer=t=>`<div class="efl" style="--c:${t.c}"><b>${esc(t.t)}</b><div class="efbs">${t.s.map(x=>`<button type="button" class="efb" data-efj="${efId(x.n)}">${x.k?`<span class="efn">${x.k}</span>`:""}${esc(x.n)}</button>`).join("")}</div></div>`;
+ const card=(t,x)=>{const ps=plans(x.n);return `<details class="howto efc" id="${efId(x.n)}" style="--c:${t.c}"><summary>${x.k?`<span class="efn">${x.k}</span>`:""}<span><b>${esc(x.n)}</b>: ${esc(look(x.n))}</span></summary>
+  ${x.on?`<p><b>How it builds:</b> ${esc(x.on)}</p>`:""}<p><b>Ways to practice at Y Care:</b> ${esc(x.p)}</p>${x.r?`<p><b>Ready for the next block when:</b> ${esc(x.r)}</p>`:""}
+  ${ps.length?`<p><b>Lesson plans with this skill:</b> ${ps.map(l=>`<a href="#l${l.n}" data-go="l${l.n}">${esc(planName(l))}</a>`).join(", ")}</p>`:""}</details>`};
+ return `<section class="card rqsec" id="rf-ef"><h3 class="lsec">Executive functioning: a suggested building order</h3><div class="rqbody">
+ <p>Skills stack like blocks, so each one is easier when the ones under it are stronger. This is a suggestion, not a rule. If a child needs a skill that's higher up, start there, at the level they're at now.</p>
+ <p>Read the picture from the bottom up. Tap a block to see what the skill looks like and how to practice it.</p>
+ <div class="efpic"><div class="efstack">${T.filter(t=>!t.side).reverse().map(layer).join("")}</div>${T.filter(t=>t.side).map(layer).join("")}</div>
+ <p><b>How to use it:</b> pick one numbered skill and work it into what you're already doing for about 3 weeks. Do a review week after every two skills, and keep using the earlier ones.</p>
+ ${T.map(t=>`<h4 class="rq-h4">${esc(t.t)}</h4><p>${esc(t.d)}</p>${t.s.map(x=>card(t,x)).join("")}`).join("")}
+ <p>For books, slides and printables that match each skill, <a href="https://cap136.github.io/thrive/#order" target="_blank" rel="noopener">open the Building order page on Thrive Bank</a>.</p>
+ <p class="note">Based on the order in Dawson and Guare's list of executive skills, with Emotional Control moved ahead of Working Memory. No one order has been proven best.</p></div></section>`}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-efj]");if(!b||document.documentElement.classList.contains("pe-on"))return;const d=document.getElementById(b.dataset.efj);if(d){d.open=true;d.scrollIntoView({block:"center",behavior:"smooth"});const s=d.querySelector("summary");if(s)s.focus({preventScroll:true})}});
 function reqPage(go){crumbs();setCat(null);redraw=null;const R=window.REQ;if(!R){V().innerHTML=`<p class="lede">The requirements didn't load. Refresh the page.</p>`;return}
  V().innerHTML=`<section class="ucover rqcover" style="background:var(--soft,#e6f3fb)"><div class="unum long">Y Care requirements</div><h2>Licensing, Step Up To Quality and Ohio SEL</h2><p>What each Y Care site needs for licensing, what Step Up To Quality adds, and the Ohio SEL codes to put on lesson plans.</p><p class="tline" style="font-weight:700;opacity:.85">Last updated ${esc(R.updated)}</p></section>
  <nav class="umenu noprint" aria-label="Requirements sections">${RQNAV.map(([k,t])=>`<button data-jump="rq-${k}">${t}</button>`).join("")}</nav>
