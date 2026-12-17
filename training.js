@@ -59,7 +59,9 @@ function master(again){if(again)M=null;if(M||MWAIT)return;MERR="";MWAIT=readMast
 
 /* ---------- the page ---------- */
 const view=()=>document.getElementById("view");
-let SURE="",PEND=false,Q="",KIND="",TAG="",BANK="",MQ="",PICK=new Set(),ADDTO="",TOPEN="";
+let SURE="",PEND=false,Q="",KIND="",TAG="",BANK="",MQ="",PICK=new Set(),ADDTO="",TOPEN="",ORG=false,ADDING=false;
+/* the shelf reads like a normal page until Organize (or the site's edit mode) is on */
+const ORGN=()=>ADMIN()&&(ORG||EDITING());
 const typing=()=>{const a=document.activeElement,v=view();return a&&v&&v.contains(a)&&(a.isContentEditable||(/INPUT|TEXTAREA/.test(a.tagName)&&a.type!=="checkbox"))};
 function redraw(){if(!/^#training/.test(location.hash)||!view())return;const y=scrollY;page(view(),location.hash.slice(1));scrollTo(0,y)}
 const later=()=>{if(PEND)return;PEND=true;setTimeout(()=>{PEND=false;if(!typing())redraw()},220)};
@@ -106,7 +108,9 @@ const copyOf=x=>({k:x.k,t:x.t,d:x.d,url:x.url,src:x.src,mt:x.t,md:x.d,tags:x.tag
 
 /* ---------- my shelf ---------- */
 const allTags=o=>[...new Set(o.tags.concat(...o.shelf.map(x=>x.tags||[])))].sort((a,b)=>a.localeCompare(b));
-function shelfCard(o,x){const tg=x.tags||[],open=TOPEN===x.id;return `<article class="tr-c" data-i="${x.id}"><div class="tr-ch"><span class="shop-grip" data-grip="i" title="Drag to another spot or folder">${GRIP}</span><select data-kind aria-label="Kind">${[...new Set(KINDS.concat(x.k))].map(k=>`<option${k===x.k?" selected":""}>${esc(k)}</option>`).join("")}</select>${o.items.some(y=>(x.src&&y.src===x.src)||(x.url&&y.url===x.url))?"<em>On the Training page</em>":""}</div>${thumb(x)}
+function shelfCard(o,x){const tg=x.tags||[],open=TOPEN===x.id;
+ if(!ORGN())return `<article class="tr-c" data-i="${x.id}"><div class="tr-ch"><em>${esc(x.k)}</em>${o.items.some(y=>(x.src&&y.src===x.src)||(x.url&&y.url===x.url))?"<small>On the Training page</small>":""}</div>${thumb(x)}<h4>${esc(x.t)}</h4>${x.d?`<p>${esc(x.d)}</p>`:""}${tg.length?`<div class="tr-tags">${tg.map(t=>`<button type="button" data-t="tagf" data-v="${esc(t)}" aria-label="Show everything tagged ${esc(t)}">${esc(t)}</button>`).join("")}</div>`:""}${x.url?`<div class="row">${opener(x)}</div>`:""}</article>`;
+ return `<article class="tr-c" data-i="${x.id}"><div class="tr-ch"><span class="shop-grip" data-grip="i" title="Drag to another spot or folder">${GRIP}</span><select data-kind aria-label="Kind">${[...new Set(KINDS.concat(x.k))].map(k=>`<option${k===x.k?" selected":""}>${esc(k)}</option>`).join("")}</select>${o.items.some(y=>(x.src&&y.src===x.src)||(x.url&&y.url===x.url))?"<em>On the Training page</em>":""}</div>${thumb(x)}
  <h4 class="shop-ed" contenteditable="true" spellcheck="true" data-f="t">${esc(x.t)}</h4><p class="shop-ed" contenteditable="true" spellcheck="true" data-f="d" data-ph="Add a note">${esc(x.d)}</p>
  ${x.src?"":`<label class="sup-nl"><span>Link</span><input data-f="url" inputmode="url" value="${esc(x.url)}" placeholder="Paste a link"></label>`}
  <details class="tr-tg"${open?" open":""}><summary>${tg.length?tg.map(t=>`<em>${esc(t)}</em>`).join(""):"Tags"}</summary><div class="tr-tl">${allTags(o).map(t=>`<label><input type="checkbox" data-tag="${esc(t)}"${tg.includes(t)?" checked":""}> ${esc(t)}</label>`).join("")}<input data-newtag maxlength="40" placeholder="New tag" aria-label="New tag"></div></details>
@@ -115,11 +119,13 @@ function shelfCard(o,x){const tg=x.tags||[],open=TOPEN===x.id;return `<article c
 function shelfList(o){const w=Q.trim().toLowerCase().split(/\s+/).filter(Boolean),filt=w.length||KIND||TAG;
  const L=o.shelf.filter(x=>(!KIND||x.k===KIND)&&(!TAG||(x.tags||[]).includes(TAG))&&w.every(q=>(x.t+" "+x.d+" "+x.k+" "+x.url+" "+(x.tags||[]).join(" ")).toLowerCase().includes(q)));
  if(filt&&!L.length)return `<p class="lede">Nothing matches. <button type="button" class="btn ghost" data-t="clear">Show everything</button></p>`;
- return o.folders.map(f=>{const G=L.filter(x=>x.f===f.id);if(filt&&!G.length)return "";return `<section class="tr-g" data-g="${f.id}"><div class="tr-gh"><span class="shop-grip" data-grip="g" title="Drag to move this folder">${GRIP}</span><h3 class="lsec shop-ed" contenteditable="true" spellcheck="true" data-st="t">${esc(f.t)}</h3><span>${G.length}</span>${o.folders.length>1?`<button type="button" class="btn ghost" data-t="secx">${SURE===f.id?"Tap again to remove":"Remove folder"}</button>`:""}</div><div class="tr-grid">${G.map(x=>shelfCard(o,x)).join("")}${G.length?"":`<p class="note tr-none">Empty. Drag something here.</p>`}</div></section>`}).join("")}
-function shelf(o){return `<form class="sup-form noprint" data-add><h3 class="lsec">Add to my shelf</h3><label class="sup-nl" style="max-width:none"><span>Paste a link or type a note. For more than one, put each on its own line.</span><textarea name="x" rows="3" required></textarea></label><div class="sup-fs"><label><span>Folder</span>${sel(o.folders,ADDTO&&o.folders.some(f=>f.id===ADDTO)?ADDTO:o.folders[0].id,'name="f"')}</label><label class="big"><span>Name (optional)</span><input name="t" maxlength="140" placeholder="YouTube names fill in by themselves"></label></div><div class="row"><button class="btn">Add</button><button type="button" class="btn ghost" data-go="training-pull">Pull from Staff Training</button></div></form>
- <p class="note">Visitors can't open this page. The code behind your site is public though, so don't keep passwords, staff or student information, or private links here.</p>
+ const org=ORGN();
+ return o.folders.map(f=>{const G=L.filter(x=>x.f===f.id);if((filt||!org)&&!G.length)return "";if(!org)return `<section class="tr-g" data-g="${f.id}"><div class="tr-gh"><h3 class="lsec">${esc(f.t)}</h3><span>${G.length}</span></div><div class="tr-grid">${G.map(x=>shelfCard(o,x)).join("")}</div></section>`;return `<section class="tr-g" data-g="${f.id}"><div class="tr-gh"><span class="shop-grip" data-grip="g" title="Drag to move this folder">${GRIP}</span><h3 class="lsec shop-ed" contenteditable="true" spellcheck="true" data-st="t">${esc(f.t)}</h3><span>${G.length}</span>${o.folders.length>1?`<button type="button" class="btn ghost" data-t="secx">${SURE===f.id?"Tap again to remove":"Remove folder"}</button>`:""}</div><div class="tr-grid">${G.map(x=>shelfCard(o,x)).join("")}${G.length?"":`<p class="note tr-none">Empty. Drag something here.</p>`}</div></section>`}).join("")}
+function shelf(o){const org=ORGN(),add=ADDING||!o.shelf.length;return `<div class="row noprint" style="margin-top:16px">${o.shelf.length?`<button type="button" class="btn${add?" ghost":""}" data-t="adding" aria-expanded="${add}">${add?"Close":"Add something"}</button>${EDITING()?"":`<button type="button" class="btn ${org?"":"ghost"}" data-t="org" aria-pressed="${org}">${org?"Done organizing":"Organize"}</button>`}`:""}</div>
+ ${org?`<p class="note">Tap words to change them. Drag the dots to move things. Everything saves by itself.</p>`:""}${add?`<form class="sup-form noprint" data-add><h3 class="lsec">Add to my shelf</h3><label class="sup-nl" style="max-width:none"><span>Paste a link or type a note. For more than one, put each on its own line.</span><textarea name="x" rows="3" required></textarea></label><div class="sup-fs"><label><span>Folder</span>${sel(o.folders,ADDTO&&o.folders.some(f=>f.id===ADDTO)?ADDTO:o.folders[0].id,'name="f"')}</label><label class="big"><span>Name (optional)</span><input name="t" maxlength="140" placeholder="YouTube names fill in by themselves"></label></div><div class="row"><button class="btn">Add</button><button type="button" class="btn ghost" data-go="training-pull">Pull from Staff Training</button></div></form>
+ <p class="note">Visitors can't open this page. The code behind your site is public though, so don't keep passwords, staff or student information, or private links here.</p>`:""}
  ${o.shelf.length?`<div class="sup-find noprint"><label style="flex:2 1 220px;max-width:none"><span>Find something</span><input type="search" data-q value="${esc(Q)}"></label><label><span>Kind</span><select data-kf><option value="">Everything</option>${[...new Set(o.shelf.map(x=>x.k))].sort().map(k=>`<option${k===KIND?" selected":""}>${esc(k)}</option>`).join("")}</select></label><label><span>Tag</span><select data-tf><option value="">All tags</option>${allTags(o).map(t=>`<option${t===TAG?" selected":""}>${esc(t)}</option>`).join("")}</select></label></div>`:""}
- <div id="tr-sl">${shelfList(o)}</div><div class="row" style="margin:16px 0"><button type="button" class="btn ghost" data-t="newsec">Add a folder</button></div>`}
+ <div id="tr-sl">${shelfList(o)}</div>${org?`<div class="row" style="margin:16px 0"><button type="button" class="btn ghost" data-t="newsec">Add a folder</button></div>`:""}`}
 
 /* ---------- taps and typing ---------- */
 const SHELF=()=>/^#training-shelf/.test(location.hash);
@@ -130,6 +136,9 @@ function tap(b){const a=b.dataset.t,o=load(),sh=SHELF(),box=sh?o.shelf:o.items,g
  if(a==="play"){window.YCH_VIDEO.play("https://youtu.be/"+b.dataset.y,(b.closest(".tr-c").querySelector("h4")||{}).textContent,b);return}
  if(a==="pin")return YE().askPin&&YE().askPin(()=>redraw());
  if(a==="again"){master(true);return redraw()}
+ if(a==="org"){ORG=!ORG;TOPEN="";return redraw()}
+ if(a==="adding"){ADDING=!ADDING;redraw();if(ADDING){const t=view().querySelector("[data-add] textarea");if(t)t.focus()}return}
+ if(a==="tagf"){TAG=b.dataset.v;return redraw()}
  if(a==="clear"){Q=KIND=TAG="";return redraw()}
  if(a==="bank"){BANK=b.dataset.v;MQ="";return redraw()}
  if(!ADMIN())return;
@@ -146,7 +155,7 @@ async function addShelf(f){const lines=f.x.value.split(/\n+/).map(x=>x.trim()).f
   if(u&&y&&!t){try{const j=await (await fetch("https://www.youtube.com/oembed?format=json&url="+encodeURIComponent("https://www.youtube.com/watch?v="+y))).json();t=j.title||""}catch(e){}}
   if(u&&!t){const p=new URL(u),g=/docs\.google\.com\/(\w+)|(drive\.google)|(canva\.com)/.exec(u);t=g?(g[3]?"Canva design":({document:"Google Doc",presentation:"Google Slides",spreadsheets:"Google Sheet",forms:"Google Form"})[g[1]]||"Google Drive file"):p.hostname.replace(/^www\./,"")+(p.pathname.length>1?": "+decodeURIComponent(p.pathname.split("/").filter(Boolean).pop()||"").replace(/\.\w{2,5}$/,"").replace(/[-_]+/g," ").slice(0,70):"")}
   made.push({id:uid("h"),f:f.f.value,k:kindOf(u),t:u?t:(t||l.slice(0,140)),d:!u&&(t||l.length>140)?l:"",url:u,tags:[]})}
- const o=load();ADDTO=f.f.value;o.shelf=made.concat(o.shelf);save(o,made.length===1?"Added to your shelf.":made.length+" added to your shelf.");if(document.activeElement)document.activeElement.blur();redraw()}
+ const o=load();ADDTO=f.f.value;o.shelf=made.concat(o.shelf);ADDING=false;save(o,made.length===1?"Added to your shelf.":made.length+" added to your shelf.");if(document.activeElement)document.activeElement.blur();redraw()}
 function wire(V){const R=V.querySelector(".tr");if(!R)return;const one=s=>R.querySelector(s);
  R.addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(b&&R.contains(b)){e.preventDefault();tap(b)}});
  R.addEventListener("toggle",e=>{if(e.target.matches(".tr-tg")){const id=e.target.closest("[data-i]").dataset.i;if(e.target.open)TOPEN=id;else if(TOPEN===id)TOPEN=""}},true);
@@ -190,6 +199,7 @@ function grips(R){R.querySelectorAll("[data-grip]").forEach(g=>g.addEventListene
    save(o)}redraw();if(moved)scrollTo(0,top-innerHeight/3)};
  addEventListener("pointermove",mv);addEventListener("pointerup",up);addEventListener("pointercancel",up)}))}
 
+window.addEventListener("hashchange",()=>{if(!SHELF()){ORG=ADDING=false}});
 window.YCH_TRAIN={page,redraw,has,show:()=>has()||ADMIN(),admin:ADMIN};
 let was=EDITING()+"|"+ADMIN();new MutationObserver(()=>{const n=EDITING()+"|"+ADMIN();if(n!==was){was=n;redraw()}}).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
 const st=document.createElement("style");st.textContent=`
@@ -197,7 +207,7 @@ const st=document.createElement("style");st.textContent=`
 .tr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px;margin-top:12px;align-items:start}.tr-none{grid-column:1/-1;margin:0;border:2px dashed #8889;border-radius:14px;padding:16px}
 .tr-c{border:2px solid var(--line,#13201f);border-radius:14px;background:var(--card,#fff);padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0}.tr-c h4{margin:0;font-size:19px;line-height:1.25;overflow-wrap:anywhere;white-space:pre-line}.tr-c p{margin:0;font-size:16px;white-space:pre-line;overflow-wrap:anywhere}.tr-c .row{gap:8px;flex-wrap:wrap}
 .tr-c.drag,.tr-g.drag{opacity:.55;outline:4px solid #ffd60a}.foldg .tr-g>:not(.tr-gh){display:none}.foldg .tr-g{margin:8px 0;padding:8px;border:2px solid #8889;border-radius:12px}.foldc .tr-c>:not(.tr-ch):not(h4){display:none}
-.tr-ch{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.tr-ch select{width:auto!important;flex:0 1 auto}
+.tr-ch{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.tr-ch small{font-weight:800;font-size:13px;opacity:.8}.tr-tags{display:flex;flex-wrap:wrap;gap:6px}.tr-tags button{border:1.5px solid #8889;background:none;color:inherit;border-radius:999px;font:700 14px Nunito,system-ui,sans-serif;padding:4px 12px;min-height:32px;cursor:pointer}.tr-ch select{width:auto!important;flex:0 1 auto}
 .tr-v{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:10px;overflow:hidden;background:#13201f;padding:0;cursor:pointer}.tr-v img,.tr-v iframe{width:100%;height:100%;object-fit:cover;border:0;display:block}.tr-v svg{position:absolute;inset:0;margin:auto}
 .tr a.btn{text-decoration:none;display:inline-flex;align-items:center}.tr-a{border:0;background:none;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;padding:4px}
 .tr .shop-ed{display:block}.tr .shop-ed:empty::before{content:attr(data-ph);opacity:.65}.tr-mv{display:flex;flex-wrap:wrap;gap:8px}.tr-mv label{flex:1 1 100%;min-width:0}.tr-bar[hidden]{display:none}.tr .sup-nl{margin:0}

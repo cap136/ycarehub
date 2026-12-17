@@ -62,7 +62,7 @@ Each lesson page has an **Add to my Lesson Planner** button. It opens the [Lesso
 
 - **Training** (`#training`): what staff see, in sections. The button shows for visitors once something is on it.
 - **Pull from Staff Training** (`#training-pull`, admin): reads the master site (https://cap136.github.io/staff-training/) live, including changes saved in its Page Edits sheet, and adds trainings, slideshows, videos, books and handouts here as links. Drafts are left out. "Update to match" brings over new names and links; names changed here are kept.
-- **My shelf** (`#training-shelf`, admin): videos, links, files and notes in folders, with tags. Put anything on the Training page from there.
+- **My shelf** (`#training-shelf`, admin): videos, links, files and notes in folders, with tags. It reads like a normal page; Organize (or edit mode) shows the editing. Put anything on the Training page from there.
 - Saves in `data/site.js` (`training`). Visitors can't open the shelf, but this repo is public, so nothing private goes there. Code: `training.js`.
 
 ## Videos
