@@ -503,9 +503,10 @@ function bindText(bind,val){if(!ADMIN)return;const [kind,n,key]=String(bind).spl
  commit(true)}
 function setLanyard(o){if(!ADMIN)return;snap();S.lanyard=o;commit(false)}
 function setShopping(o){if(!ADMIN)return;snap();S.shopping=o;commit(false)}
+function setTraining(o){if(!ADMIN)return;snap();S.training=o;commit(false)}
 function setVisuals(o){if(!ADMIN)return;snap();S.visuals=o;commit(false)}
 function addPlan(o){if(!ADMIN)return 0;snap();S.plans=S.plans||{};let n=1000;while(S.plans[n])n++;const c={};Object.keys(o||{}).forEach(k=>{if(o[k])c[k]=o[k]});c.cat=String((o||{}).cat||"");S.plans[n]=c;commit(false);return n}
 function delPlan(n){if(!ADMIN||!S.plans||!S.plans[n])return;snap();delete S.plans[n];commit(false)}
-window.YCH_EDIT={get site(){return S},setMeta,addPlan,delPlan,setLanyard,setVisuals,setShopping,bindText,designColors,setDesignColor,token,isAdmin:()=>ADMIN,askPin:cb=>{AFTERPIN=cb||null;pinBox()},design:()=>designBox(),settings:()=>setBox(),lock};
+window.YCH_EDIT={get site(){return S},setMeta,addPlan,delPlan,setLanyard,setVisuals,setShopping,setTraining,bindText,designColors,setDesignColor,token,isAdmin:()=>ADMIN,askPin:cb=>{AFTERPIN=cb||null;pinBox()},design:()=>designBox(),settings:()=>setBox(),lock};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();
