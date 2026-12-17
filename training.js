@@ -16,7 +16,8 @@ const YE=()=>window.YCH_EDIT||{};
 const ADMIN=()=>!!(YE().isAdmin&&YE().isAdmin());
 const EDITING=()=>ADMIN()&&document.documentElement.classList.contains("pe-on");
 let UN=0;const uid=p=>p+Date.now().toString(36)+(UN++).toString(36)+Math.random().toString(36).slice(2,4);
-const web=u=>{u=String(u||"").trim();if(!u||/\s/.test(u))return "";try{const x=new URL(/^https?:/i.test(u)?u:"https://"+u);return /^https?:$/.test(x.protocol)&&/\.[a-z]{2,}$/i.test(x.hostname)?x.href:""}catch(e){return ""}};
+const web=u=>{u=String(u||"").trim();if(!u||/\s/.test(u))return "";try{const x=new URL(/^https?:/i.test(u)?u:"https://"+u);return /^https?:$/.test(x.protocol)&&/\.[a-z]{2,}$/i.test(x.hostname)?fix(x.href):""}catch(e){return ""}};
+const fix=u=>window.YCH_VIDEO?window.YCH_VIDEO.fix(u):u;
 const ytId=u=>{const m=/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/.exec(u||"");return m?m[1]:""};
 const kindOf=u=>!u?"Note":ytId(u)||/vimeo\.com|tiktok\.com|\.mp4(\?|$)/i.test(u)?"Video":/docs\.google\.com\/presentation|canva\.com/i.test(u)?"Slideshow":/docs\.google\.com|drive\.google\.com|\.(pdf|docx?|xlsx?|pptx?)(\?|$)/i.test(u)?"File":"Link";
 const KINDS=["Video","Link","File","Slideshow","Training","Handout","Book or podcast","Activity","Idea","Note"];
@@ -24,7 +25,12 @@ const GRIP='<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" 
 const PLAY='<svg viewBox="0 0 60 60" width="56" height="56" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="#13201f" stroke="#fff" stroke-width="3"/><path d="M24 18l20 12-20 12z" fill="#fff"/></svg>';
 
 /* ---------- saved ---------- */
-function load(){const S=((YE().site||window.YCH_SITE||{}).training)||{};return {secs:clone(S.secs||START.secs),items:clone(S.items||[]),folders:clone(S.folders||START.folders),shelf:clone(S.shelf||[]),tags:clone(S.tags||[])}}
+function load(){const S=((YE().site||window.YCH_SITE||{}).training)||{};const o={secs:clone(S.secs||START.secs),items:clone(S.items||[]),folders:clone(S.folders||START.folders),shelf:clone(S.shelf||[]),tags:clone(S.tags||[])};
+ o.items.concat(o.shelf).forEach(x=>{const u=fix(x.url);if(u!==x.url){x.url=u;if(x.k==="Link")x.k="Video"}});return o}
+/* Google video links saved before the site knew how to read them: give them the video's own name, once */
+const ytName=async y=>{try{return (await (await fetch("https://www.youtube.com/oembed?format=json&url="+encodeURIComponent("https://www.youtube.com/watch?v="+y))).json()).title||""}catch(e){return ""}};
+let HEALED=false;async function heal(){if(HEALED||!ADMIN())return;const L=load();const bad=x=>/^google\.[a-z.]+: search$/.test(x.t)&&ytId(x.url),ids=[...new Set(L.items.concat(L.shelf).filter(bad).map(x=>ytId(x.url)))];if(!ids.length)return;HEALED=true;
+ const nm={};for(const y of ids)nm[y]=await ytName(y);const o=load();let n=0;o.items.concat(o.shelf).forEach(x=>{if(bad(x)&&nm[ytId(x.url)]){x.t=nm[ytId(x.url)];n++}});if(n){save(o);if(!typing())redraw()}}
 function save(o,msg){if(!ADMIN()||!YE().setTraining){toast("Sign in with Admin to change this.");return false}YE().setTraining(o);if(msg)toast(msg);return true}
 const has=()=>load().items.length>0;
 let T;function toast(m){let t=document.getElementById("tr-toast");if(!t){t=document.createElement("div");t.id="tr-toast";t.className="lan-toast";t.setAttribute("role","status");document.body.appendChild(t)}t.textContent=m;t.classList.add("on");clearTimeout(T);T=setTimeout(()=>t.classList.remove("on"),3400)}
@@ -71,7 +77,7 @@ function page(V,h){
  V.innerHTML=`<section class="ucover noprint" style="background:var(--soft,#e6f3fb)"><div class="unum long">${top[0]}</div><h2>${top[1]}</h2><p>${top[2]}</p></section>
  <div class="pe-free sup tr">${ad?`<nav class="sup-tabs noprint" aria-label="Training">${[["","Training page",0],["pull","Pull from Staff Training",0],["shelf","My shelf",o.shelf.length]].map(([k,l,n])=>`<button type="button" data-go="training${k?"-"+k:""}" class="${tab===k?"on":""}"${tab===k?' aria-current="page"':""}>${l}${n?` <i>${n}</i>`:""}</button>`).join("")}</nav>`:""}
  ${tab&&!ad?`<section class="card"><h3 class="lsec">This page is for the site's admin</h3><div class="row"><button type="button" class="btn" data-t="pin">Admin sign in</button><button type="button" class="btn ghost" data-go="training">Go to Training</button></div></section>`:tab==="pull"?pull(o):tab==="shelf"?shelf(o):training(o)}</div>`;
- wire(V)}
+ wire(V);heal()}
 
 const thumb=x=>{const y=ytId(x.url);return y?`<button type="button" class="tr-v" data-t="play" data-y="${y}" aria-label="Play ${esc(x.t)}"><img src="https://i.ytimg.com/vi/${y}/mqdefault.jpg" alt="" loading="lazy">${PLAY}</button>`:""};
 const opener=x=>x.url?`<a class="btn" href="${esc(x.url)}" data-title="${esc(x.t)}" target="_blank" rel="noopener">${ytId(x.url)?"Watch":x.k==="Link"?"Open link":"Open"}</a>`:"";
@@ -152,10 +158,10 @@ function tap(b){const a=b.dataset.t,o=load(),sh=SHELF(),box=sh?o.shelf:o.items,g
  if(a==="sync"){const by=new Map(M.items.map(x=>[x.src,x])),L=changed(o);L.forEach(y=>{const x=by.get(y.src);if(y.t===y.mt)y.t=x.t;if(y.d===y.md)y.d=x.d;y.mt=x.t;y.md=x.d;y.url=x.url});save(o,"Updated to match.");return redraw()}}
 async function addShelf(f){const lines=f.x.value.split(/\n+/).map(x=>x.trim()).filter(Boolean),name=f.t.value.trim(),made=[];if(!lines.length)return;
  for(const l of lines.slice(0,80)){const u=web(l),y=ytId(u);let t=lines.length===1&&name?name:"";
-  if(u&&y&&!t){try{const j=await (await fetch("https://www.youtube.com/oembed?format=json&url="+encodeURIComponent("https://www.youtube.com/watch?v="+y))).json();t=j.title||""}catch(e){}}
+  if(u&&y&&!t)t=await ytName(y);
   if(u&&!t){const p=new URL(u),g=/docs\.google\.com\/(\w+)|(drive\.google)|(canva\.com)/.exec(u);t=g?(g[3]?"Canva design":({document:"Google Doc",presentation:"Google Slides",spreadsheets:"Google Sheet",forms:"Google Form"})[g[1]]||"Google Drive file"):p.hostname.replace(/^www\./,"")+(p.pathname.length>1?": "+decodeURIComponent(p.pathname.split("/").filter(Boolean).pop()||"").replace(/\.\w{2,5}$/,"").replace(/[-_]+/g," ").slice(0,70):"")}
   made.push({id:uid("h"),f:f.f.value,k:kindOf(u),t:u?t:(t||l.slice(0,140)),d:!u&&(t||l.length>140)?l:"",url:u,tags:[]})}
- const o=load();ADDTO=f.f.value;o.shelf=made.concat(o.shelf);ADDING=false;save(o,made.length===1?"Added to your shelf.":made.length+" added to your shelf.");if(document.activeElement)document.activeElement.blur();redraw()}
+ const srch=made.some(x=>/^https?:\/\/(www\.)?google\.[a-z.]+\/search/i.test(x.url));const o=load();ADDTO=f.f.value;o.shelf=made.concat(o.shelf);ADDING=false;save(o,srch?"Added, but that's a Google search page. For a video, open it first, then copy its link.":made.length===1?"Added to your shelf.":made.length+" added to your shelf.");if(document.activeElement)document.activeElement.blur();redraw()}
 function wire(V){const R=V.querySelector(".tr");if(!R)return;const one=s=>R.querySelector(s);
  R.addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(b&&R.contains(b)){e.preventDefault();tap(b)}});
  R.addEventListener("toggle",e=>{if(e.target.matches(".tr-tg")){const id=e.target.closest("[data-i]").dataset.i;if(e.target.open)TOPEN=id;else if(TOPEN===id)TOPEN=""}},true);

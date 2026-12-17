@@ -67,7 +67,7 @@ Each lesson page has an **Add to my Lesson Planner** button. It opens the [Lesso
 
 ## Videos
 
-- Any YouTube link on the site plays in a popup (`video.js`). The popup has Open it on YouTube for videos that don't allow playing on other sites. Channel, playlist and search links still open YouTube.
+- Any YouTube link on the site plays in a popup (`video.js`). Links copied from a Google search page while a video is open there work too. The popup has Open it on YouTube for videos that don't allow playing on other sites. Channel, playlist and search links still open YouTube.
 
 ## Director profiles (every copy)
 
