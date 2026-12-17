@@ -38,14 +38,74 @@ function P(make){if(make)own();let p=E.pages[pk]||seedOf(pk);if(!p&&make)p=E.pag
 const MAST=document.querySelector("header.mast");
 const SITE="_site";
 const isM=path=>/^m/.test(path||"");
+/* headers that show on more than one page are shared too: the band at the top of a section (Training and its topics, an area and its supplies)
+   and any heading with the same words. Their names start with "s." and their edits live in "_site", so one edit shows everywhere. */
+const isS=path=>/^(m|s\.)/.test(path||"");
+const HEADS="h1,h2,h3,h4,h5,.pf>b";
+const MIG=new Set();
+function shareStamp(){
+ const k=pageKey();if(/^vis-/.test(k))return;
+ const was=n=>{const a=[];for(let x=n;x&&x!==view;x=x.parentElement)a.unshift([...x.parentElement.children].filter(c=>!c.classList.contains("pe-layer")&&!c.classList.contains("pe-draw")).indexOf(x));return "v."+a.join(".")};
+ const name=(n,key)=>{if(n.dataset.pe)return;const old=was(n);n.dataset.pe=key;moveEdits(old,key)};
+ view.querySelectorAll(".ucover:not(.lcover)").forEach((n,i)=>{if(!i)name(n,"s.c-"+(document.querySelector(`#crumbs button.reqb2[data-go="${CSS.escape(k)}"],#crumbs button.reqb[data-go="${CSS.escape(k)}"]`)?k:k.replace(/-.*$/,"")))});
+ {const h=k==="help"&&view.querySelector(".hpage>h2");if(h)name(h,"s.c-help.0")}
+ view.querySelectorAll(HEADS).forEach(n=>{if(n.dataset.pe||n.dataset.bind||n.closest(".ucover,.pe-free,.pe-layer,button,a,[data-bind]")||n.querySelector("[data-bind]"))return;const t=norm(n.textContent);if(!t||/\d/.test(t)||t.length>70)return;name(n,"s.h-"+t.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""))});
+}
+/* edits made before headers were shared, saved by their place on one page */
+function moveEdits(old,key){
+ const p=E.pages[pk];if(!p)return;const to=x=>x===old||x.startsWith(old+".")?key+x.slice(old.length):x;let n=0;
+ for(const x of Object.keys(p.el||{}))if(to(x)!==x){const sp=SP(true),y=to(x);sp.el[y]=Object.assign({},p.el[x],sp.el[y]);delete p.el[x];n++}
+ for(const x of Object.keys(p.ord||{})){const v=p.ord[x].map(to);if(to(x)!==x){const sp=SP(true);sp.ord[to(x)]=sp.ord[to(x)]||v;delete p.ord[x];n++}else if(v.some((y,i)=>y!==p.ord[x][i])){p.ord[x]=v;n++}}
+ if(n){MIG.add(pk);if(DIRTY.has(pk)){DIRTY.add(SITE);lsSet(LS+"-dirty",[...DIRTY]);lsSet(LS,E)}}
+}
+/* a renamed section band renames its button in the top bar */
+let TD=null,TDX=0;
+const TITLE={req:"Y Care requirements"};/* bands whose words differ from their tab */
+/* the tabs: everything in the top bar except the trail back (category and lesson plan) */
+const isTop=b=>b.matches(".reqb,.reqb2,.helpb,.homeb");
+const tabName=k=>{const sp=SP(),d=sp&&sp.el["s.c-"+(k||"home")+".0"];return d&&d.t?norm(d.t):""};
+const tabText=b=>b.querySelector("svg")?b.lastChild:b;
+let TN=null;
+function nameTabs(){if(TD||TN)return;
+ document.querySelectorAll("#crumbs button[data-go],[data-tn]").forEach(b=>{if(b.dataset.tn==null&&!isTop(b))return;const k=b.dataset.tn!=null?b.dataset.tn:b.dataset.go;if(/^[ul]\d/.test(k))return;const x=tabText(b);if(b.dataset.was==null)b.dataset.was=x.textContent;const t=tabName(k)||b.dataset.was;if(x.textContent!==t)x.textContent=t});orderTabs()}
+/* rename a tab right in the bar: tap the tab of the page you're on (so two taps on any tab). The name changes everywhere the tab is mentioned. */
+function renameTab(b){const k=b.dataset.go,was=b.dataset.was||norm(tabText(b).textContent),now=norm(tabText(b).textContent),i=document.createElement("input");
+ i.className="pe-tabname";i.value=now;i.maxLength=40;i.setAttribute("aria-label","Name of this tab");const fit=()=>i.style.width=Math.max(5,i.value.length+2)+"ch";fit();b.hidden=true;b.after(i);TN=i;i.focus();i.select();
+ const done=keep=>{if(TN!==i)return;TN=null;const t=norm(i.value);i.remove();b.hidden=false;if(!keep||t===now){nameTabs();return}
+  /* a category tab (School Days Out) uses the category's own name, which already shows everywhere */
+  const cat=/^u(\d+)$/.exec(k);if(cat){const sp=SP(),h=sp&&sp.el["s.c-"+k+".0"];if(h&&h.t!=null){delete h.t;delete h.o;if(!Object.keys(h).length)delete sp.el["s.c-"+k+".0"];save([SITE])}if(window.YCH_EDIT&&YCH_EDIT.bindText)YCH_EDIT.bindText("tn:"+cat[1]+":name",t);nameTabs();setTimeout(()=>say("Renamed everywhere"),0);return}
+  snap();const sp=SP(true),p="s.c-"+(k||"home")+".0",d=Object.assign({},sp.el[p]);
+  if(!t||t===was){delete d.t;delete d.o}else{d.t=t;d.o=TITLE[k]||was}
+  if(Object.keys(d).length)sp.el[p]=d;else delete sp.el[p];save([SITE]);rerender();nameTabs();setTimeout(()=>say("Renamed everywhere"),0)};
+ i.addEventListener("input",fit);i.addEventListener("blur",()=>done(true));i.addEventListener("keydown",e=>{e.stopPropagation();if(e.key==="Enter"||e.key==="Escape"){e.preventDefault();done(true)}})}
+document.addEventListener("click",e=>{const b=ON&&e.target.closest&&e.target.closest("#crumbs button[data-go]");if(!b||!isTop(b)||(location.hash||"").slice(1)!==b.dataset.go||Date.now()-TDX<400)return;e.preventDefault();e.stopImmediatePropagation();const k=b.dataset.go;/* a fast second tap lands before the page has redrawn */setTimeout(()=>{const n=[...document.querySelectorAll(`#crumbs button[data-go="${k}"]`)].find(isTop);if(n&&!TN)renameTab(n)},b.getAttribute("aria-current")?0:120)},true);
+{const c=document.getElementById("crumbs");if(c)new MutationObserver(nameTabs).observe(c,{childList:true})}
+/* the order of the buttons in the top bar: drag them while editing. Home stays first. Saved in "_site" as tabs:[...], so it's the same on every page. */
+const tabBtns=()=>[...document.querySelectorAll("#crumbs button[data-go]")].filter(b=>b.dataset.go&&isTop(b));
+function tabLook(L){L.forEach((b,i)=>{b.classList.remove("reqb","reqb2","helpb");b.classList.add(i?"reqb2":"reqb");b.title=ON?"Drag to move. Tap twice to rename.":""})}
+function orderTabs(){const L=tabBtns();if(!L.length)return;const o=(SP()||{}).tabs;
+ /* a tab added to the site later goes next to the one it came after */
+ if(o){const k=L.map(b=>b.dataset.go),a=o.filter(x=>k.includes(x));k.forEach((x,i)=>{if(!a.includes(x))a.splice(i?a.indexOf(k[i-1])+1:0,0,x)});const par=L[0].parentNode;if(a.some((x,i)=>x!==k[i])){const end=L[L.length-1].nextSibling;a.forEach(x=>par.insertBefore(L.find(b=>b.dataset.go===x),end&&L.includes(end)?null:end))}}
+ tabLook(tabBtns())}
+function saveTabs(before){const L=tabBtns(),k=L.map(b=>b.dataset.go);if(k.join()===before)return;snap();SP(true).tabs=k;save([SITE]);tabLook(L);setTimeout(()=>say("Tab moved on every page"),0)}
+
+document.addEventListener("pointerdown",e=>{const b=ON&&!e.button&&e.target.closest&&e.target.closest("#crumbs button[data-go]");if(!b||!tabBtns().includes(b))return;TD={b,id:e.pointerId,x:e.clientX,y:e.clientY,was:tabBtns().map(x=>x.dataset.go).join()};});
+document.addEventListener("pointermove",e=>{if(!TD||e.pointerId!==TD.id)return;if(!TD.on){if(Math.hypot(e.clientX-TD.x,e.clientY-TD.y)<7)return;TD.on=1;TD.b.classList.add("pe-tabdrag");try{TD.b.setPointerCapture(e.pointerId)}catch(x){}}
+ e.preventDefault();const L=tabBtns(),i=L.indexOf(TD.b),t=L.find(b=>{const r=b.getBoundingClientRect();return b!==TD.b&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top-4&&e.clientY<=r.bottom+4});if(!t)return;
+ const r=t.getBoundingClientRect(),mid=r.left+r.width/2,j=L.indexOf(t);if(j>i&&e.clientX>mid)t.after(TD.b);else if(j<i&&e.clientX<mid)t.before(TD.b)});
+const tabEnd=e=>{if(!TD||e.pointerId!==TD.id)return;const d=TD;TD=null;if(!d.on)return;d.b.classList.remove("pe-tabdrag");TDX=Date.now();saveTabs(d.was)};
+document.addEventListener("pointerup",tabEnd);document.addEventListener("pointercancel",tabEnd);
+document.addEventListener("click",e=>{if(Date.now()-TDX<400&&e.target.closest&&e.target.closest("#crumbs")){e.preventDefault();e.stopImmediatePropagation()}},true);
+document.addEventListener("keydown",e=>{const b=ON&&e.shiftKey&&/^Arrow(Left|Right)$/.test(e.key)&&e.target.closest&&e.target.closest("#crumbs button[data-go]");if(!b)return;const L=tabBtns(),i=L.indexOf(b),n=L[i+(e.key==="ArrowLeft"?-1:1)];if(i<0||!n)return;e.preventDefault();e.stopImmediatePropagation();const was=L.map(x=>x.dataset.go).join();e.key==="ArrowLeft"?n.before(b):n.after(b);b.focus();saveTabs(was)},true);
+function applyShared(){const sp=SP();if(sp)for(const path in sp.el)if(!isM(path))view.querySelectorAll(`[data-pe="${CSS.escape(path)}"]`).forEach(n=>{if(!(typing&&typing.node===n))applyEl(n,sp.el[path])});nameTabs()}
 function SP(make){let p=E.pages[SITE];if(!p&&make)p=E.pages[SITE]={el:{},ord:{},items:[]};if(p){p.el=p.el||{};p.ord=p.ord||{};p.items=p.items||[]}return p}
-function PX(make){return sel&&sel.kind==="el"&&isM(sel.path)?SP(make):P(make)}
+function PX(make){return sel&&sel.kind==="el"&&isS(sel.path)?SP(make):P(make)}
 const inRoot=t=>!!t&&(view.contains(t)||(!!MAST&&MAST.contains(t)));
-function tidy(){for(const k in E.pages){if(/^vis-/.test(k))continue;const p=E.pages[k];if(!Object.keys(p.el||{}).length&&!Object.keys(p.ord||{}).length&&!(p.items||[]).length&&!p.grid&&!(p.lib||[]).length)delete E.pages[k]}}
+function tidy(){for(const k in E.pages){if(/^vis-/.test(k))continue;const p=E.pages[k];if(!Object.keys(p.el||{}).length&&!Object.keys(p.ord||{}).length&&!(p.items||[]).length&&!p.grid&&!p.tabs&&!(p.lib||[]).length)delete E.pages[k]}}
 let savedT;
 function say(m){const s=document.querySelector(".pe-bar .saved");if(!s)return;s.textContent=m;s.classList.add("show");clearTimeout(savedT);savedT=setTimeout(()=>s.classList.remove("show"),3500)}
 let lastSite=null;
-function save(keys){own();tidy();keys=(keys||[pk]).slice();const sj=JSON.stringify(E.pages[SITE]||null);if(lastSite!==null&&sj!==lastSite)keys.push(SITE);lastSite=sj;const ok=lsSet(LS,E);keys.forEach(k=>DIRTY.add(k));lsSet(LS+"-dirty",[...DIRTY]);
+function save(keys){own();tidy();keys=(keys||[pk]).slice();if(MIG.size){keys.push(SITE,...MIG);MIG.clear()}applyShared();const sj=JSON.stringify(E.pages[SITE]||null);if(lastSite!==null&&sj!==lastSite)keys.push(SITE);lastSite=sj;const ok=lsSet(LS,E);keys.forEach(k=>DIRTY.add(k));lsSet(LS+"-dirty",[...DIRTY]);
  if(tok()){say("Saving...");clearTimeout(pushT);pushT=setTimeout(push,1500)}else say(ok?"Saved on this device. Add your GitHub key (More > Settings) so everyone sees it":"Not saved: this device is full")}
 
 /* ---------- the Google Sheet ---------- */
@@ -232,8 +292,8 @@ function chainOf(t){const a=[];for(let n=t;n&&n!==view;n=n.parentElement){if(n.c
 
 /* ---------- stamping: every part of the page gets a stable name ---------- */
 function stamp(root,base){let i=0;for(const c of root.children){if(c.classList.contains("pe-layer")||c.classList.contains("pe-draw"))continue;if(!c.dataset.pe){let p=base+"."+i,k=0;while(document.querySelector(`[data-pe="${p}"]`))p=base+"."+i+"n"+(++k);c.dataset.pe=p}if(c.tagName.toLowerCase()!=="svg"&&c.tagName!=="SCRIPT"&&c.tagName!=="STYLE")stamp(c,c.dataset.pe);i++}}
-const q=path=>path==="v"?view:path==="m"?MAST:((isM(path)?MAST:view)||view).querySelector(`[data-pe="${CSS.escape(path)}"]`);
-function pathOf(n){if(n===MAST)return "m";if(n===view)return "v";if(!n.dataset.pe){if(MAST&&MAST.contains(n))stamp(MAST,"m");else stamp(view,"v")}return n.dataset.pe}
+const q=path=>sel&&sel.kind==="el"&&sel.path===path&&sel.node&&sel.node.isConnected&&/^s\./.test(path)?sel.node:path==="v"?view:path==="m"?MAST:((isM(path)?MAST:view)||view).querySelector(`[data-pe="${CSS.escape(path)}"]`);
+function pathOf(n){if(n===MAST)return "m";if(n===view)return "v";if(!n.dataset.pe){if(MAST&&MAST.contains(n))stamp(MAST,"m");else{shareStamp();stamp(view,"v")}}return n.dataset.pe}
 
 /* ---------- apply saved edits after each page draw ---------- */
 let layer,selBox,tools,guide,hguide;
@@ -245,7 +305,8 @@ function apply(){
  try{
   const npk=pageKey();if(npk!==pk){pk=npk;deselect(true)}
   pu=(view.clientWidth||1000)/1000;
-  stamp(view,"v");if(MAST){stamp(MAST,"m");const sp=SP();if(sp){for(const pp in sp.ord){const par=q(pp);if(!par)continue;const kids=sp.ord[pp].map(k=>par.querySelector(`:scope > [data-pe="${CSS.escape(k)}"]`)).filter(Boolean);kids.concat([...par.children].filter(c=>!kids.includes(c))).forEach(c=>par.appendChild(c))}for(const path in sp.el){const n=q(path);if(n)applyEl(n,sp.el[path])}}}
+  shareStamp();stamp(view,"v");if(MAST){stamp(MAST,"m");const sp=SP();if(sp){for(const pp in sp.ord){const par=q(pp);if(!par)continue;const kids=sp.ord[pp].map(k=>par.querySelector(`:scope > [data-pe="${CSS.escape(k)}"]`)).filter(Boolean);kids.concat([...par.children].filter(c=>!kids.includes(c))).forEach(c=>par.appendChild(c))}for(const path in sp.el){const n=isM(path)&&q(path);if(n)applyEl(n,sp.el[path])}}}
+  applyShared();
   const p=P();
   if(p){
    for(const pp in p.ord){const par=q(pp);if(!par)continue;const kids=p.ord[pp].map(k=>par.querySelector(`:scope > [data-pe="${CSS.escape(k)}"]`)).filter(Boolean);const rest=[...par.children].filter(c=>!kids.includes(c)&&!c.classList.contains("pe-layer")&&!c.classList.contains("pe-draw"));kids.concat(rest).forEach(c=>par.appendChild(c))}
@@ -436,6 +497,7 @@ function endTyping(){
  if(!t||t===T.orig){delete d.t;delete d.o;n.textContent=T.orig;delete n.dataset.peT}else{d.o=T.orig;d.t=t;n.textContent=t;n.dataset.peT="1";if(/\n/.test(t))n.style.whiteSpace="pre-line"}
  if(!Object.keys(d).length)delete p.el[T.path];
  save();drawSel();
+ if(isS(T.path)&&!isM(T.path)){if(d.t)setTimeout(()=>say("Changed on every page that shows it"),0);else{deselect();rerender()}}
 }
 
 /* ---------- pointer: pick, drag, resize, turn, slide, pinch ---------- */
@@ -570,7 +632,7 @@ function endPtr(e){
   const n=sel.node,par=n.parentElement,kids=[...par.children];const before=kids.indexOf(n)>kids.indexOf(dropT);
   dropT.classList.remove("pe-hov");par.insertBefore(n,before?dropT:dropT.nextSibling);
   G.d.x=0;G.d.y=0;applyEl(n,G.d);
-  PX(true).ord[pathOf(par)]=[...par.children].filter(c=>c.dataset.pe&&!c.classList.contains("pe-layer")).map(c=>c.dataset.pe);
+  elStore(pathOf(par)).ord[pathOf(par)]=[...par.children].filter(c=>c.dataset.pe&&!c.classList.contains("pe-layer")).map(c=>c.dataset.pe);
   dropT=null;
  }
  if(G.d){const p=PX(true);cleanEl(p,sel.path)}
@@ -1009,7 +1071,7 @@ function lookColors(o,isItem){
 }
 /* ---------- change a color everywhere it's used ---------- */
 function rgbHex(c){return normC(c)}
-function elStore(path){return isM(path)?SP(true):P(true)}
+function elStore(path){return isS(path)?SP(true):P(true)}
 function colorHits(hex){
  const out=[],roots=[view].concat(MAST?[MAST]:[]);
  roots.forEach(r=>{[r,...r.querySelectorAll("*")].forEach(el=>{if(el.closest(".pe-layer,.pe-sel,.pe-tools")||(el.closest("svg")&&!el.matches("svg")))return;if(el.matches("script,style,br"))return;

@@ -22,7 +22,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .wrap{max-width:1280px;margin:0 auto;padding:0 clamp(16px,3vw,40px) 40px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="pe-editor.css?v=11">
+<link rel="stylesheet" href="pe-editor.css?v=12">
 </head>
 <body>
 <style>
@@ -106,7 +106,8 @@ details.howto.mini{margin:6px 0 12px;padding:4px 12px;font-size:15px}details.how
 .rq-tw{overflow-x:auto;margin:10px 0}.rq-t{border-collapse:collapse;width:100%;min-width:480px;font-size:14px}
 .rq-t th,.rq-t td{border:2px solid #13201f;padding:7px 9px;text-align:left;vertical-align:top}.rq-t th{background:var(--yel,#ffd60a);color:var(--ych-on-yel,#13201f)}
 .rq-grp td{background:#f3eef7;font-weight:900}.rq-blank{display:inline-block;min-width:120px;border-bottom:2px solid #13201f;margin:0 4px}
-.crumbs .reqb{margin-left:auto}.crumbs .reqb2,.crumbs .reqb2+.helpb{margin-left:6px}
+.crumbs{gap:5px}.crumbs button{padding:6px 8.5px}.crumbs .reqb{margin-left:auto}.crumbs .reqb2,.crumbs .reqb2+.helpb{margin-left:0}.crumbs button[aria-current]{box-shadow:inset 0 -5px 0 var(--yel,#ffd60a)}
+@media(min-width:1560px){.crumbs{margin-inline:calc((1200px - min(100vw - 60px,1700px))/2);justify-content:center}.crumbs .reqb{margin-left:0}.crumbs button{font-size:15px}}
 .lan-controls{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end}.lan-pick{display:grid;gap:4px}.lan-pick select,.lan-in{font:700 15px Nunito,system-ui,sans-serif;padding:9px 10px;border:2px solid #13201f;border-radius:10px;min-width:240px}
 .lan-edit{display:grid;gap:12px;margin-top:12px;padding-top:12px;border-top:2px dashed #13201f}.lan-edit .row,.lan-controls .row{gap:6px;flex-wrap:wrap;margin-top:4px}.lan-name{font:900 18px Nunito,sans-serif;padding:6px 10px;border:2px dashed #13201f;border-radius:10px;min-width:160px}
 .lan-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#13201f;color:#fff;font:800 14px Nunito,sans-serif;padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:3000}.lan-toast.on{opacity:1}
@@ -300,7 +301,7 @@ button.lk{font:inherit;color:inherit;text-align:left;cursor:pointer}
 <div id="view"></div>
 <div class="modal" id="wel" role="dialog" aria-modal="true" aria-labelledby="welh"><div class="mbox"><h2 id="welh">Welcome to ycarehub</h2>
 <p class="lede" style="margin:6px 0 10px">Categories, lesson plans, materials and site requirements for Y Care. Here is all you need to start:</p>
-<ol style="font-weight:800;margin:0 0 12px;padding-left:22px"><li>Pick a <b>category</b>, then a <b>lesson plan</b>.</li><li>Each lesson plan has a goal, Ohio standards, materials and steps.</li><li>Check the Requirements and Lanyard cards tabs at the top for site rules.</li></ol>
+<ol style="font-weight:800;margin:0 0 12px;padding-left:22px"><li>Pick a <b>category</b>, then a <b>lesson plan</b>.</li><li>Each lesson plan has a goal, Ohio standards, materials and steps.</li><li>Check the <span data-tn="req">Requirements</span> and <span data-tn="lanyards">Lanyard cards</span> tabs at the top for site rules.</li></ol>
 <p class="note" style="margin:0 0 12px">Nothing to sign up for. Your settings stay on this device. The Help button is always at the top.</p>
 <div class="row"><button class="btn" data-act="weltour">Show me around (1 minute)</button><button class="btn ghost" data-act="weloff">I'll look around on my own</button></div></div></div>
 <div class="modal" id="adm" role="dialog" aria-modal="true" aria-labelledby="adh"><div class="mbox"><h2 id="adh">Adapt</h2><p class="lede" style="margin:0">Change how the games look and work. Settings stay on this device.</p><div id="adbody"></div><div class="row"><button class="btn" data-act="adclose">Done</button></div></div></div>
@@ -449,9 +450,9 @@ var GOODB=[["Good plan","#a3cb38",UP],["Not a good plan","#ff5a5f",DN]];
 <script src="data/shopping.js?v=1"></script>
 <script src="shopping.js?v=1"></script>
 <script src="video.js?v=2"></script>
-<script src="training.js?v=4"></script>
+<script src="training.js?v=5"></script>
 <script src="data/connect.js?v=1"></script>
-<script src="connect.js?v=1"></script>
+<script src="connect.js?v=2"></script>
 <script>
 {
 const C=["#ff8a3d","#ffd23f","#ff5a5f","#3dc1d3","#a3cb38","#9b6bff","#4b8bff","#f78fb3","#26de81","#ffa94d"];
@@ -512,7 +513,8 @@ let cur=null; // current game state
 
 /* ---------- views ---------- */
 function crumbs(l,g){
- const u=l&&(l.u||l);const atHome=!(location.hash||"").slice(1);$("#crumbs").innerHTML=(atHome?"":`<button data-go="" class="homeb" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home</button>`)+(!l?"":`${l.u?`<button data-go="u${u.n}">${esc(themeName(u))}</button>`:""}${g?`<button data-go="l${l.n}">${esc(planName(l))}: ${esc(CLEAR_PATHS?planTitle(l):l.t)}</button>`:""}`)+(g&&g.ty!=="sheet"&&g.ty!=="cards"&&g.ty!=="res"?`<details class="pmenu"><summary>Print</summary><div><button data-go="l${l.n}-cards-${g.id}">Answer cards for this activity</button><button data-go="l${l.n}-sheet-${g.id}">Make it a worksheet</button></div></details>`:"")+`${SHOW_ADAPT?`<button class="adapt" data-act="adopen">Adapt${AD.edit?": picture mode on":""}</button>`:""}${(()=>{const u0=PE.find(x=>x.n===TOP_THEME);return u0?`<button class="reqb" data-go="u${u0.n}">${esc(themeName(u0))}</button>`:""})()}<button class="${PE.find(x=>x.n===TOP_THEME)?"reqb2":"reqb"}" data-go="lanyards">Lanyard cards</button><button class="reqb2" data-go="visuals">Visuals</button><button class="reqb2" data-go="supplies">Supplies</button><button class="reqb2" data-go="shopping">Shopping list</button>${window.YCH_TRAIN&&window.YCH_TRAIN.show()?`<button class="reqb2" data-go="training">Training</button>`:""}<button class="reqb2" data-go="connect">Connection</button><button class="reqb2" data-go="day">Daily schedule</button><button class="reqb2" data-go="req">Requirements</button><button class="reqb2" data-go="ref">Reference</button>${window.YCH_TRAIN&&window.YCH_TRAIN.admin()?`<button class="reqb2" data-go="training-shelf">My shelf</button>`:""}<button class="helpb" data-go="help">Help</button>`;
+ const u=l&&(l.u||l);const atHome=!(location.hash||"").slice(1);$("#crumbs").innerHTML=(atHome&&!EDITING()?"":`<button data-go="" class="homeb"${atHome?' aria-current="page"':""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home</button>`)+(!l?"":`${l.u?`<button data-go="u${u.n}">${esc(themeName(u))}</button>`:""}${g?`<button data-go="l${l.n}">${esc(planName(l))}: ${esc(CLEAR_PATHS?planTitle(l):l.t)}</button>`:""}`)+(g&&g.ty!=="sheet"&&g.ty!=="cards"&&g.ty!=="res"?`<details class="pmenu"><summary>Print</summary><div><button data-go="l${l.n}-cards-${g.id}">Answer cards for this activity</button><button data-go="l${l.n}-sheet-${g.id}">Make it a worksheet</button></div></details>`:"")+`${SHOW_ADAPT?`<button class="adapt" data-act="adopen">Adapt${AD.edit?": picture mode on":""}</button>`:""}${(()=>{const u0=PE.find(x=>x.n===TOP_THEME);return u0?`<button class="reqb" data-go="u${u0.n}">${esc(themeName(u0))}</button>`:""})()}<button class="${PE.find(x=>x.n===TOP_THEME)?"reqb2":"reqb"}" data-go="lanyards">Lanyard cards</button><button class="reqb2" data-go="visuals">Visuals</button><button class="reqb2" data-go="supplies">Supplies</button><button class="reqb2" data-go="shopping">Shopping list</button>${window.YCH_TRAIN&&window.YCH_TRAIN.show()?`<button class="reqb2" data-go="training">Training</button>`:""}<button class="reqb2" data-go="connect">Connection</button><button class="reqb2" data-go="day">Daily schedule</button><button class="reqb2" data-go="req">Requirements</button><button class="reqb2" data-go="ref">Reference</button>${window.YCH_TRAIN&&window.YCH_TRAIN.admin()?`<button class="reqb2" data-go="training-shelf">My shelf</button>`:""}<button class="helpb" data-go="help">Help</button>`;
+ {const h=(location.hash||"").slice(1);let best=null;document.querySelectorAll("#crumbs .reqb,#crumbs .reqb2,#crumbs .helpb").forEach(b=>{const k=b.dataset.go;if((h===k||h.startsWith(k+"-")||(k==="visuals"&&h.startsWith("vis-")))&&(!best||k.length>best.dataset.go.length))best=b});if(best)best.setAttribute("aria-current","page")}
 }
 function startHere(){if(store.get("hidestart",false))return `<p class="noprint" style="margin:10px 0 0"><button class="starthide" data-act="showstart">Show "Start here"</button></p>`;
  return `<section class="start noprint" aria-label="Start here"><h2>Start here</h2><p>New to ycarehub? Pick what you want to do today.</p>
@@ -530,7 +532,7 @@ function startHere(){if(store.get("hidestart",false))return `<p class="noprint" 
 function home(){
  setCat(null);
  crumbs();
- V().innerHTML=startHere()+`<p class="noprint row" style="margin:6px 0 0;gap:8px;flex-wrap:wrap"><button class="btn alt" data-go="req">Y Care requirements: licensing, Step Up To Quality and SEL codes</button><button class="btn alt" data-go="lanyards">Lanyard cards for each site</button><button class="btn alt" data-go="visuals">Visuals: space signs, staff sheets and ratio charts</button><button class="btn alt" data-go="supplies">Supplies: what each site has, requests and trades</button><button class="btn alt" data-go="shopping">Shopping list: what to buy, with stores and prices</button><button class="btn alt" data-go="connect">Connection: ideas for kids, community and staff</button>${window.YCH_TRAIN&&window.YCH_TRAIN.has()?`<button class="btn alt" data-go="training">Training: slideshows, videos and handouts for staff</button>`:""}</p><h2 class="lsec" style="margin-top:6px">Pick a category</h2><div class="grid">${PE.filter(u=>u.n!==TOP_THEME).map(u=>{const n=u.lessons.reduce((a,l)=>a+l.g.length+2,0);const T=UT[u.n]||UT[1];return `<button data-go="u${u.n}" class="tile utile" style="background:${T.bg};color:#13201f;padding-right:96px;box-shadow:inset 0 12px 0 ${UC(u)},7px 7px 0 var(--line)"><span aria-hidden="true" style="position:absolute;right:10px;top:12px;width:76px">${T.art}</span><span class="num" style="background:${UC(u)};color:#fff">${u.n}</span><b class="tname" data-bind="tn:${u.n}">${esc(themeName(u))}</b>${CLEAR_PATHS?(THM(u).sub?`<h3 data-bind="tf:${u.n}:sub">${esc(THM(u).sub)}</h3>`:"")+(THM(u).desc?`<p data-bind="tf:${u.n}:desc">${esc(THM(u).desc)}</p>`:""):`<h3 data-bind="u:${u.n}:t">${esc(u.t)}</h3><p data-bind="u:${u.n}:d">${esc(u.d)}</p>`}<span class="stars">${THM(u).tag?`<span class="chip ttag ttag-${THM(u).tag}">${tagName(THM(u).tag)}</span>`:""}<span class="chip">${THM(u).when?esc(THM(u).when)+" · ":""}${u.lessons.length} lesson plans</span>${areaOf(u)?`<span class="chip">${invFor(areaOf(u)).length} materials</span>`:""}</span></button>`}).join("")}</div>`;
+ V().innerHTML=startHere()+`<p class="noprint row" style="margin:6px 0 0;gap:8px;flex-wrap:wrap"><button class="btn alt" data-go="req">Y Care requirements: licensing, Step Up To Quality and SEL codes</button><button class="btn alt" data-go="lanyards"><span data-tn="lanyards">Lanyard cards</span> for each site</button><button class="btn alt" data-go="visuals"><span data-tn="visuals">Visuals</span>: space signs, staff sheets and ratio charts</button><button class="btn alt" data-go="supplies"><span data-tn="supplies">Supplies</span>: what each site has, requests and trades</button><button class="btn alt" data-go="shopping"><span data-tn="shopping">Shopping list</span>: what to buy, with stores and prices</button><button class="btn alt" data-go="connect"><span data-tn="connect">Connection</span>: ideas for kids, community and staff</button>${window.YCH_TRAIN&&window.YCH_TRAIN.has()?`<button class="btn alt" data-go="training"><span data-tn="training">Training</span>: slideshows, videos and handouts for staff</button>`:""}</p><h2 class="lsec" style="margin-top:6px">Pick a category</h2><div class="grid">${PE.filter(u=>u.n!==TOP_THEME).map(u=>{const n=u.lessons.reduce((a,l)=>a+l.g.length+2,0);const T=UT[u.n]||UT[1];return `<button data-go="u${u.n}" class="tile utile" style="background:${T.bg};color:#13201f;padding-right:96px;box-shadow:inset 0 12px 0 ${UC(u)},7px 7px 0 var(--line)"><span aria-hidden="true" style="position:absolute;right:10px;top:12px;width:76px">${T.art}</span><span class="num" style="background:${UC(u)};color:#fff">${u.n}</span><b class="tname" data-bind="tn:${u.n}">${esc(themeName(u))}</b>${CLEAR_PATHS?(THM(u).sub?`<h3 data-bind="tf:${u.n}:sub">${esc(THM(u).sub)}</h3>`:"")+(THM(u).desc?`<p data-bind="tf:${u.n}:desc">${esc(THM(u).desc)}</p>`:""):`<h3 data-bind="u:${u.n}:t">${esc(u.t)}</h3><p data-bind="u:${u.n}:d">${esc(u.d)}</p>`}<span class="stars">${THM(u).tag?`<span class="chip ttag ttag-${THM(u).tag}">${tagName(THM(u).tag)}</span>`:""}<span class="chip">${THM(u).when?esc(THM(u).when)+" · ":""}${u.lessons.length} lesson plans</span>${areaOf(u)?`<span class="chip">${invFor(areaOf(u)).length} materials</span>`:""}</span></button>`}).join("")}</div>`;
 }
 /* ---------- unit opening pages ----------
    Each unit has its own look (UT) and a menu: Lessons, Slides, Games, Print,
@@ -1584,8 +1586,8 @@ const TOUR={on:false,i:0,steps:CLEAR_PATHS?[
  {go:"",sel:".grid .utile",t:"Pick a category",x:"Each tile is a School-Age area, like Art supplies or Blocks."},
  {go:"u1",sel:".umenu",t:"Lesson plans and materials",x:"Each category has its lesson plans and a Materials tab from the inventory."},
  {go:"u1",sel:".upanel .lk",t:"Open a lesson plan",x:"Tap a plan card to see or fill in its goal, standards, materials and steps."},
- {go:"",sel:".crumbs .reqb2",t:"Lanyard cards and requirements",x:"Site cards for every location and the licensing, Step Up To Quality and SEL rules."},
- {go:"",sel:".crumbs .helpb",t:"Help is always here",x:"Answers to common questions. You can take this tour again from there."}]:[
+ {go:"",sel:'.crumbs [data-go="lanyards"]',t:"Lanyard cards and requirements",x:"Site cards for every location and the licensing, Step Up To Quality and SEL rules."},
+ {go:"",sel:'.crumbs [data-go="help"]',t:"Help is always here",x:"Answers to common questions. You can take this tour again from there."}]:[
  {go:"",sel:".start",t:"Start here",x:"New teachers start here. Pick what you want to do today. You can hide this box once you know your way around."},
  {go:"",sel:".grid .utile",t:"Pick a unit",x:"Each tile is a PATHS unit. Units 1 to 10 follow your PATHS order."},
  {go:"u1",sel:".umenu",t:"Every unit has a menu",x:"Lessons, your slides, all the games, things to print, read-aloud books and the Lesson Planner."},
@@ -1597,7 +1599,7 @@ const TOUR={on:false,i:0,steps:CLEAR_PATHS?[
  {go:"l1",sel:"#ls-rout",t:"Warm-ups and closings",x:"Quick routines like Think-Pair-Share and Fist to Five, already filled in with this lesson's words. Each has a timer."},
  {go:"l1",sel:"#ls-print",t:"Print",x:"A worksheet with an answer key, and cue and answer cards to laminate. The cards match how students answer."},
  ...(SHOW_ADAPT?[{go:"l1",sel:".crumbs .adapt",t:"Adapt for your students",x:"Picture supports, bigger text, read aloud, an easy-to-read font, and fewer choices (field of 2, 3 or 4)."}]:[]),
- {go:"l1",sel:".crumbs .helpb",t:"Help is always here",x:"Explanations and answers to common questions. You can take this tour again from there."}]};
+ {go:"l1",sel:'.crumbs [data-go="help"]',t:"Help is always here",x:"Explanations and answers to common questions. You can take this tour again from there."}]};
 function tourStart(){TOUR.on=true;TOUR.i=0;tourGo()}
 function tourEnd(){TOUR.on=false;const t=$("#tour");if(t)t.remove();store.set("seen",1)}
 function tourGo(){const st=TOUR.steps[TOUR.i];if(st.go===""&&store.get("hidestart",false)&&st.sel===".start"){TOUR.i++;return tourGo()}
@@ -1656,7 +1658,7 @@ route();
 /* lets edit.js (admin edit mode) reach the unit looks, extra activities and the current screen */
 window.YCH_APP={UT,EXTRA,get redraw(){return redraw}};
 setTimeout(invLive,400);
-(function(){let was=EDITING();new MutationObserver(()=>{const now=EDITING();if(now!==was){was=now;if(/^#?(u\d+|l\d+)$/.test(location.hash.slice(1))||/^u\d+/.test(location.hash.slice(1)))route()}}).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
+(function(){let was=EDITING();new MutationObserver(()=>{const now=EDITING();if(now!==was){was=now;if(!location.hash)crumbs();if(/^#?(u\d+|l\d+)$/.test(location.hash.slice(1))||/^u\d+/.test(location.hash.slice(1)))route()}}).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
  new MutationObserver(()=>{if(V().querySelector("[data-pf]:not([data-w]),[data-tag]:not([data-w]),[data-selpick]:not([data-w]),[data-matpick]:not([data-w])")){wireThemeEdits();V().querySelectorAll("[data-pf],[data-tag],[data-selpick],[data-matpick]").forEach(x=>x.dataset.w=1)}}).observe(V(),{childList:true});
  window.addEventListener("pe-data",()=>{if(!location.hash||/^#(u\d+|l\d+)/.test(location.hash))try{route()}catch(e){}})})();
 }
@@ -1724,7 +1726,7 @@ setTimeout(invLive,400);
 </script>
 <script src="data/site.js"></script>
 <script src="edit.js?v=17"></script>
-<script src="pe-editor.js?v=16"></script>
+<script src="pe-editor.js?v=17"></script>
 <script src="lanyards.js?v=5"></script>
 <script src="profiles.js"></script>
 </body>

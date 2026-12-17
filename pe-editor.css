@@ -265,3 +265,7 @@ img.pe-elpic[data-pp="icon"]{display:inline-block;vertical-align:middle;margin:0
 .pe-grab{position:absolute;z-index:2147483000;width:36px;height:36px;border-radius:50%;border:3px solid #fff;background:#0d8f8a;color:#fff;display:grid;place-items:center;padding:0;cursor:grab;box-shadow:0 2px 8px #0006;touch-action:none}
 .pe-grab:hover{background:#0a6f6b;transform:scale(1.08)}.pe-grab:active{cursor:grabbing}.pe-grab[hidden]{display:none}
 @media (pointer:coarse){.pe-grab{width:44px;height:44px}}
+
+/* moving the tabs in the top bar */
+.pe-on #crumbs :is(.reqb,.reqb2,.helpb){cursor:grab;touch-action:none;outline:2px dashed #0b7ec7;outline-offset:1px}.pe-on #crumbs button.pe-tabdrag{cursor:grabbing;opacity:.75;box-shadow:0 8px 18px rgba(0,0,0,.35);transform:translateY(-2px)}
+.pe-tabname{font:900 17px Nunito,sans-serif;border:3px solid #0b7ec7;border-radius:12px;padding:6px 8px;min-height:44px;background:#fff;color:#13201f;max-width:90vw}
