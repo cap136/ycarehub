@@ -72,7 +72,7 @@ function page(V,h){
  wire(V)}
 
 const thumb=x=>{const y=ytId(x.url);return y?`<button type="button" class="tr-v" data-t="play" data-y="${y}" aria-label="Play ${esc(x.t)}"><img src="https://i.ytimg.com/vi/${y}/mqdefault.jpg" alt="" loading="lazy">${PLAY}</button>`:""};
-const opener=x=>x.url?`<a class="btn${ytId(x.url)?" ghost":""}" href="${esc(x.url)}" target="_blank" rel="noopener">${ytId(x.url)?"Open on YouTube":x.k==="Link"?"Open link":"Open"}</a>`:"";
+const opener=x=>x.url?`<a class="btn" href="${esc(x.url)}" data-title="${esc(x.t)}" target="_blank" rel="noopener">${ytId(x.url)?"Watch":x.k==="Link"?"Open link":"Open"}</a>`:"";
 const sel=(L,v,at,first)=>`<select ${at}>${first!==undefined?`<option value="">${first}</option>`:""}${L.map(x=>`<option value="${esc(x.id)}"${x.id===v?" selected":""}>${esc(x.t)}</option>`).join("")}</select>`;
 
 /* ---------- what staff see ---------- */
@@ -90,7 +90,7 @@ function training(o){const ed=EDITING(),ad=ADMIN();
 const onT=(o,x)=>o.items.some(y=>y.src===x.src||(x.url&&y.url===x.url)),onS=(o,x)=>o.shelf.some(y=>y.src===x.src||(x.url&&y.url===x.url));
 function found(){const w=MQ.trim().toLowerCase().split(/\s+/).filter(Boolean);return M.items.filter(x=>(w.length||x.bank===BANK)&&w.every(q=>(x.t+" "+x.d+" "+x.k+" "+x.tags.join(" ")).toLowerCase().includes(q)))}
 function changed(o){if(!M)return [];const by=new Map(M.items.map(x=>[x.src,x]));return o.items.concat(o.shelf).filter(y=>{const x=y.src&&by.get(y.src);return x&&((x.t!==y.mt&&y.t===y.mt)||(x.d!==y.md&&y.d===y.md)||x.url!==y.url)})}
-function pullList(o){const L=found();return L.length?L.map(x=>{const t=onT(o,x),s=onS(o,x),p=PICK.has(x.src);return `<label class="tr-p${p?" on":""}"><input type="checkbox" data-pick="${esc(x.src)}"${p?" checked":""}><span><b>${esc(x.t)}</b><small>${esc([MQ.trim()?x.k:"",x.n?x.n+" slides":"",x.d].filter(Boolean).join(". "))}</small>${t?"<em>On the Training page</em>":""}${s?"<em>On my shelf</em>":""}</span></label><a class="tr-look" href="${esc(x.url)}" target="_blank" rel="noopener">Look</a>`}).join(""):`<p class="lede">Nothing matches "${esc(MQ.trim())}".</p>`}
+function pullList(o){const L=found();return L.length?L.map(x=>{const t=onT(o,x),s=onS(o,x),p=PICK.has(x.src);return `<label class="tr-p${p?" on":""}"><input type="checkbox" data-pick="${esc(x.src)}"${p?" checked":""}><span><b>${esc(x.t)}</b><small>${esc([MQ.trim()?x.k:"",x.n?x.n+" slides":"",x.d].filter(Boolean).join(". "))}</small>${t?"<em>On the Training page</em>":""}${s?"<em>On my shelf</em>":""}</span></label><a class="tr-look" href="${esc(x.url)}" data-title="${esc(x.t)}" target="_blank" rel="noopener">Look</a>`}).join(""):`<p class="lede">Nothing matches "${esc(MQ.trim())}".</p>`}
 function pullBar(o){const n=PICK.size,o2=o||load();return `<b>${n?n+" picked":"Tick the ones you want"}</b><label><span class="tr-sr">Section</span>${sel(o2.secs,ADDTO,'data-addto aria-label="Section on the Training page"')}</label><button type="button" class="btn" data-t="pulladd"${n?"":" disabled"}>Add to Training page</button><button type="button" class="btn ghost" data-t="pullshelf"${n?"":" disabled"}>Save to my shelf</button>`}
 function pull(o){
  if(MERR)return `<section class="card"><h3 class="lsec">Couldn't open it</h3><p>${MERR}</p><button type="button" class="btn" data-t="again">Try again</button></section>`;
@@ -127,7 +127,7 @@ const textOf=el=>el.innerText.replace(/\u00a0/g," ").replace(/\n{3,}/g,"\n\n").t
 const sure=k=>{if(SURE===k){SURE="";return true}SURE=k;redraw();setTimeout(()=>{if(SURE===k){SURE="";if(!typing())redraw()}},5000);return false};
 const startName=id=>setTimeout(()=>{const e=view().querySelector(`[data-g="${id}"] [data-st="t"]`);if(e){e.scrollIntoView({block:"center"});e.focus();getSelection().selectAllChildren(e)}},60);
 function tap(b){const a=b.dataset.t,o=load(),sh=SHELF(),box=sh?o.shelf:o.items,gs=sh?o.folders:o.secs,gk=sh?"f":"s",ie=b.closest("[data-i]"),ge=b.closest("[data-g]"),it=ie&&box.find(x=>x.id===ie.dataset.i);
- if(a==="play"){const f=document.createElement("div");f.className="tr-v";f.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${esc(b.dataset.y)}?autoplay=1&rel=0" title="Video" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;b.replaceWith(f);return}
+ if(a==="play"){window.YCH_VIDEO.play("https://youtu.be/"+b.dataset.y,(b.closest(".tr-c").querySelector("h4")||{}).textContent,b);return}
  if(a==="pin")return YE().askPin&&YE().askPin(()=>redraw());
  if(a==="again"){master(true);return redraw()}
  if(a==="clear"){Q=KIND=TAG="";return redraw()}

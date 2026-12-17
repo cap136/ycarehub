@@ -65,6 +65,10 @@ Each lesson page has an **Add to my Lesson Planner** button. It opens the [Lesso
 - **My shelf** (`#training-shelf`, admin): videos, links, files and notes in folders, with tags. Put anything on the Training page from there.
 - Saves in `data/site.js` (`training`). Visitors can't open the shelf, but this repo is public, so nothing private goes there. Code: `training.js`.
 
+## Videos
+
+- Any YouTube link on the site plays in a popup (`video.js`). The popup has Open it on YouTube for videos that don't allow playing on other sites. Channel, playlist and search links still open YouTube.
+
 ## Director profiles (every copy)
 
 Site directors can make a profile, Girls Hub style. No student information anywhere.
