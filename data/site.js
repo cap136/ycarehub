@@ -1,7 +1,7 @@
 /* ycarehub site edits (made in Admin > Edit). Safe to delete to go back to the original. */
 window.YCH_SITE = {
  "v": 1,
- "t": 1797386077881,
+ "t": 1797481230000,
  "text": {},
  "hide": [],
  "order": {},
@@ -194,7 +194,20 @@ window.YCH_SITE = {
      }
     },
     "sched": [],
-    "over": {},
+    "over": {
+     "faq": {
+      "sub": ""
+     },
+     "daily": {
+      "sub": ""
+     },
+     "train": {
+      "sub": ""
+     },
+     "move": {
+      "sub": ""
+     }
+    },
     "off": [],
     "emerg": "hand"
    }
@@ -202,5 +215,61 @@ window.YCH_SITE = {
  },
  "site": {},
  "pinH": "bb6f722b8c9a6cc271f1f70b1273609390758c2f689f80f9dd3c0ad4888d1514",
- "api": ""
+ "api": "",
+ "training": {
+  "secs": [
+   {
+    "id": "new",
+    "t": "New staff start here",
+    "d": ""
+   },
+   {
+    "id": "year",
+    "t": "Every year",
+    "d": ""
+   },
+   {
+    "id": "any",
+    "t": "Anytime",
+    "d": ""
+   }
+  ],
+  "items": [
+   {
+    "id": "tmxr1qbtw0mz",
+    "k": "Video",
+    "t": "Kids Learn This Through Play",
+    "d": "",
+    "url": "https://www.youtube.com/watch?v=hPoy_2gr8tM",
+    "tags": [],
+    "s": "any"
+   }
+  ],
+  "folders": [
+   {
+    "id": "later",
+    "t": "Use later"
+   },
+   {
+    "id": "links",
+    "t": "Quick links"
+   },
+   {
+    "id": "vids",
+    "t": "Videos"
+   }
+  ],
+  "shelf": [
+   {
+    "id": "hmxr0i7i107c",
+    "f": "vids",
+    "k": "Video",
+    "t": "Kids Learn This Through Play",
+    "d": "",
+    "url": "https://www.youtube.com/watch?v=hPoy_2gr8tM",
+    "tags": []
+   }
+  ],
+  "tags": []
+ }
 };
