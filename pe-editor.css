@@ -266,6 +266,10 @@ img.pe-elpic[data-pp="icon"]{display:inline-block;vertical-align:middle;margin:0
 .pe-grab:hover{background:#0a6f6b;transform:scale(1.08)}.pe-grab:active{cursor:grabbing}.pe-grab[hidden]{display:none}
 @media (pointer:coarse){.pe-grab{width:44px;height:44px}}
 
+/* the blue buttons on the home page: same size, lined up in even columns */
+.snapbar{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:10px;margin:14px 0 18px;align-items:stretch}.snapbar>.btn{margin:0;width:100%;min-width:0;text-align:center}
+.pe-on .snapbar>[data-go]{cursor:grab;outline:2px dashed #0b7ec7;outline-offset:2px}
+.pe-on .snapbar .pe-tabslot{background:#0b7ec722!important;color:transparent!important;border-style:dashed!important;border-color:#0b7ec7!important;outline:0!important;box-shadow:none!important}
 /* moving the tabs in the top bar */
 .pe-on #crumbs :is(.reqb,.reqb2,.helpb){cursor:grab;touch-action:none;outline:2px dashed #0b7ec7;outline-offset:1px}
 #crumbs{position:relative}#crumbs.tabs-row,#crumbs.tabs-grid,#crumbs.tabs-measure{--g:5px;gap:var(--g)}#crumbs:is(.tabs-row,.tabs-grid,.tabs-measure)>*{margin-left:0;margin-right:0}

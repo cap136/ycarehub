@@ -22,7 +22,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .wrap{max-width:1280px;margin:0 auto;padding:0 clamp(16px,3vw,40px) 40px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="pe-editor.css?v=13">
+<link rel="stylesheet" href="pe-editor.css?v=14">
 </head>
 <body>
 <style>
@@ -532,7 +532,7 @@ function startHere(){if(store.get("hidestart",false))return `<p class="noprint" 
 function home(){
  setCat(null);
  crumbs();
- V().innerHTML=startHere()+`<p class="noprint row" style="margin:6px 0 0;gap:8px;flex-wrap:wrap"><button class="btn alt" data-go="req">Y Care requirements: licensing, Step Up To Quality and SEL codes</button><button class="btn alt" data-go="lanyards"><span data-tn="lanyards">Lanyard cards</span> for each site</button><button class="btn alt" data-go="visuals"><span data-tn="visuals">Visuals</span>: space signs, staff sheets and ratio charts</button><button class="btn alt" data-go="supplies"><span data-tn="supplies">Supplies</span>: what each site has, requests and trades</button><button class="btn alt" data-go="shopping"><span data-tn="shopping">Shopping list</span>: what to buy, with stores and prices</button><button class="btn alt" data-go="connect"><span data-tn="connect">Connection</span>: ideas for kids, community and staff</button>${window.YCH_TRAIN&&window.YCH_TRAIN.has()?`<button class="btn alt" data-go="training"><span data-tn="training">Training</span>: slideshows, videos and handouts for staff</button>`:""}</p><h2 class="lsec" style="margin-top:6px">Pick a category</h2><div class="grid">${PE.filter(u=>u.n!==TOP_THEME).map(u=>{const n=u.lessons.reduce((a,l)=>a+l.g.length+2,0);const T=UT[u.n]||UT[1];return `<button data-go="u${u.n}" class="tile utile" style="background:${T.bg};color:#13201f;padding-right:96px;box-shadow:inset 0 12px 0 ${UC(u)},7px 7px 0 var(--line)"><span aria-hidden="true" style="position:absolute;right:10px;top:12px;width:76px">${T.art}</span><span class="num" style="background:${UC(u)};color:#fff">${u.n}</span><b class="tname" data-bind="tn:${u.n}">${esc(themeName(u))}</b>${CLEAR_PATHS?(THM(u).sub?`<h3 data-bind="tf:${u.n}:sub">${esc(THM(u).sub)}</h3>`:"")+(THM(u).desc?`<p data-bind="tf:${u.n}:desc">${esc(THM(u).desc)}</p>`:""):`<h3 data-bind="u:${u.n}:t">${esc(u.t)}</h3><p data-bind="u:${u.n}:d">${esc(u.d)}</p>`}<span class="stars">${THM(u).tag?`<span class="chip ttag ttag-${THM(u).tag}">${tagName(THM(u).tag)}</span>`:""}<span class="chip">${THM(u).when?esc(THM(u).when)+" · ":""}${u.lessons.length} lesson plans</span>${areaOf(u)?`<span class="chip">${invFor(areaOf(u)).length} materials</span>`:""}</span></button>`}).join("")}</div>`;
+ V().innerHTML=startHere()+`<div class="noprint snapbar" data-snap="quick"><button class="btn alt" data-go="req">Y Care requirements: licensing, Step Up To Quality and SEL codes</button><button class="btn alt" data-go="lanyards"><span data-tn="lanyards">Lanyard cards</span> for each site</button><button class="btn alt" data-go="visuals"><span data-tn="visuals">Visuals</span>: space signs, staff sheets and ratio charts</button><button class="btn alt" data-go="supplies"><span data-tn="supplies">Supplies</span>: what each site has, requests and trades</button><button class="btn alt" data-go="shopping"><span data-tn="shopping">Shopping list</span>: what to buy, with stores and prices</button><button class="btn alt" data-go="connect"><span data-tn="connect">Connection</span>: ideas for kids, community and staff</button>${window.YCH_TRAIN&&window.YCH_TRAIN.has()?`<button class="btn alt" data-go="training"><span data-tn="training">Training</span>: slideshows, videos and handouts for staff</button>`:""}</div><h2 class="lsec" style="margin-top:6px">Pick a category</h2><div class="grid">${PE.filter(u=>u.n!==TOP_THEME).map(u=>{const n=u.lessons.reduce((a,l)=>a+l.g.length+2,0);const T=UT[u.n]||UT[1];return `<button data-go="u${u.n}" class="tile utile" style="background:${T.bg};color:#13201f;padding-right:96px;box-shadow:inset 0 12px 0 ${UC(u)},7px 7px 0 var(--line)"><span aria-hidden="true" style="position:absolute;right:10px;top:12px;width:76px">${T.art}</span><span class="num" style="background:${UC(u)};color:#fff">${u.n}</span><b class="tname" data-bind="tn:${u.n}">${esc(themeName(u))}</b>${CLEAR_PATHS?(THM(u).sub?`<h3 data-bind="tf:${u.n}:sub">${esc(THM(u).sub)}</h3>`:"")+(THM(u).desc?`<p data-bind="tf:${u.n}:desc">${esc(THM(u).desc)}</p>`:""):`<h3 data-bind="u:${u.n}:t">${esc(u.t)}</h3><p data-bind="u:${u.n}:d">${esc(u.d)}</p>`}<span class="stars">${THM(u).tag?`<span class="chip ttag ttag-${THM(u).tag}">${tagName(THM(u).tag)}</span>`:""}<span class="chip">${THM(u).when?esc(THM(u).when)+" · ":""}${u.lessons.length} lesson plans</span>${areaOf(u)?`<span class="chip">${invFor(areaOf(u)).length} materials</span>`:""}</span></button>`}).join("")}</div>`;
 }
 /* ---------- unit opening pages ----------
    Each unit has its own look (UT) and a menu: Lessons, Slides, Games, Print,
@@ -1726,7 +1726,7 @@ setTimeout(invLive,400);
 </script>
 <script src="data/site.js"></script>
 <script src="edit.js?v=18"></script>
-<script src="pe-editor.js?v=19"></script>
+<script src="pe-editor.js?v=20"></script>
 <script src="lanyards.js?v=5"></script>
 <script src="profiles.js"></script>
 </body>

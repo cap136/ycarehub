@@ -48,6 +48,8 @@ function shareStamp(){
  const was=n=>{const a=[];for(let x=n;x&&x!==view;x=x.parentElement)a.unshift([...x.parentElement.children].filter(c=>!c.classList.contains("pe-layer")&&!c.classList.contains("pe-draw")).indexOf(x));return "v."+a.join(".")};
  const name=(n,key)=>{if(n.dataset.pe)return;const old=was(n);n.dataset.pe=key;moveEdits(old,key)};
  view.querySelectorAll(".ucover:not(.lcover)").forEach((n,i)=>{if(!i)name(n,"s.c-"+(document.querySelector(`#crumbs button.reqb2[data-go="${CSS.escape(k)}"],#crumbs button.reqb[data-go="${CSS.escape(k)}"]`)?k:k.replace(/-.*$/,"")))});
+ /* buttons in a snapping bar are named by where they go, so their edits follow them when they move */
+ {const L=QB.list(),o=L.map(was);L.forEach((b,i)=>{if(!b.dataset.pe){b.dataset.pe="s.q-"+b.dataset.go;moveEdits(o[i],b.dataset.pe)}})}
  {const h=k==="help"&&view.querySelector(".hpage>h2");if(h)name(h,"s.c-help.0")}
  view.querySelectorAll(HEADS).forEach(n=>{if(n.dataset.pe||n.dataset.bind||n.closest(".ucover,.pe-free,.pe-layer,button,a,[data-bind]")||n.querySelector("[data-bind]"))return;const t=norm(n.textContent);if(!t||/\d/.test(t)||t.length>70)return;name(n,"s.h-"+t.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""))});
 }
@@ -67,7 +69,7 @@ const tabName=k=>{const sp=SP(),d=sp&&sp.el["s.c-"+(k||"home")+".0"];return d&&d
 const tabText=b=>b.querySelector("svg")?b.lastChild:b;
 let TN=null;
 function nameTabs(){if(TD||TN)return;
- document.querySelectorAll("#crumbs button[data-go],[data-tn]").forEach(b=>{if(b.dataset.tn==null&&!isTop(b))return;const k=b.dataset.tn!=null?b.dataset.tn:b.dataset.go;if(/^[ul]\d/.test(k))return;const x=tabText(b);if(b.dataset.was==null)b.dataset.was=x.textContent;const t=tabName(k)||b.dataset.was;if(x.textContent!==t)x.textContent=t});orderTabs();layTabs()}
+ document.querySelectorAll("#crumbs button[data-go],[data-tn]").forEach(b=>{if(b.dataset.tn==null&&!isTop(b))return;const k=b.dataset.tn!=null?b.dataset.tn:b.dataset.go;if(/^[ul]\d/.test(k))return;const x=tabText(b);if(b.dataset.was==null)b.dataset.was=x.textContent;const t=tabName(k)||b.dataset.was;if(x.textContent!==t)x.textContent=t});orderTabs();orderQuick();layTabs()}
 /* rename a tab right in the bar: tap the tab of the page you're on (so two taps on any tab). The name changes everywhere the tab is mentioned. */
 function renameTab(b){const k=b.dataset.go,was=b.dataset.was||norm(tabText(b).textContent),now=norm(tabText(b).textContent),i=document.createElement("input");
  i.className="pe-tabname";i.value=now;i.maxLength=40;i.setAttribute("aria-label","Name of this tab");const fit=()=>i.style.width=Math.max(5,i.value.length+2)+"ch";fit();b.hidden=true;b.after(i);TN=i;i.focus();i.select();
@@ -87,55 +89,60 @@ function orderTabs(){const L=tabBtns();if(!L.length)return;const o=(SP()||{}).ta
  /* a tab added to the site later goes next to the one it came after */
  if(o){const k=L.map(b=>b.dataset.go),a=o.filter(x=>k.includes(x));k.forEach((x,i)=>{if(!a.includes(x))a.splice(i?a.indexOf(k[i-1])+1:0,0,x)});const par=L[0].parentNode;if(a.some((x,i)=>x!==k[i])){const end=L[L.length-1].nextSibling;a.forEach(x=>par.insertBefore(L.find(b=>b.dataset.go===x),end&&L.includes(end)?null:end))}}
  tabLook(tabBtns())}
-function saveTabs(before){const L=tabBtns(),k=L.map(b=>b.dataset.go);if(k.join()===before)return;snap();SP(true).tabs=k;save([SITE]);tabLook(L);setTimeout(()=>say("Tab moved on every page"),0)}
+function saveTabs(before,B=TOPB){const L=B.list(),k=L.map(b=>b.dataset.go);if(k.join()===before)return;snap();SP(true)[B.ord]=k;save([SITE]);if(B===TOPB)tabLook(L);setTimeout(()=>say(B===TOPB?"Tab moved on every page":"Button moved"),0)}
+/* two bars work this way: the tabs up top, and the blue buttons on the home page (data-snap="quick"), saved as quick:[...] and quickBox:{l,r} */
+const TOPB={el:()=>document.getElementById("crumbs"),list:tabBtns,ord:"tabs",box:"tabBox",name:"tab"};
+const QB={el:()=>view.querySelector('[data-snap="quick"]'),list:()=>{const c=QB.el();return c?[...c.children].filter(b=>b.dataset.go):[]},ord:"quick",box:"quickBox",name:"button"};
+function orderQuick(){const L=QB.list(),o=(SP()||{}).quick;if(!o||!L.length||!L[0].dataset.pe)return;const k=L.map(b=>b.dataset.go),a=o.filter(x=>k.includes(x));k.forEach((x,i)=>{if(!a.includes(x))a.splice(i?a.indexOf(k[i-1])+1:0,0,x)});if(a.some((x,i)=>x!==k[i]))a.forEach(x=>L[0].parentNode.appendChild(L.find(b=>b.dataset.go===x)))}
 
 /* dragging: a copy follows the pointer, a dashed spot shows where the tab will land, the others slide over, and it snaps in when let go.
    Only the CSS order changes until then, so touch dragging isn't interrupted. */
-const CR=()=>document.getElementById("crumbs"),calm=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+const CR=TOPB.el,calm=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
 const slide=(n,dx,dy)=>{if((dx||dy)&&n.animate&&!calm())n.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:"none"}],{duration:170,easing:"ease-out"})};
 const mid=n=>[n.offsetLeft+n.offsetWidth/2,n.offsetTop+n.offsetHeight/2];
-function setOrder(L){const c=CR();[...c.children].forEach(n=>{n.style.order=L?(L.includes(n)?100+L.indexOf(n):n.classList.contains("pe-toggle")?999:0):""})}
-document.addEventListener("pointerdown",e=>{const b=ON&&!e.button&&e.isPrimary!==false&&e.target.closest&&e.target.closest("#crumbs button[data-go]");if(!b||TD||!tabBtns().includes(b))return;const r=b.getBoundingClientRect();TD={b,id:e.pointerId,x:e.clientX,y:e.clientY,ox:e.clientX-r.left,oy:e.clientY-r.top,was:tabBtns().map(x=>x.dataset.go).join(),L:tabBtns()}});
+function setOrder(L,c=CR()){[...c.children].forEach(n=>{n.style.order=L?(L.includes(n)?100+L.indexOf(n):n.classList.contains("pe-toggle")?999:0):""})}
+document.addEventListener("pointerdown",e=>{const b=ON&&!e.button&&e.isPrimary!==false&&e.target.closest&&e.target.closest('#crumbs button[data-go],[data-snap="quick"]>[data-go]');if(!b||TD)return;const B=b.closest("#crumbs")?TOPB:QB;if(!B.list().includes(b))return;/* on a phone, tap a blue button first, then drag it, so the page still scrolls */if(B===QB&&(TOOL!=="move"||typing||(e.pointerType!=="mouse"&&!(sel&&sel.node===b))))return;const r=b.getBoundingClientRect();TD={b,B,id:e.pointerId,x:e.clientX,y:e.clientY,ox:e.clientX-r.left,oy:e.clientY-r.top,was:B.list().map(x=>x.dataset.go).join(),L:B.list()}});
 document.addEventListener("pointermove",e=>{const d=TD;if(!d||e.pointerId!==d.id)return;
- if(!d.on){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<7)return;d.on=1;const r=d.b.getBoundingClientRect(),g=d.g=d.b.cloneNode(true);g.classList.add("pe-tabghost");g.removeAttribute("title");g.setAttribute("aria-hidden","true");const cs=getComputedStyle(d.b);Object.assign(g.style,{width:r.width+"px",height:r.height+"px",font:cs.font,padding:cs.padding,border:cs.border,borderRadius:cs.borderRadius,background:cs.backgroundColor,color:cs.color});document.body.appendChild(g);d.b.classList.add("pe-tabslot");setOrder(d.L)}
+ if(!d.on){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<7)return;d.on=1;if(d.B===QB)deselect();const r=d.b.getBoundingClientRect(),g=d.g=d.b.cloneNode(true);g.classList.add("pe-tabghost");g.removeAttribute("title");g.setAttribute("aria-hidden","true");const cs=getComputedStyle(d.b);Object.assign(g.style,{width:r.width+"px",height:r.height+"px",font:cs.font,whiteSpace:cs.whiteSpace,padding:cs.padding,border:cs.border,borderRadius:cs.borderRadius,background:cs.backgroundColor,color:cs.color});document.body.appendChild(g);d.b.classList.add("pe-tabslot");setOrder(d.L,d.B.el())}
  e.preventDefault();d.g.style.left=e.clientX-d.ox+"px";d.g.style.top=e.clientY-d.oy+"px";
  /* the nearest place wins, even when the pointer is a little outside the box */
- const c=CR(),op=d.b.offsetParent||document.body,o=op.getBoundingClientRect(),px=e.clientX-d.ox+d.b.offsetWidth/2-o.left-op.clientLeft,py=e.clientY-d.oy+d.b.offsetHeight/2-o.top-op.clientTop,far=n=>{const m=mid(n);return Math.hypot(m[0]-px,(m[1]-py)*2)};
+ const c=d.B.el(),op=d.b.offsetParent||document.body,o=op.getBoundingClientRect(),px=e.clientX-d.ox+d.b.offsetWidth/2-o.left-op.clientLeft,py=e.clientY-d.oy+d.b.offsetHeight/2-o.top-op.clientTop,far=n=>{const m=mid(n);return Math.hypot(m[0]-px,(m[1]-py)*2)};
  const here=far(d.b),t=d.L.reduce((a,n)=>far(n)<far(a)?n:a,d.b);if(t===d.b)return;
- const old=new Map([...c.children].map(n=>[n,[n.offsetLeft,n.offsetTop]])),prev=d.L,N=prev.filter(n=>n!==d.b);N.splice(prev.indexOf(t),0,d.b);setOrder(N);
- if(far(d.b)>=here){setOrder(prev);return}
+ const old=new Map([...c.children].map(n=>[n,[n.offsetLeft,n.offsetTop]])),prev=d.L,N=prev.filter(n=>n!==d.b);N.splice(prev.indexOf(t),0,d.b);setOrder(N,c);
+ if(far(d.b)>=here){setOrder(prev,c);return}
  d.L=N;old.forEach((v,n)=>{if(n!==d.b)slide(n,v[0]-n.offsetLeft,v[1]-n.offsetTop)})});
 function tabEnd(e,drop){const d=TD;if(!d||(e&&e.pointerId!==d.id))return;TD=null;if(!d.on)return;TDX=Date.now();
- if(drop!==false){const a=tabBtns(),end=a[a.length-1].nextSibling,par=d.b.parentNode;if(d.L.some((n,i)=>n!==a[i]))d.L.forEach(n=>par.insertBefore(n,end&&a.includes(end)?null:end))}
- setOrder(null);const r=d.b.getBoundingClientRect(),g=d.g,fin=()=>{g.remove();d.b.classList.remove("pe-tabslot")};
+ if(drop!==false){const a=d.B.list(),end=a[a.length-1].nextSibling,par=d.b.parentNode;if(d.L.some((n,i)=>n!==a[i]))d.L.forEach(n=>par.insertBefore(n,end&&a.includes(end)?null:end))}
+ setOrder(null,d.B.el());const r=d.b.getBoundingClientRect(),g=d.g,fin=()=>{g.remove();d.b.classList.remove("pe-tabslot")};
  if(g.animate&&!calm()){const q=g.getBoundingClientRect();g.animate([{transform:"none"},{transform:`translate(${r.left-q.left}px,${r.top-q.top}px)`}],{duration:150,easing:"ease-out",fill:"forwards"}).finished.then(fin,fin)}else fin();
- if(drop!==false)saveTabs(d.was);nameTabs()}
+ if(drop!==false)saveTabs(d.was,d.B);nameTabs()}
 document.addEventListener("pointerup",e=>tabEnd(e));document.addEventListener("pointercancel",e=>tabEnd(e,false));
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&TD&&TD.on){e.preventDefault();e.stopImmediatePropagation();tabEnd(null,false)}},true);
 
 /* the box the tabs stay in. One row when they fit; more rows line up in even columns. Its sides drag while editing, saved in "_site" as tabBox:{l,r}
    (how far each side sits from the page's own edges). Phones always use the full width. */
-const TABMIN=300;let TB=null,edges=null;
-const tabBox=()=>TB||(SP()||{}).tabBox||null;
-function tabBase(){const c=CR(),q=c.parentNode,s=getComputedStyle(q),r=q.getBoundingClientRect();return {l:r.left+parseFloat(s.paddingLeft),r:r.right-parseFloat(s.paddingRight),w:document.documentElement.clientWidth}}
-function layTabs(){const c=CR();if(!c||!c.children.length)return;const wide=innerWidth>=700,b=tabBox();c.classList.remove("tabs-row","tabs-grid");c.style.marginLeft=c.style.marginRight="";
- if(wide&&b){const B=tabBase();let l=Math.max(12,B.l+b.l),r=Math.min(B.w-12,B.r+b.r);if(r-l<TABMIN){l=B.l;r=B.r}c.style.marginLeft=l-B.l+"px";c.style.marginRight=B.r-r+"px"}
+const TABMIN=300;
+const tabBox=B=>B.tmp||(SP()||{})[B.box]||null;
+function tabBase(Z=TOPB){const c=Z.el(),q=c.parentNode,s=getComputedStyle(q),r=q.getBoundingClientRect();return {l:r.left+parseFloat(s.paddingLeft),r:r.right-parseFloat(s.paddingRight),w:document.documentElement.clientWidth}}
+function boxSides(Z){const c=Z.el(),b=tabBox(Z);c.style.marginLeft=c.style.marginRight="";if(innerWidth<700||!b)return;const B=tabBase(Z);let l=Math.max(12,B.l+b.l),r=Math.min(B.w-12,B.r+b.r);if(r-l<TABMIN){l=B.l;r=B.r}c.style.marginLeft=l-B.l+"px";c.style.marginRight=B.r-r+"px"}
+function layTabs(){layTop();if(QB.el())boxSides(QB);placeEdges()}
+function layTop(){const c=CR();if(!c||!c.children.length)return;const wide=innerWidth>=700;c.classList.remove("tabs-row","tabs-grid");boxSides(TOPB);
  if(wide){c.classList.add("tabs-measure");const K=[...c.children].filter(n=>n.offsetWidth),gap=parseFloat(getComputedStyle(c).columnGap)||5,sum=K.reduce((a,n)=>a+n.getBoundingClientRect().width+gap,-gap),big=Math.max(...K.filter(n=>n.dataset.go==null||isTop(n)).map(n=>n.getBoundingClientRect().width));c.classList.remove("tabs-measure");
-  c.style.setProperty("--tabw",Math.ceil(Math.min(big,240,c.clientWidth))+"px");c.classList.add(sum<=c.clientWidth+1?"tabs-row":"tabs-grid")}
- placeEdges()}
-function placeEdges(){const c=CR(),show=ON&&ADM()&&innerWidth>=700&&c&&c.offsetWidth;if(!edges){if(!show)return;edges=["l","r"].map(k=>{const b=document.createElement("button");b.type="button";b.className="pe-tabedge";b.dataset.side=k;b.title="Drag to make the tab area wider or narrower. Double-click to reset.";b.setAttribute("aria-label",(k==="l"?"Left":"Right")+" side of the tab area. Arrow keys move it.");document.body.appendChild(b);edgeDrag(b,k);return b})}
- edges.forEach(b=>b.hidden=!show);if(!show)return;const r=c.getBoundingClientRect(),top=r.top+scrollY+parseFloat(getComputedStyle(c).paddingTop)-6,h=r.height-parseFloat(getComputedStyle(c).paddingTop)+6;edges.forEach(b=>{b.style.top=top+"px";b.style.height=h+"px";b.style.left=(b.dataset.side==="l"?r.left-17:r.right+3)+scrollX+"px"})}
-function boxNow(){const B=tabBase(),r=CR().getBoundingClientRect();return {l:Math.round(r.left-B.l),r:Math.round(r.right-B.r)}}
-function saveBox(v,msg){TB=null;snap();const sp=SP(true);if(v)sp.tabBox=v;else delete sp.tabBox;save([SITE]);layTabs();setTimeout(()=>say(msg||"Tab area saved for every page"),0)}
-function edgeDrag(b,k){
+  c.style.setProperty("--tabw",Math.ceil(Math.min(big,240,c.clientWidth))+"px");c.classList.add(sum<=c.clientWidth+1?"tabs-row":"tabs-grid")}}
+function placeEdges(){placeEdge(TOPB);placeEdge(QB)}
+function placeEdge(Z){const c=Z.el(),show=ON&&ADM()&&innerWidth>=700&&c&&c.offsetWidth;if(!Z.edges){if(!show)return;Z.edges=["l","r"].map(k=>{const b=document.createElement("button");b.type="button";b.className="pe-tabedge";b.dataset.side=k;b.dataset.bar=Z.ord;b.title="Drag to make the "+Z.name+" area wider or narrower. Double-click to reset.";b.setAttribute("aria-label",(k==="l"?"Left":"Right")+" side of the "+Z.name+" area. Arrow keys move it.");document.body.appendChild(b);edgeDrag(b,k,Z);return b})}
+ Z.edges.forEach(b=>b.hidden=!show);if(!show)return;const r=c.getBoundingClientRect(),top=r.top+scrollY+parseFloat(getComputedStyle(c).paddingTop)-6,h=r.height-parseFloat(getComputedStyle(c).paddingTop)+6;Z.edges.forEach(b=>{b.style.top=top+"px";b.style.height=h+"px";b.style.left=(b.dataset.side==="l"?r.left-17:r.right+3)+scrollX+"px"})}
+function boxNow(Z){const B=tabBase(Z),r=Z.el().getBoundingClientRect();return {l:Math.round(r.left-B.l),r:Math.round(r.right-B.r)}}
+function saveBox(Z,v,msg){Z.tmp=null;snap();const sp=SP(true);if(v)sp[Z.box]=v;else delete sp[Z.box];save([SITE]);layTabs();setTimeout(()=>say(msg||(Z===TOPB?"Tab area saved for every page":"Button area saved")),0)}
+function edgeDrag(b,k,Z){
  /* sides click into place at the page's edge, the screen's edge, or even with the other side */
- const at=x=>{const B=tabBase(),o=boxNow();let v=Math.round(x-(k==="l"?B.l:B.r));const stops=[0,k==="l"?30-B.l:B.w-30-B.r,k==="l"?-o.r:-o.l];const s=stops.find(q=>Math.abs(q-v)<=14);if(s!=null)v=Math.round(s);
+ const at=x=>{const B=tabBase(Z),o=boxNow(Z);let v=Math.round(x-(k==="l"?B.l:B.r));const stops=[0,k==="l"?30-B.l:B.w-30-B.r,k==="l"?-o.r:-o.l];const s=stops.find(q=>Math.abs(q-v)<=14);if(s!=null)v=Math.round(s);
   const n=Object.assign({},o,{[k]:v}),W=B.r-B.l;if(W-n.l+n.r<TABMIN)n[k]=k==="l"?W+n.r-TABMIN:TABMIN-W+n.l;return n};
- b.addEventListener("pointerdown",e=>{if(e.button)return;e.preventDefault();b.setPointerCapture(e.pointerId);const r=CR().getBoundingClientRect(),off=e.clientX-(k==="l"?r.left:r.right);let moved=false;b.classList.add("on");
-  const mv=v=>{if(!moved&&Math.abs(v.clientX-e.clientX)<3)return;moved=true;TB=at(v.clientX-off);layTabs()},up=()=>{b.removeEventListener("pointermove",mv);b.removeEventListener("pointerup",up);b.removeEventListener("pointercancel",up);b.classList.remove("on");if(moved)saveBox(TB)};
+ b.addEventListener("pointerdown",e=>{if(e.button)return;e.preventDefault();b.setPointerCapture(e.pointerId);const r=Z.el().getBoundingClientRect(),off=e.clientX-(k==="l"?r.left:r.right);let moved=false;b.classList.add("on");
+  const mv=v=>{if(!moved&&Math.abs(v.clientX-e.clientX)<3)return;moved=true;Z.tmp=at(v.clientX-off);layTabs()},up=()=>{b.removeEventListener("pointermove",mv);b.removeEventListener("pointerup",up);b.removeEventListener("pointercancel",up);b.classList.remove("on");if(moved)saveBox(Z,Z.tmp)};
   b.addEventListener("pointermove",mv);b.addEventListener("pointerup",up);b.addEventListener("pointercancel",up)});
- b.addEventListener("dblclick",()=>saveBox(null,"Tab area back to normal"));
- b.addEventListener("keydown",e=>{if(!/^Arrow(Left|Right)$/.test(e.key))return;e.preventDefault();e.stopPropagation();const o=boxNow();o[k]+=e.key==="ArrowLeft"?-20:20;const B=tabBase();if(B.r-B.l-o.l+o.r>=TABMIN)saveBox(o);b.focus()})}
+ b.addEventListener("dblclick",()=>saveBox(Z,null,Z===TOPB?"Tab area back to normal":"Button area back to normal"));
+ b.addEventListener("keydown",e=>{if(!/^Arrow(Left|Right)$/.test(e.key))return;e.preventDefault();e.stopPropagation();const o=boxNow(Z);o[k]+=e.key==="ArrowLeft"?-20:20;const B=tabBase(Z);if(B.r-B.l-o.l+o.r>=TABMIN)saveBox(Z,o);b.focus()})}
 addEventListener("resize",()=>{if(!TD)layTabs()});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>layTabs());
 new MutationObserver(()=>{if(!TD)layTabs()}).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
 if(window.ResizeObserver&&CR())new ResizeObserver(()=>placeEdges()).observe(document.body);
@@ -145,7 +152,7 @@ function applyShared(){const sp=SP();if(sp)for(const path in sp.el)if(!isM(path)
 function SP(make){let p=E.pages[SITE];if(!p&&make)p=E.pages[SITE]={el:{},ord:{},items:[]};if(p){p.el=p.el||{};p.ord=p.ord||{};p.items=p.items||[]}return p}
 function PX(make){return sel&&sel.kind==="el"&&isS(sel.path)?SP(make):P(make)}
 const inRoot=t=>!!t&&(view.contains(t)||(!!MAST&&MAST.contains(t)));
-function tidy(){for(const k in E.pages){if(/^vis-/.test(k))continue;const p=E.pages[k];if(!Object.keys(p.el||{}).length&&!Object.keys(p.ord||{}).length&&!(p.items||[]).length&&!p.grid&&!p.tabs&&!p.tabBox&&!(p.lib||[]).length)delete E.pages[k]}}
+function tidy(){for(const k in E.pages){if(/^vis-/.test(k))continue;const p=E.pages[k];if(!Object.keys(p.el||{}).length&&!Object.keys(p.ord||{}).length&&!(p.items||[]).length&&!p.grid&&!p.tabs&&!p.tabBox&&!p.quick&&!p.quickBox&&!(p.lib||[]).length)delete E.pages[k]}}
 let savedT;
 function say(m){const s=document.querySelector(".pe-bar .saved");if(!s)return;s.textContent=m;s.classList.add("show");clearTimeout(savedT);savedT=setTimeout(()=>s.classList.remove("show"),3500)}
 let lastSite=null;
@@ -367,6 +374,8 @@ function apply(){
  obs.observe(view,{childList:true});applying=false;
 }
 function applyEl(n,d){
+ /* buttons in a snapping bar stay lined up: only their order moves them */
+ if((d.x||d.y)&&n.parentElement&&n.parentElement.dataset.snap)d=Object.assign({},d,{x:0,y:0});
  if(d.t!=null&&/\n/.test(d.t))n.style.whiteSpace="pre-line";
  if(d.t!=null){const cur=norm(n.textContent);if(cur===d.o||(n.dataset.peO&&norm(n.dataset.peO)===d.o)||n.dataset.peT==="1"){n.textContent=d.t;n.dataset.peT="1"}}
  if((d.x||d.y||d.r||(d.s&&d.s!==1))&&getComputedStyle(n).display==="inline")n.style.display="inline-block";
@@ -602,7 +611,7 @@ document.addEventListener("pointerdown",e=>{
 },true);
 document.addEventListener("pointermove",e=>{
  if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(!g||!ON)return;
+ if(!g||!ON)return;if(TD&&TD.B===QB&&!g.handle)return;/* a blue button is being moved by its bar */
  if(g.mode==="pinch"){const v=[...ptrs.values()];if(v.length<2)return;const d=Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y);g.it.z=clamp(g.z0*d/g.d0,g.it.fit==="whole"?0.3:1,8);refreshItem(g.it);panelSync();return}
  if(g.handle){moveHandle(e);return}
  if(e.pointerId!==g.pid)return;
@@ -657,7 +666,7 @@ function markDrop(e){
 }
 document.addEventListener("pointerup",endPtr,true);document.addEventListener("pointercancel",endPtr,true);
 function endPtr(e){
- ptrs.delete(e.pointerId);if(!g||!ON)return;
+ ptrs.delete(e.pointerId);if(!g||!ON)return;if(TD&&TD.on&&TD.B===QB){g=null;return}
  if(g.mode==="pinch"){if(ptrs.size<2){save();g=null}return}
  if(g.handle){g=null;guideOn(false);save();drawSel();panelSync();return}
  if(e.pointerId!==g.pid)return;
@@ -764,6 +773,7 @@ document.addEventListener("keydown",e=>{
  if(m&&e.key.toLowerCase()==="d"&&sel.kind==="item"){e.preventDefault();act("copy");return}
  if((e.key==="Delete"||e.key==="Backspace")){e.preventDefault();act(sel.kind==="item"?"del":"delel");return}
  const ar={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+ if(ar&&sel.kind==="el"&&QB.list().includes(sel.node)){e.preventDefault();const n=sel.node,L=QB.list(),was=L.map(x=>x.dataset.go).join(),t=L[L.indexOf(n)+(ar[0]||ar[1])];if(t){ar[0]+ar[1]<0?t.before(n):t.after(n);saveTabs(was,QB);drawSel()}return}
  if(ar){e.preventDefault();snap();const st=e.shiftKey?10:1;if(sel.kind==="item"){const it=itemOf(sel.id);it.x+=ar[0]*st;it.y+=ar[1]*st;refreshItem(it)}else{const p=PX(true),d=p.el[sel.path]=p.el[sel.path]||{};d.x=(d.x||0)+ar[0]*st;d.y=(d.y||0)+ar[1]*st;applyEl(sel.node,d);drawSel()}save()}
 });
 window.addEventListener("resize",()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(view.isConnected)apply()},120)});let rzT;
