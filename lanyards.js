@@ -28,7 +28,7 @@ const DEF={v:1,squares:true,tpl:[
 const clone=o=>JSON.parse(JSON.stringify(o));
 function data(){const L=SITE().lanyard;if(!L||!L.tpl)return clone(DEF);const d=clone(L);d.sites=d.sites||[];/* add any new default cards */DEF.tpl.forEach(c=>{if(!d.tpl.find(x=>x.id===c.id))d.tpl.push(clone(c))});return d}
 function save(d,msg){if(!(window.YCH_EDIT&&window.YCH_EDIT.setLanyard)){toast("Turn on edit mode (Admin) to save.");return false}window.YCH_EDIT.setLanyard(d);if(msg)toast(msg);return true}
-let TMP_EMERG=null,SEL=lget("lansite",""),SCOPE=lget("lanscope","one"),T=null;
+let TMP_EMERG=null,SEL="",SCOPE=lget("lanscope","one"),T=null;
 function toast(m){let t=document.getElementById("lan-toast");if(!t){t=document.createElement("div");t.id="lan-toast";t.className="lan-toast";document.body.appendChild(t)}t.textContent=m;t.classList.add("on");clearTimeout(T);T=setTimeout(()=>t.classList.remove("on"),2600)}
 const siteOf=(d,id)=>d.sites.find(s=>s.id===id)||null;
 function cardFor(d,c,s){if(!s||!s.over||!s.over[c.id])return c;return Object.assign({},c,s.over[c.id],{_own:true})}
@@ -75,7 +75,7 @@ function page(V){
 }
 let DELQ="";
 function wire(V){
- V.querySelector('[data-lan="site"]').addEventListener("change",e=>{SEL=e.target.value;lset("lansite",SEL);DELQ="";redraw()});
+ V.querySelector('[data-lan="site"]').addEventListener("change",e=>{SEL=e.target.value;DELQ="";redraw()});
  V.querySelectorAll("[data-lan]").forEach(b=>{if(b.tagName!=="BUTTON")return;b.addEventListener("click",()=>act(b.dataset.lan,b.dataset.v))});
  V.querySelectorAll("[data-act-lan]").forEach(b=>b.addEventListener("click",()=>{const d=data(),s=siteOf(d,SEL);if(s&&s.over){delete s.over[b.dataset.id];save(d,"This card matches all locations again.");redraw()}}));
  const nm=V.querySelector("[data-lan-name]");if(nm)nm.addEventListener("blur",()=>{const d=data(),s=siteOf(d,SEL),v=nm.innerText.trim();if(s&&v&&v!==s.name){s.name=v;save(d,"Location renamed.");redraw()}});
@@ -88,8 +88,8 @@ function act(a,v){const d=data(),s=siteOf(d,SEL);
  if(!EDITING()&&a!=="emerg"){toast("Turn on edit mode (Admin) to change this.");return}
  if(a==="scope"){SCOPE=v;lset("lanscope",v);return redraw()}
  if(a==="emerg"){TMP_EMERG=null;if(!EDITING()){/* viewing: only changes what shows and prints on this device */TMP_EMERG=v;return redraw()}if(s)s.emerg=v;else d.emerg=v;save(d,v==="off"?"Emergency card left off.":"Emergency card prints blank to fill in by hand.");return redraw()}
- if(a==="add"){const i=document.querySelector("[data-lan-new]"),n=i&&i.value.trim();if(!n){toast("Type the location's name first.");return}const id=uid();d.sites.push({id,name:n,vals:{mysite:{Site:n}},sched:[],over:{},off:[],emerg:"hand"});SEL=id;lset("lansite",id);save(d,n+" added.");return redraw()}
- if(a==="del"&&s){if(DELQ!==s.id){DELQ=s.id;return redraw()}d.sites=d.sites.filter(x=>x.id!==s.id);DELQ="";SEL="";lset("lansite","");save(d,"Location deleted.");return redraw()}
+ if(a==="add"){const i=document.querySelector("[data-lan-new]"),n=i&&i.value.trim();if(!n){toast("Type the location's name first.");return}const id=uid();d.sites.push({id,name:n,vals:{mysite:{Site:n}},sched:[],over:{},off:[],emerg:"hand"});SEL=id;save(d,n+" added.");return redraw()}
+ if(a==="del"&&s){if(DELQ!==s.id){DELQ=s.id;return redraw()}d.sites=d.sites.filter(x=>x.id!==s.id);DELQ="";SEL="";save(d,"Location deleted.");return redraw()}
  if(a==="card"&&s){s.off=s.off||[];s.off=s.off.includes(v)?s.off.filter(x=>x!==v):s.off.concat(v);save(d);return redraw()}
 }
 function edit(el){if(!EDITING())return;const d=data(),s=siteOf(d,SEL);const cardEl=el.closest("[data-card]");if(!cardEl)return;const id=cardEl.dataset.card,base=d.tpl.find(c=>c.id===id);if(!base)return;
@@ -138,6 +138,8 @@ const HOWTO=`<section class="card lan-how noprint"><h3 class="lsec">How to print
 ].map(([t,svg,d],i)=>`<div class="lan-step"><svg viewBox="0 0 100 96" aria-hidden="true">${svg}</svg><b>${i+1}. ${t}</b><p>${d}</p></div>`).join("")}</div><p class="note">Fill in the Emergency card by hand at the site before laminating, or use a dry-erase marker after.</p></section>`;
 function fitAll(V){try{(new Function(FITJS+";lanFit(arguments[0])"))(V)}catch(e){}}
 window.YCH_LAN={page,redraw};
+/* Always open on All locations (template): forget the picked location when leaving the tab. */
+window.addEventListener("hashchange",()=>{if(!/^#(lanyards|admin)/.test(location.hash)){SEL="";DELQ=""}});
 {const st=document.createElement("style");st.textContent=PRINTCSS.replace(/@page\{[^}]*\}body\{[^}]*\}/,"").replace(/(^|\})\s*([^{}]+)\{/g,(m,a,sel)=>a+sel.split(",").map(x=>".lan-sheets "+x.trim()).join(",")+"{")+`.lan-sheets{overflow-x:auto;padding:6px 0 30px}.lan-sheets .lan-page{background:#fff;margin:0 auto 24px;box-shadow:0 4px 18px #0002;font-family:Nunito,Arial,sans-serif;color:#13201f}.lan-sheets [contenteditable]{outline:2px dashed #ff4fa366;outline-offset:2px;border-radius:3px;cursor:text}.lan-sheets [contenteditable]:focus{outline:3px solid #ffd60a}.lan-sheets .lan-val.blank[contenteditable]:empty:before{content:"tap to fill";opacity:.35;font-weight:600}.lan-mini{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);font:800 11px Nunito,sans-serif;border:2px solid #13201f;border-radius:8px;background:#fff7c2;padding:3px 8px;cursor:pointer}.lan-sheets .lan-card{position:relative}.lan-how .lan-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.lan-step{border:2px solid #13201f;border-radius:14px;padding:10px;background:#fff;text-align:center}.lan-step svg{width:80px;height:78px}.lan-step b{display:block;font-size:16px}.lan-step p{margin:4px 0 0;font-weight:700;font-size:13px;line-height:1.35}.lan-sheets .lan-safe{background:repeating-linear-gradient(45deg,#fff 0 12px,#fff8e6 12px 24px)}`;document.head.appendChild(st)}
 let was=EDITING();new MutationObserver(()=>{const n=EDITING();if(n!==was){was=n;redraw()}}).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
 })();
