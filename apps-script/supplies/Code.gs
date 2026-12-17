@@ -1,5 +1,5 @@
 /**
- * Y Care County Supplies: Apps Script backend (v1.0, 2026-12-16)
+ * Y Care County Supplies: Apps Script backend (v1.1, 2026-12-16: adds the Staff board and private notes for the Connection tab)
  * One Google Sheet for the whole county: inventory by location, requests for new items, and trades between sites.
  * The Supplies tab on ycarehub (and any copy of it) talks to this one script.
  *
@@ -22,11 +22,14 @@ const TABS = {
   Requests: ['Id', 'Item', 'Qty', 'Site', 'Kind', 'Need', 'Urgent', 'Why', 'FromItem', 'FromSite', 'Status', 'Note', 'By', 'Ts', 'Updated'],
   Trades: ['Id', 'Kind', 'Item', 'Qty', 'Site', 'Want', 'Notes', 'ItemId', 'Status', 'ToSite', 'By', 'Ts', 'Updated'],
   Replies: ['Id', 'Ref', 'Text', 'Site', 'By', 'Ts'],
-  Log: ['When', 'Site', 'By', 'What']
+  Log: ['When', 'Site', 'By', 'What'],
+  Posts: ['Id', 'Kind', 'Text', 'Site', 'By', 'Ts', 'Pinned', 'Thanks'],
+  PrivateNotes: ['Id', 'Kind', 'Text', 'Done', 'Ts', 'Updated']
 };
 const COND = ['New', 'Good', 'Worn', 'Needs repair'];
 const SHARE = ['Keep', 'Can lend', 'Up for trade', 'Free to a site'];
 const RSTAT = ['Waiting', 'Approved', 'Ordered', 'On the way', 'Got it', 'Not now'];
+const PKIND = ['Idea', 'Shout-out', 'Question', 'Win'], NKIND = ['Idea', 'To do', 'Follow up', 'Plan'];
 const COUNTY = 'County storage';
 
 function setup() {
@@ -60,6 +63,7 @@ function doPost(e) {
     /* the sign-in page needs the location names before anyone has typed a code */
     if (b.action === 'hello') return json_({ ok: true, sites: table_('Sites').filter(function (x) { return x.Active === '' || isTrue_(x.Active); }).map(function (x) { return [String(x.Name), String(x.District || 'Other')]; }) });
     const me = who_(b);
+    if (BOARD[b.action]) { ensure_('Posts'); ensure_('PrivateNotes'); const more = BOARD[b.action](me, b) || {}; return json_(Object.assign(board_(me), more)); }
     const fn = ACT[b.action];
     if (!fn) throw new Error('Unknown action');
     const extra = fn(me, b) || {};
@@ -208,11 +212,37 @@ const ACT = {
     const n = b.to === undefined ? '' : clip_(b.to, 80);
     if (n && n !== b.old) {
       need_(b.old !== COUNTY, 'County storage keeps its name.'); need_(!table_('Sites').some(function (x) { return String(x.Name).toLowerCase() === n.toLowerCase() && String(x.Name) !== b.old; }), 'That name is taken.');
-      o.Name = n; [['Items', 'Site'], ['Requests', 'Site'], ['Requests', 'FromSite'], ['Trades', 'Site'], ['Trades', 'ToSite'], ['Replies', 'Site']].forEach(function (x) { rename_(x[0], x[1], b.old, n); });
+      o.Name = n; [['Items', 'Site'], ['Requests', 'Site'], ['Requests', 'FromSite'], ['Trades', 'Site'], ['Trades', 'ToSite'], ['Replies', 'Site'], ['Posts', 'Site']].forEach(function (x) { if (sheet_(x[0])) rename_(x[0], x[1], b.old, n); });
     }
     update_('Sites', b.old, o); return n && me.site === b.old ? (me.site = n, { movedTo: n }) : {};
   },
   settings: function (me, b) { need_(me.admin); if (b.notifyEmail !== undefined) { const m = clip_(b.notifyEmail, 120); need_(!m || /^[^\s@,]+@[^\s@,]+\.[^\s@,]+$/.test(m), 'Check that email address.'); setSetting_('notifyEmail', m); } if (b.newCode) setSetting_('staffCode', 'ycare-' + code_(5)); }
+};
+
+/* ---------- Connection tab: Staff board (staff code) and private notes (coordinator code only) ---------- */
+function ensure_(name) { const ss = book_(); if (ss.getSheetByName(name)) return; const sh = ss.insertSheet(name); sh.appendRow(TABS[name]); sh.getRange(1, 1, 1, TABS[name].length).setFontWeight('bold').setBackground('#007ac9').setFontColor('#ffffff'); sh.setFrozenRows(1); sh.getRange(2, 3, 2000, 1).setNumberFormat('@'); }
+function thanks_(v) { try { const a = JSON.parse(String(v || '[]')); return Array.isArray(a) ? a : []; } catch (x) { return []; } }
+function board_(me) {
+  const P = table_('Posts'), ids = {}; P.forEach(function (p) { ids[String(p.Id)] = 1; });
+  const who = me.name + ', ' + me.site;
+  const out = { ok: true, me: me,
+    posts: P.map(function (p) { const t = thanks_(p.Thanks); return { id: String(p.Id), kind: String(p.Kind), text: String(p.Text), site: String(p.Site), by: String(p.By), ts: time_(p.Ts), pin: isTrue_(p.Pinned), thanks: t.length, mine: t.indexOf(who) >= 0 }; }),
+    replies: table_('Replies').filter(function (r) { return ids[String(r.Ref)]; }).map(function (r) { return { id: String(r.Id), ref: String(r.Ref), text: String(r.Text), site: String(r.Site), by: String(r.By), ts: time_(r.Ts) }; }) };
+  if (me.admin) out.notes = table_('PrivateNotes').map(function (n) { return { id: String(n.Id), kind: String(n.Kind), text: String(n.Text), done: isTrue_(n.Done), ts: time_(n.Ts) }; });
+  return out;
+}
+function own_(me, r) { return me.admin || (String(r.Site) === me.site && String(r.By) === me.name); }
+const BOARD = {
+  board: function () {},
+  postAdd: function (me, b) { const t = clip_(b.text, 1500); need_(t, 'Write something first.'); const p = { Id: id_(), Kind: pick_(b.kind, PKIND, 'Idea'), Text: t, Site: me.site, By: me.name, Ts: Date.now(), Pinned: false, Thanks: '[]' }; append_('Posts', p); return { savedId: p.Id }; },
+  postDelete: function (me, b) { const p = row_('Posts', b.id, 'That post is gone.'); need_(own_(me, p), 'You can delete your own posts.'); keep_('Replies', 'Ref', p.Id); remove_('Posts', p.Id); },
+  postPin: function (me, b) { need_(me.admin); row_('Posts', b.id, 'That post is gone.'); update_('Posts', b.id, { Pinned: !!b.on }); },
+  postThanks: function (me, b) { const p = row_('Posts', b.id, 'That post is gone.'), w = me.name + ', ' + me.site; let L = thanks_(p.Thanks); L = L.indexOf(w) >= 0 ? L.filter(function (x) { return x !== w; }) : L.concat(w).slice(-300); update_('Posts', p.Id, { Thanks: JSON.stringify(L) }); },
+  postReply: function (me, b) { row_('Posts', b.ref, 'That post is gone.'); const t = clip_(b.text, 500); need_(t, 'Write something first.'); append_('Replies', { Id: id_(), Ref: String(b.ref), Text: t, Site: me.site, By: me.name, Ts: Date.now() }); },
+  postReplyDelete: function (me, b) { const r = row_('Replies', b.id, 'That reply is gone.'); need_(own_(me, r), 'You can delete your own replies.'); remove_('Replies', r.Id); },
+  noteAdd: function (me, b) { need_(me.admin); const t = clip_(b.text, 3000); need_(t, 'Write something first.'); append_('PrivateNotes', { Id: id_(), Kind: pick_(b.kind, NKIND, 'Idea'), Text: t, Done: false, Ts: Date.now(), Updated: Date.now() }); },
+  noteSave: function (me, b) { need_(me.admin); row_('PrivateNotes', b.id, 'That note is gone.'); const o = { Updated: Date.now() }; if (b.text !== undefined) { need_(clip_(b.text, 3000), 'Notes need some words.'); o.Text = clip_(b.text, 3000); } if (b.done !== undefined) o.Done = !!b.done; if (b.kind !== undefined) o.Kind = pick_(b.kind, NKIND, 'Idea'); update_('PrivateNotes', b.id, o); },
+  noteDelete: function (me, b) { need_(me.admin); remove_('PrivateNotes', b.id); }
 };
 
 /* take from one place (if we know which row) and add to another */

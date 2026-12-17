@@ -209,7 +209,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 window.addEventListener("hashchange",()=>{SURE=""});
 /* catch up when someone comes back to the tab */
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&D&&!busy&&/^#supplies/.test(location.hash)&&!typing()&&!ADD)call("load",{})});
-window.YCH_SUP={page};
+window.YCH_SUP={page,id:()=>ID,setId:v=>{ID=v;lset("id",v);D=null;err=""}};
 const st=document.createElement("style");st.textContent=`
 .sup .row,.sup-in .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sup .btn{min-height:44px;padding:6px 14px;font-size:15px}
 .sup input:not([type=checkbox]):not([type=file]),.sup select,.sup textarea,.sup-in input,.sup-in select{font:700 16px Nunito,system-ui,sans-serif;color:#13201f;background:#fff;border:2px solid var(--line,#13201f);border-radius:10px;min-height:44px;padding:6px 10px;width:100%;box-sizing:border-box}

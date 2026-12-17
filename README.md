@@ -65,6 +65,11 @@ Each lesson page has an **Add to my Lesson Planner** button. It opens the [Lesso
 - **My shelf** (`#training-shelf`, admin): videos, links, files and notes in folders, with tags. It reads like a normal page; Organize (or edit mode) shows the editing. Put anything on the Training page from there.
 - Saves in `data/site.js` (`training`). Visitors can't open the shelf, but this repo is public, so nothing private goes there. Code: `training.js`.
 
+## Connection
+
+- **With kids** (`#connect`) and **Build community** (`#connect-community`): ideas with time and words to try, circle questions, search, print. Edit mode: change, drag, add, remove, Try this week, drafts. Starting content is in `data/connect.js`; changes save in `data/site.js` (`connect`).
+- **Staff board** (`#connect-staff`): posts, thanks and replies between sites, with the same staff code as Supplies. **Just for me** (`#connect-mine`, admin): draft ideas, and private notes that need the coordinator code. Both save in the Supplies sheet (Posts and PrivateNotes tabs) and need `apps-script/supplies/Code.gs` v1.1 deployed. Code: `connect.js`.
+
 ## Videos
 
 - Any YouTube link on the site plays in a popup (`video.js`). Links copied from a Google search page while a video is open there work too. The popup has Open it on YouTube for videos that don't allow playing on other sites. Channel, playlist and search links still open YouTube.
