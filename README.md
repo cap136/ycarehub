@@ -49,6 +49,15 @@ Each lesson page has an **Add to my Lesson Planner** button. It opens the [Lesso
 - Staff open it once per device with their name, location and the staff code. They change their own location's items; the coordinator can change everything. No children's names or information.
 - Data lives in the "Y Care County Supplies" Google Sheet through `apps-script/supplies/Code.gs` (setup steps are at the top of that file). The web app link goes in `data/supplies.js`. Codes are in the sheet's Settings tab, never in this repo. Page code: `supplies.js`.
 
+## Shopping list
+
+- **Shopping list** tab (`#shopping`): what to buy, with stores, prices, links and the price for each one when packs can be compared. Search also covers the School-Age Master Inventory names and links to each store's own search.
+- **My list** (`#shopping-list`): amounts, totals by store, check off, print, copy, and Send this list (a link that opens it on any device). The list stays on the device. In edit mode, Save this list for everyone.
+- **Top stores** (`#shopping-stores`).
+- Edit mode: tap names and prices to change them, drag items by the grip, change links and categories, add items and stores. Changing a price marks it checked today.
+- Starting items and prices are in `data/shopping.js`; on-site changes save in `data/site.js` (`shopping`). Prices don't update on their own. Code: `shopping.js`.
+- Supplies: items marked Running low have a Find it in a store button.
+
 ## Director profiles (every copy)
 
 Site directors can make a profile, Girls Hub style. No student information anywhere.
