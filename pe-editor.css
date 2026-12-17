@@ -267,5 +267,12 @@ img.pe-elpic[data-pp="icon"]{display:inline-block;vertical-align:middle;margin:0
 @media (pointer:coarse){.pe-grab{width:44px;height:44px}}
 
 /* moving the tabs in the top bar */
-.pe-on #crumbs :is(.reqb,.reqb2,.helpb){cursor:grab;touch-action:none;outline:2px dashed #0b7ec7;outline-offset:1px}.pe-on #crumbs button.pe-tabdrag{cursor:grabbing;opacity:.75;box-shadow:0 8px 18px rgba(0,0,0,.35);transform:translateY(-2px)}
+.pe-on #crumbs :is(.reqb,.reqb2,.helpb){cursor:grab;touch-action:none;outline:2px dashed #0b7ec7;outline-offset:1px}
+#crumbs{position:relative}#crumbs.tabs-row,#crumbs.tabs-grid,#crumbs.tabs-measure{--g:5px;gap:var(--g)}#crumbs:is(.tabs-row,.tabs-grid,.tabs-measure)>*{margin-left:0;margin-right:0}
+#crumbs.tabs-measure{flex-wrap:nowrap}#crumbs.tabs-measure>*{flex:none;white-space:nowrap}
+#crumbs.tabs-row{flex-wrap:nowrap;justify-content:center}#crumbs.tabs-row>*{flex:none;white-space:nowrap}
+#crumbs.tabs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--tabw,150px)),1fr));align-items:stretch}#crumbs.tabs-grid>*{justify-content:center;text-align:center}#crumbs.tabs-grid>.homeb{display:flex}
+.pe-on #crumbs .pe-tabslot{background:#0b7ec722!important;color:transparent!important;border-style:dashed!important;border-color:#0b7ec7!important;outline:0!important;box-shadow:none!important}.pe-tabslot svg{opacity:0}
+.pe-tabghost{position:fixed!important;z-index:2147483001;margin:0!important;pointer-events:none;white-space:nowrap;overflow:hidden;box-shadow:0 10px 22px rgba(0,0,0,.35);cursor:grabbing}
+.pe-tabedge{position:absolute;z-index:2147482000;width:14px;min-height:40px;padding:0;border:2px solid #fff;border-radius:8px;background:#0b7ec7;cursor:ew-resize;touch-action:none;box-shadow:0 1px 5px #0005}.pe-tabedge::after{content:"";position:absolute;inset:0;margin:auto;width:2px;height:18px;background:#fff;box-shadow:4px 0 0 #fff,-4px 0 0 #fff;scale:.7}.pe-tabedge:hover,.pe-tabedge.on,.pe-tabedge:focus-visible{background:#085a8f;outline:3px solid #ffd60a}.pe-tabedge[hidden]{display:none}@media(pointer:coarse){.pe-tabedge{width:22px}}@media print{.pe-tabedge{display:none}}
 .pe-tabname{font:900 17px Nunito,sans-serif;border:3px solid #0b7ec7;border-radius:12px;padding:6px 8px;min-height:44px;background:#fff;color:#13201f;max-width:90vw}

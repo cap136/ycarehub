@@ -68,7 +68,8 @@ Each lesson page has an **Add to my Lesson Planner** button. It opens the [Lesso
 ## Top bar tabs (Dec 16 2026, same as the Hiram Farm Hub)
 
 - In edit mode, drag a tab to move it. Tap a tab, then tap it again, to rename it. The order and names are the same on every page, and a new name shows everywhere the tab is mentioned (`data-tn` in the code).
-- Order saves in `data/pages.json` under `_site` (`tabs`). School Days Out uses its category name. `pe-editor.js` matches the Farm's, apart from the repo name, the storage prefix and category tabs.
+- Dragged tabs snap into place. The tabs sit in one row when they fit, or in even columns when they don't. The blue bars at each side set how wide the tab area is (double-click one to reset). Phones always use the full width.
+- Order saves in `data/pages.json` under `_site` (`tabs`), and the tab area as `tabBox`. School Days Out uses its category name. `pe-editor.js` matches the Farm's, apart from the repo name, the storage prefix and category tabs.
 
 ## Connection
 

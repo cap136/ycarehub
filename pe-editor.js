@@ -67,7 +67,7 @@ const tabName=k=>{const sp=SP(),d=sp&&sp.el["s.c-"+(k||"home")+".0"];return d&&d
 const tabText=b=>b.querySelector("svg")?b.lastChild:b;
 let TN=null;
 function nameTabs(){if(TD||TN)return;
- document.querySelectorAll("#crumbs button[data-go],[data-tn]").forEach(b=>{if(b.dataset.tn==null&&!isTop(b))return;const k=b.dataset.tn!=null?b.dataset.tn:b.dataset.go;if(/^[ul]\d/.test(k))return;const x=tabText(b);if(b.dataset.was==null)b.dataset.was=x.textContent;const t=tabName(k)||b.dataset.was;if(x.textContent!==t)x.textContent=t});orderTabs()}
+ document.querySelectorAll("#crumbs button[data-go],[data-tn]").forEach(b=>{if(b.dataset.tn==null&&!isTop(b))return;const k=b.dataset.tn!=null?b.dataset.tn:b.dataset.go;if(/^[ul]\d/.test(k))return;const x=tabText(b);if(b.dataset.was==null)b.dataset.was=x.textContent;const t=tabName(k)||b.dataset.was;if(x.textContent!==t)x.textContent=t});orderTabs();layTabs()}
 /* rename a tab right in the bar: tap the tab of the page you're on (so two taps on any tab). The name changes everywhere the tab is mentioned. */
 function renameTab(b){const k=b.dataset.go,was=b.dataset.was||norm(tabText(b).textContent),now=norm(tabText(b).textContent),i=document.createElement("input");
  i.className="pe-tabname";i.value=now;i.maxLength=40;i.setAttribute("aria-label","Name of this tab");const fit=()=>i.style.width=Math.max(5,i.value.length+2)+"ch";fit();b.hidden=true;b.after(i);TN=i;i.focus();i.select();
@@ -89,19 +89,63 @@ function orderTabs(){const L=tabBtns();if(!L.length)return;const o=(SP()||{}).ta
  tabLook(tabBtns())}
 function saveTabs(before){const L=tabBtns(),k=L.map(b=>b.dataset.go);if(k.join()===before)return;snap();SP(true).tabs=k;save([SITE]);tabLook(L);setTimeout(()=>say("Tab moved on every page"),0)}
 
-document.addEventListener("pointerdown",e=>{const b=ON&&!e.button&&e.target.closest&&e.target.closest("#crumbs button[data-go]");if(!b||!tabBtns().includes(b))return;TD={b,id:e.pointerId,x:e.clientX,y:e.clientY,was:tabBtns().map(x=>x.dataset.go).join()};});
-document.addEventListener("pointermove",e=>{if(!TD||e.pointerId!==TD.id)return;if(!TD.on){if(Math.hypot(e.clientX-TD.x,e.clientY-TD.y)<7)return;TD.on=1;TD.b.classList.add("pe-tabdrag");try{TD.b.setPointerCapture(e.pointerId)}catch(x){}}
- e.preventDefault();const L=tabBtns(),i=L.indexOf(TD.b),t=L.find(b=>{const r=b.getBoundingClientRect();return b!==TD.b&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top-4&&e.clientY<=r.bottom+4});if(!t)return;
- const r=t.getBoundingClientRect(),mid=r.left+r.width/2,j=L.indexOf(t);if(j>i&&e.clientX>mid)t.after(TD.b);else if(j<i&&e.clientX<mid)t.before(TD.b)});
-const tabEnd=e=>{if(!TD||e.pointerId!==TD.id)return;const d=TD;TD=null;if(!d.on)return;d.b.classList.remove("pe-tabdrag");TDX=Date.now();saveTabs(d.was)};
-document.addEventListener("pointerup",tabEnd);document.addEventListener("pointercancel",tabEnd);
+/* dragging: a copy follows the pointer, a dashed spot shows where the tab will land, the others slide over, and it snaps in when let go.
+   Only the CSS order changes until then, so touch dragging isn't interrupted. */
+const CR=()=>document.getElementById("crumbs"),calm=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+const slide=(n,dx,dy)=>{if((dx||dy)&&n.animate&&!calm())n.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:"none"}],{duration:170,easing:"ease-out"})};
+const mid=n=>[n.offsetLeft+n.offsetWidth/2,n.offsetTop+n.offsetHeight/2];
+function setOrder(L){const c=CR();[...c.children].forEach(n=>{n.style.order=L?(L.includes(n)?100+L.indexOf(n):n.classList.contains("pe-toggle")?999:0):""})}
+document.addEventListener("pointerdown",e=>{const b=ON&&!e.button&&e.isPrimary!==false&&e.target.closest&&e.target.closest("#crumbs button[data-go]");if(!b||TD||!tabBtns().includes(b))return;const r=b.getBoundingClientRect();TD={b,id:e.pointerId,x:e.clientX,y:e.clientY,ox:e.clientX-r.left,oy:e.clientY-r.top,was:tabBtns().map(x=>x.dataset.go).join(),L:tabBtns()}});
+document.addEventListener("pointermove",e=>{const d=TD;if(!d||e.pointerId!==d.id)return;
+ if(!d.on){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<7)return;d.on=1;const r=d.b.getBoundingClientRect(),g=d.g=d.b.cloneNode(true);g.classList.add("pe-tabghost");g.removeAttribute("title");g.setAttribute("aria-hidden","true");const cs=getComputedStyle(d.b);Object.assign(g.style,{width:r.width+"px",height:r.height+"px",font:cs.font,padding:cs.padding,border:cs.border,borderRadius:cs.borderRadius,background:cs.backgroundColor,color:cs.color});document.body.appendChild(g);d.b.classList.add("pe-tabslot");setOrder(d.L)}
+ e.preventDefault();d.g.style.left=e.clientX-d.ox+"px";d.g.style.top=e.clientY-d.oy+"px";
+ /* the nearest place wins, even when the pointer is a little outside the box */
+ const c=CR(),op=d.b.offsetParent||document.body,o=op.getBoundingClientRect(),px=e.clientX-d.ox+d.b.offsetWidth/2-o.left-op.clientLeft,py=e.clientY-d.oy+d.b.offsetHeight/2-o.top-op.clientTop,far=n=>{const m=mid(n);return Math.hypot(m[0]-px,(m[1]-py)*2)};
+ const here=far(d.b),t=d.L.reduce((a,n)=>far(n)<far(a)?n:a,d.b);if(t===d.b)return;
+ const old=new Map([...c.children].map(n=>[n,[n.offsetLeft,n.offsetTop]])),prev=d.L,N=prev.filter(n=>n!==d.b);N.splice(prev.indexOf(t),0,d.b);setOrder(N);
+ if(far(d.b)>=here){setOrder(prev);return}
+ d.L=N;old.forEach((v,n)=>{if(n!==d.b)slide(n,v[0]-n.offsetLeft,v[1]-n.offsetTop)})});
+function tabEnd(e,drop){const d=TD;if(!d||(e&&e.pointerId!==d.id))return;TD=null;if(!d.on)return;TDX=Date.now();
+ if(drop!==false){const a=tabBtns(),end=a[a.length-1].nextSibling,par=d.b.parentNode;if(d.L.some((n,i)=>n!==a[i]))d.L.forEach(n=>par.insertBefore(n,end&&a.includes(end)?null:end))}
+ setOrder(null);const r=d.b.getBoundingClientRect(),g=d.g,fin=()=>{g.remove();d.b.classList.remove("pe-tabslot")};
+ if(g.animate&&!calm()){const q=g.getBoundingClientRect();g.animate([{transform:"none"},{transform:`translate(${r.left-q.left}px,${r.top-q.top}px)`}],{duration:150,easing:"ease-out",fill:"forwards"}).finished.then(fin,fin)}else fin();
+ if(drop!==false)saveTabs(d.was);nameTabs()}
+document.addEventListener("pointerup",e=>tabEnd(e));document.addEventListener("pointercancel",e=>tabEnd(e,false));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&TD&&TD.on){e.preventDefault();e.stopImmediatePropagation();tabEnd(null,false)}},true);
+
+/* the box the tabs stay in. One row when they fit; more rows line up in even columns. Its sides drag while editing, saved in "_site" as tabBox:{l,r}
+   (how far each side sits from the page's own edges). Phones always use the full width. */
+const TABMIN=300;let TB=null,edges=null;
+const tabBox=()=>TB||(SP()||{}).tabBox||null;
+function tabBase(){const c=CR(),q=c.parentNode,s=getComputedStyle(q),r=q.getBoundingClientRect();return {l:r.left+parseFloat(s.paddingLeft),r:r.right-parseFloat(s.paddingRight),w:document.documentElement.clientWidth}}
+function layTabs(){const c=CR();if(!c||!c.children.length)return;const wide=innerWidth>=700,b=tabBox();c.classList.remove("tabs-row","tabs-grid");c.style.marginLeft=c.style.marginRight="";
+ if(wide&&b){const B=tabBase();let l=Math.max(12,B.l+b.l),r=Math.min(B.w-12,B.r+b.r);if(r-l<TABMIN){l=B.l;r=B.r}c.style.marginLeft=l-B.l+"px";c.style.marginRight=B.r-r+"px"}
+ if(wide){c.classList.add("tabs-measure");const K=[...c.children].filter(n=>n.offsetWidth),gap=parseFloat(getComputedStyle(c).columnGap)||5,sum=K.reduce((a,n)=>a+n.getBoundingClientRect().width+gap,-gap),big=Math.max(...K.filter(n=>n.dataset.go==null||isTop(n)).map(n=>n.getBoundingClientRect().width));c.classList.remove("tabs-measure");
+  c.style.setProperty("--tabw",Math.ceil(Math.min(big,240,c.clientWidth))+"px");c.classList.add(sum<=c.clientWidth+1?"tabs-row":"tabs-grid")}
+ placeEdges()}
+function placeEdges(){const c=CR(),show=ON&&ADM()&&innerWidth>=700&&c&&c.offsetWidth;if(!edges){if(!show)return;edges=["l","r"].map(k=>{const b=document.createElement("button");b.type="button";b.className="pe-tabedge";b.dataset.side=k;b.title="Drag to make the tab area wider or narrower. Double-click to reset.";b.setAttribute("aria-label",(k==="l"?"Left":"Right")+" side of the tab area. Arrow keys move it.");document.body.appendChild(b);edgeDrag(b,k);return b})}
+ edges.forEach(b=>b.hidden=!show);if(!show)return;const r=c.getBoundingClientRect(),top=r.top+scrollY+parseFloat(getComputedStyle(c).paddingTop)-6,h=r.height-parseFloat(getComputedStyle(c).paddingTop)+6;edges.forEach(b=>{b.style.top=top+"px";b.style.height=h+"px";b.style.left=(b.dataset.side==="l"?r.left-17:r.right+3)+scrollX+"px"})}
+function boxNow(){const B=tabBase(),r=CR().getBoundingClientRect();return {l:Math.round(r.left-B.l),r:Math.round(r.right-B.r)}}
+function saveBox(v,msg){TB=null;snap();const sp=SP(true);if(v)sp.tabBox=v;else delete sp.tabBox;save([SITE]);layTabs();setTimeout(()=>say(msg||"Tab area saved for every page"),0)}
+function edgeDrag(b,k){
+ /* sides click into place at the page's edge, the screen's edge, or even with the other side */
+ const at=x=>{const B=tabBase(),o=boxNow();let v=Math.round(x-(k==="l"?B.l:B.r));const stops=[0,k==="l"?30-B.l:B.w-30-B.r,k==="l"?-o.r:-o.l];const s=stops.find(q=>Math.abs(q-v)<=14);if(s!=null)v=Math.round(s);
+  const n=Object.assign({},o,{[k]:v}),W=B.r-B.l;if(W-n.l+n.r<TABMIN)n[k]=k==="l"?W+n.r-TABMIN:TABMIN-W+n.l;return n};
+ b.addEventListener("pointerdown",e=>{if(e.button)return;e.preventDefault();b.setPointerCapture(e.pointerId);const r=CR().getBoundingClientRect(),off=e.clientX-(k==="l"?r.left:r.right);let moved=false;b.classList.add("on");
+  const mv=v=>{if(!moved&&Math.abs(v.clientX-e.clientX)<3)return;moved=true;TB=at(v.clientX-off);layTabs()},up=()=>{b.removeEventListener("pointermove",mv);b.removeEventListener("pointerup",up);b.removeEventListener("pointercancel",up);b.classList.remove("on");if(moved)saveBox(TB)};
+  b.addEventListener("pointermove",mv);b.addEventListener("pointerup",up);b.addEventListener("pointercancel",up)});
+ b.addEventListener("dblclick",()=>saveBox(null,"Tab area back to normal"));
+ b.addEventListener("keydown",e=>{if(!/^Arrow(Left|Right)$/.test(e.key))return;e.preventDefault();e.stopPropagation();const o=boxNow();o[k]+=e.key==="ArrowLeft"?-20:20;const B=tabBase();if(B.r-B.l-o.l+o.r>=TABMIN)saveBox(o);b.focus()})}
+addEventListener("resize",()=>{if(!TD)layTabs()});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>layTabs());
+new MutationObserver(()=>{if(!TD)layTabs()}).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
+if(window.ResizeObserver&&CR())new ResizeObserver(()=>placeEdges()).observe(document.body);
 document.addEventListener("click",e=>{if(Date.now()-TDX<400&&e.target.closest&&e.target.closest("#crumbs")){e.preventDefault();e.stopImmediatePropagation()}},true);
 document.addEventListener("keydown",e=>{const b=ON&&e.shiftKey&&/^Arrow(Left|Right)$/.test(e.key)&&e.target.closest&&e.target.closest("#crumbs button[data-go]");if(!b)return;const L=tabBtns(),i=L.indexOf(b),n=L[i+(e.key==="ArrowLeft"?-1:1)];if(i<0||!n)return;e.preventDefault();e.stopImmediatePropagation();const was=L.map(x=>x.dataset.go).join();e.key==="ArrowLeft"?n.before(b):n.after(b);b.focus();saveTabs(was)},true);
 function applyShared(){const sp=SP();if(sp)for(const path in sp.el)if(!isM(path))view.querySelectorAll(`[data-pe="${CSS.escape(path)}"]`).forEach(n=>{if(!(typing&&typing.node===n))applyEl(n,sp.el[path])});nameTabs()}
 function SP(make){let p=E.pages[SITE];if(!p&&make)p=E.pages[SITE]={el:{},ord:{},items:[]};if(p){p.el=p.el||{};p.ord=p.ord||{};p.items=p.items||[]}return p}
 function PX(make){return sel&&sel.kind==="el"&&isS(sel.path)?SP(make):P(make)}
 const inRoot=t=>!!t&&(view.contains(t)||(!!MAST&&MAST.contains(t)));
-function tidy(){for(const k in E.pages){if(/^vis-/.test(k))continue;const p=E.pages[k];if(!Object.keys(p.el||{}).length&&!Object.keys(p.ord||{}).length&&!(p.items||[]).length&&!p.grid&&!p.tabs&&!(p.lib||[]).length)delete E.pages[k]}}
+function tidy(){for(const k in E.pages){if(/^vis-/.test(k))continue;const p=E.pages[k];if(!Object.keys(p.el||{}).length&&!Object.keys(p.ord||{}).length&&!(p.items||[]).length&&!p.grid&&!p.tabs&&!p.tabBox&&!(p.lib||[]).length)delete E.pages[k]}}
 let savedT;
 function say(m){const s=document.querySelector(".pe-bar .saved");if(!s)return;s.textContent=m;s.classList.add("show");clearTimeout(savedT);savedT=setTimeout(()=>s.classList.remove("show"),3500)}
 let lastSite=null;
