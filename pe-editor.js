@@ -1322,7 +1322,7 @@ document.documentElement.classList.toggle("pe-on",ON);
 toggleBtn();apply();barState();if(ON)palDraw();lastSite=JSON.stringify(E.pages[SITE]||null);if(ON&&!lsGet(LS+"-tip",0))tip.classList.add("show");
 loadAllImg().then(()=>apply()).then(()=>pull()).then(ch=>{if(ch)rerender();document.dispatchEvent(new Event("pe-ready"));if(tok()&&(DIRTY.size||PICQ.length))push()});
 if(ON&&!ADM()){ON=false;lsSet(LS+"-on",false);document.documentElement.classList.remove("pe-on");toggleBtn()}
-window.PageEditor={apply,setOn,toggleBtn,get on(){return ON},data:()=>E,
+window.PageEditor={push:()=>{if(DIRTY.size||PICQ.length)push()},apply,setOn,toggleBtn,get on(){return ON},data:()=>E,
  /* a still picture of any page's added pieces, w pixels wide (Visuals thumbnails and printing) */
  renderPage(k,w){const d=document.createElement("div"),p=E.pages[k]||seedOf(k),o=pu;pu=w/1000;try{((p&&p.items)||[]).forEach(it=>d.appendChild(itemNode(JSON.parse(JSON.stringify(it)))))}finally{pu=o}return d},
  getPage(k){return JSON.parse(JSON.stringify(E.pages[k]||seedOf(k)||{el:{},ord:{},items:[]}))},setPage(k,p){E.pages[k]=p;save([k])},

@@ -366,8 +366,8 @@ function setBox(){
  const body=panel("settings","Settings");const b={remove:closePanel};
  const own=lget("ghToken",""),borrowed=!own&&token();
  body.innerHTML=`<div class="ych-h4">Save to the live site</div><div id="ych-statlong" class="ych-stat"></div>
- <p>${own?"Your GitHub key is saved on this device.":borrowed?"Using the GitHub key you saved for made4u. If saving fails, add a key here that includes "+esc(REPO)+".":"Without a key, edits stay on this device only."} A key works for this device. Make one here: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">https://github.com/settings/personal-access-tokens/new</a> and give it <b>Contents: Read and write</b> for the <b>${esc(REPO)}</b> repo.</p>
- <input class="ych-in" id="ych-tok" type="password" autocomplete="off" placeholder="${own?"Key saved. Paste a new one to replace it":"Paste your GitHub key"}">
+ <p>${own?"Your GitHub key is saved on this device.":borrowed?"Using the GitHub key you saved for made4u. If saving fails, add a key here that includes "+esc(REPO)+".":"Without a key, edits stay on this device only."} A key works for this device. Make one here: <a href="https://github.com/settings/personal-access-tokens/new?name=${esc(REPO)}-site&expires_in=365&contents=write" target="_blank" rel="noopener">Make a GitHub key</a> and give it <b>Contents: Read and write</b> for the <b>${esc(REPO)}</b> repo.</p>
+ <input class="ych-in" id="ych-tok" type="text" name="gh-site-key" autocomplete="off" autocapitalize="none" spellcheck="false" data-1p-ignore data-lpignore="true" style="-webkit-text-security:disc" placeholder="${own?"Key saved. Paste a new one to replace it":"Paste your GitHub key"}">
  <div class="ych-row"><button class="ych-b main" id="ych-toksave">Save key and publish</button>${own?'<button class="ych-b" id="ych-tokdel">Remove key from this device</button>':""}</div>
  <div class="ych-h4">Director profiles</div>
  <p>${S.api?"On. Directors can sign in, make a profile and use the Directors board.":"Off. Paste this copy's web app link to turn on director sign in and profiles."} Each copy of the site uses its own Google Sheet (see apps-script/Code.gs in the repo).</p>
@@ -381,7 +381,7 @@ function setBox(){
  <div class="ych-h4">Start over</div>
  <div class="ych-row"><button class="ych-b warn" id="ych-wipe">Undo every edit</button></div><div id="ych-wipe2"></div>`;
  setStatus(status||"dev",statusMsg);
- $("#ych-toksave").onclick=()=>{const v=$("#ych-tok").value.trim();if(v)lset("ghToken",v);publish();setBox()};
+ $("#ych-toksave").onclick=()=>{const v=$("#ych-tok").value.trim();if(!v&&!token()){setStatus("err","Paste your GitHub key in the box first.");return}if(v&&!/^(github_pat_|gh[a-z]_)\w{20,}$/.test(v)){setStatus("err","That isn't a GitHub key. Copy the whole key from GitHub. It starts with github_pat_");return}if(v)lset("ghToken",v);const go=publish();setBox();Promise.resolve(go).then(()=>{if(window.PageEditor&&PageEditor.push)PageEditor.push()})};
  const del=$("#ych-tokdel");if(del)del.onclick=()=>{try{localStorage.removeItem(LSK("ghToken"))}catch(e){}setBox();setStatus("dev")};
  $("#ych-apisave").onclick=()=>{const v=$("#ych-api").value.trim();if(v&&!/^https:\/\/script\.google\.com\/.+\/exec/.test(v)){$("#ych-api").style.borderColor="#c0392b";$("#ych-api").value=v;$("#ych-api").placeholder="Paste the link that ends in /exec";return}snap();S.api=v;commit();setBox();if(window.YCH_DIR)window.YCH_DIR.refresh()};
  const off=$("#ych-apioff");if(off)off.onclick=()=>{snap();S.api="";commit();setBox();if(window.YCH_DIR)window.YCH_DIR.refresh()};
