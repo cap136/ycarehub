@@ -1,6 +1,6 @@
 {
  "v": 1,
- "t": 1797607272449,
+ "t": 1797607279363,
  "pages": {
   "home": {
    "el": {
@@ -138,6 +138,10 @@
     "s.q-lanyards": {
      "o": "Lanyard cards for each site",
      "t": "Lanyard Cards"
+    },
+    "s.q-visuals": {
+     "o": "Visuals: space signs, staff sheets and ratio charts",
+     "t": "Visuals"
     }
    },
    "ord": {},
