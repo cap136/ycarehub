@@ -1,6 +1,6 @@
 {
  "v": 1,
- "t": 1797607110328,
+ "t": 1797607125147,
  "pages": {
   "home": {
    "el": {
@@ -126,6 +126,10 @@
     "s.q-connect": {
      "x": 328.5091145833334,
      "y": -99.16666666666671
+    },
+    "s.q-develop": {
+     "o": "Planning guide: how to grow an idea into an activity",
+     "t": "Planning guide:"
     }
    },
    "ord": {},
