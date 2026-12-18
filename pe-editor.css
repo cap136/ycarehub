@@ -19,7 +19,7 @@
 /* edit mode on the page */
 .pe-on #view{-webkit-user-select:none;user-select:none}
 .pe-on #view *{-webkit-touch-callout:none}
-.pe-on #view [contenteditable]{-webkit-user-select:text;user-select:text;cursor:text;outline:2px solid #ff4fa3;outline-offset:2px;background:#fff8;}
+.pe-on #view [contenteditable]{-webkit-user-select:text;user-select:text;cursor:text;outline:2px solid #ff4fa3;outline-offset:2px;}
 .pe-on #view .pe-hov:not(.pe-cur){outline:2px dashed #0d8f8a99;outline-offset:2px}
 .pe-cur{touch-action:none}
 .pe-on #view .art{pointer-events:auto}
