@@ -1,6 +1,6 @@
 {
  "v": 1,
- "t": 1797607286949,
+ "t": 1797607295865,
  "pages": {
   "home": {
    "el": {
@@ -149,7 +149,7 @@
     },
     "s.q-shopping": {
      "o": "Shopping list: what to buy, with stores and prices",
-     "t": "Shopping list"
+     "t": "Shopping Lists"
     }
    },
    "ord": {},
