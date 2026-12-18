@@ -1,6 +1,6 @@
 {
  "v": 1,
- "t": 1797607279363,
+ "t": 1797607283367,
  "pages": {
   "home": {
    "el": {
@@ -142,6 +142,10 @@
     "s.q-visuals": {
      "o": "Visuals: space signs, staff sheets and ratio charts",
      "t": "Visuals"
+    },
+    "s.q-supplies": {
+     "o": "Supplies: what each site has, requests and trades",
+     "t": "Supplies"
     }
    },
    "ord": {},
