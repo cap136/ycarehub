@@ -1,6 +1,6 @@
 {
  "v": 1,
- "t": 1797607283367,
+ "t": 1797607286949,
  "pages": {
   "home": {
    "el": {
@@ -146,6 +146,10 @@
     "s.q-supplies": {
      "o": "Supplies: what each site has, requests and trades",
      "t": "Supplies"
+    },
+    "s.q-shopping": {
+     "o": "Shopping list: what to buy, with stores and prices",
+     "t": "Shopping list"
     }
    },
    "ord": {},
