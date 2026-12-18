@@ -1,6 +1,6 @@
 {
  "v": 1,
- "t": 1797608603590,
+ "t": 1797608608906,
  "pages": {
   "home": {
    "el": {
@@ -152,6 +152,10 @@
     "s.q-shopping": {
      "o": "Shopping list: what to buy, with stores and prices",
      "t": "Shopping Lists"
+    },
+    "s.q-training": {
+     "o": "Training: slideshows, videos and handouts for staff",
+     "t": "Training"
     }
    },
    "ord": {},
