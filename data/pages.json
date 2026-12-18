@@ -1,6 +1,6 @@
 {
  "v": 1,
- "t": 1797607265782,
+ "t": 1797607272449,
  "pages": {
   "home": {
    "el": {
@@ -134,6 +134,10 @@
     "s.q-req": {
      "o": "Y Care requirements: licensing, Step Up To Quality and SEL codes",
      "t": "Y Care requirements"
+    },
+    "s.q-lanyards": {
+     "o": "Lanyard cards for each site",
+     "t": "Lanyard Cards"
     }
    },
    "ord": {},
