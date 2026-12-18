@@ -758,7 +758,7 @@ function onClick(f){clickAct=f;clearTimeout(clickT);clickT=setTimeout(()=>{if(cl
 document.addEventListener("dragstart",e=>{if(ON&&inRoot(e.target))e.preventDefault()},true);
 document.addEventListener("keydown",e=>{
  if(!ON)return;
- if(typing){if(e.key==="Escape"){e.preventDefault();endTyping()}else if(e.key==="Enter"&&!plainOK()){e.preventDefault();document.execCommand("insertLineBreak")}return}
+ if(typing){if(e.key===" "&&typing.node.closest("button,a,summary")){/* a space in a button would press it instead of typing */e.preventDefault();document.execCommand("insertText",false," ")}else if(e.key==="Escape"){e.preventDefault();endTyping()}else if(e.key==="Enter"&&!plainOK()){e.preventDefault();document.execCommand("insertLineBreak")}return}
  if(/INPUT|TEXTAREA|SELECT/.test((e.target.tagName||""))||e.target.isContentEditable)return;
  const m=e.metaKey||e.ctrlKey;
  if(m&&e.key.toLowerCase()==="z"){e.preventDefault();e.shiftKey?redo():undo();return}
