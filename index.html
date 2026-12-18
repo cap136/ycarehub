@@ -22,6 +22,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .wrap{max-width:1280px;margin:0 auto;padding:0 clamp(16px,3vw,40px) 40px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="roles.css?v=1">
 <link rel="stylesheet" href="pe-editor.css?v=15">
 </head>
 <body>
@@ -513,7 +514,7 @@ let cur=null; // current game state
 
 /* ---------- views ---------- */
 function crumbs(l,g){
- const u=l&&(l.u||l);const atHome=!(location.hash||"").slice(1);$("#crumbs").innerHTML=(atHome&&!EDITING()?"":`<button data-go="" class="homeb"${atHome?' aria-current="page"':""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home</button>`)+(!l?"":`${l.u?`<button data-go="u${u.n}">${esc(themeName(u))}</button>`:""}${g?`<button data-go="l${l.n}">${esc(planName(l))}: ${esc(CLEAR_PATHS?planTitle(l):l.t)}</button>`:""}`)+(g&&g.ty!=="sheet"&&g.ty!=="cards"&&g.ty!=="res"?`<details class="pmenu"><summary>Print</summary><div><button data-go="l${l.n}-cards-${g.id}">Answer cards for this activity</button><button data-go="l${l.n}-sheet-${g.id}">Make it a worksheet</button></div></details>`:"")+`${SHOW_ADAPT?`<button class="adapt" data-act="adopen">Adapt${AD.edit?": picture mode on":""}</button>`:""}${(()=>{const u0=PE.find(x=>x.n===TOP_THEME);return u0?`<button class="reqb" data-go="u${u0.n}">${esc(themeName(u0))}</button>`:""})()}<button class="${PE.find(x=>x.n===TOP_THEME)?"reqb2":"reqb"}" data-go="lanyards">Lanyard cards</button><button class="reqb2" data-go="visuals">Visuals</button><button class="reqb2" data-go="supplies">Supplies</button><button class="reqb2" data-go="shopping">Shopping list</button>${window.YCH_TRAIN&&window.YCH_TRAIN.show()?`<button class="reqb2" data-go="training">Training</button>`:""}<button class="reqb2" data-go="connect">Connection</button><button class="reqb2" data-go="day">Daily schedule</button><button class="reqb2" data-go="req">Requirements</button><button class="reqb2" data-go="ref">Reference</button>${window.YCH_TRAIN&&window.YCH_TRAIN.admin()?`<button class="reqb2" data-go="training-shelf">My shelf</button>`:""}<button class="helpb" data-go="help">Help</button>`;
+ const u=l&&(l.u||l);const atHome=!(location.hash||"").slice(1);$("#crumbs").innerHTML=(atHome&&!EDITING()?"":`<button data-go="" class="homeb"${atHome?' aria-current="page"':""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home</button>`)+(!l?"":`${l.u?`<button data-go="u${u.n}">${esc(themeName(u))}</button>`:""}${g?`<button data-go="l${l.n}">${esc(planName(l))}: ${esc(CLEAR_PATHS?planTitle(l):l.t)}</button>`:""}`)+(g&&g.ty!=="sheet"&&g.ty!=="cards"&&g.ty!=="res"?`<details class="pmenu"><summary>Print</summary><div><button data-go="l${l.n}-cards-${g.id}">Answer cards for this activity</button><button data-go="l${l.n}-sheet-${g.id}">Make it a worksheet</button></div></details>`:"")+`${SHOW_ADAPT?`<button class="adapt" data-act="adopen">Adapt${AD.edit?": picture mode on":""}</button>`:""}${(()=>{const u0=PE.find(x=>x.n===TOP_THEME);return u0?`<button class="reqb" data-go="u${u0.n}">${esc(themeName(u0))}</button>`:""})()}<button class="${PE.find(x=>x.n===TOP_THEME)?"reqb2":"reqb"}" data-go="lanyards">Lanyard cards</button><button class="reqb2" data-go="visuals">Visuals</button><button class="reqb2" data-go="supplies">Supplies</button><button class="reqb2" data-go="shopping">Shopping list</button>${window.YCH_TRAIN&&window.YCH_TRAIN.show()?`<button class="reqb2" data-go="training">Training</button>`:""}<button class="reqb2" data-go="connect">Connection</button><button class="reqb2" data-go="roles">Roles</button><button class="reqb2" data-go="day">Daily schedule</button><button class="reqb2" data-go="req">Requirements</button><button class="reqb2" data-go="ref">Reference</button>${window.YCH_TRAIN&&window.YCH_TRAIN.admin()?`<button class="reqb2" data-go="training-shelf">My shelf</button>`:""}<button class="helpb" data-go="help">Help</button>`;
  {const h=(location.hash||"").slice(1);let best=null;document.querySelectorAll("#crumbs .reqb,#crumbs .reqb2,#crumbs .helpb").forEach(b=>{const k=b.dataset.go;if((h===k||h.startsWith(k+"-")||(k==="visuals"&&h.startsWith("vis-")))&&(!best||k.length>best.dataset.go.length))best=b});if(best)best.setAttribute("aria-current","page")}
 }
 function startHere(){if(store.get("hidestart",false))return `<p class="noprint" style="margin:10px 0 0"><button class="starthide" data-act="showstart">Show "Start here"</button></p>`;
@@ -1497,6 +1498,7 @@ function route(){
  if(h==="help"){helpPage();if(!TOUR.on)window.scrollTo(0,0);return}
  if(h==="req"||/^req-\w+$/.test(h)){reqPage(h.slice(4));return}
  if(h==="ref"){refPage();return}
+ if(h==="roles"){crumbs();setCat(null);redraw=null;V().innerHTML=`<div class="pe-free" id="rolesbox"></div>`;if(window.ROLES)ROLES.mount(document.getElementById("rolesbox"),{api:window.ROLES_API,chart:"ycarehub",title:"Y Care roles and positions",pinKey:"roles-pin"});window.scrollTo(0,0);return}
  if(h==="develop"){devPage();window.scrollTo(0,0);return}
  if(/^day(-\w+)?$/.test(h)){dayPage(h.slice(4));return}
  if(window.YCH_VIS){if(h==="visuals"||/^vis-\w+$/.test(h)){crumbs();setCat(null);redraw=()=>window.YCH_VIS.page(V(),(location.hash||"").slice(1));redraw();window.scrollTo(0,0);return}window.YCH_VIS.bar("")}
@@ -1740,6 +1742,8 @@ setTimeout(invLive,400);
 </script>
 <script src="data/site.js"></script>
 <script src="edit.js?v=18"></script>
+<script src="data/roles-api.js?v=1"></script>
+<script src="roles.js?v=1"></script>
 <script src="pe-editor.js?v=21"></script>
 <script src="lanyards.js?v=5"></script>
 <script src="profiles.js"></script>
