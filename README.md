@@ -76,6 +76,12 @@ Each lesson page has an **Add to my Lesson Planner** button. It opens the [Lesso
 - **With kids** (`#connect`) and **Build community** (`#connect-community`): ideas with time and words to try, circle questions, search, print. Edit mode: change, drag, add, remove, Try this week, drafts. Starting content is in `data/connect.js`; changes save in `data/site.js` (`connect`).
 - **Staff board** (`#connect-staff`): posts, thanks and replies between sites, with the same staff code as Supplies. **Just for me** (`#connect-mine`, admin): draft ideas, and private notes that need the coordinator code. Both save in the Supplies sheet (Posts and PrivateNotes tabs) and need `apps-script/supplies/Code.gs` v1.1 deployed. Code: `connect.js`.
 
+## Drop and sort
+
+- **Drop and sort** (`#drop`, admin): load or drop files, folders, pictures, links and notes now and sort them later. Each one gets a cover picture and a short description made from the file or link. Tap words to change them; drag the dots onto a folder button; tick several to move, tag or delete together.
+- **Google Drive** and **Dropbox** buttons pull files in as links. The originals are never moved or changed.
+- Nothing on this page is saved in this public repo. It saves on the device, and once connected, to a private Google Sheet and Drive folder (`apps-script/drop/Code.gs`, setup steps at the top). The web app link goes in `data/drop.js`; the key is pasted on each device and never goes in this repo. Files over 25 MB stay on the device. Code: `drop.js`.
+
 ## Videos
 
 - Any YouTube link on the site plays in a popup (`video.js`). Links copied from a Google search page while a video is open there work too. The popup has Open it on YouTube for videos that don't allow playing on other sites. Channel, playlist and search links still open YouTube.
