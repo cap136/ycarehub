@@ -208,6 +208,17 @@ function page(V){
  wire();boot().then(()=>{list();if(ON())sync();else enrichAll()})}
 function redraw(){if(!HERE()||!view())return;if($("#dz")&&ADMIN())return list();page(view())}
 
+/* ---------- share one thing on the public Training page (only when she picks a section) ---------- */
+const TR=()=>window.YCH_TRAIN&&window.YCH_TRAIN.load&&window.YCH_TRAIN,pub=(x,o)=>o.items.find(y=>y.src==="drop:"+x.id);
+const TK={PDF:"File",Document:"File",Spreadsheet:"File",Picture:"File",Audio:"File",File:"File",Slideshow:"Slideshow",Video:"Video",Link:"Link",Note:"Note"};
+function shareBox(x){if(!TR())return "";const o=TR().load(),on=pub(x,o),priv=/dropbox\.com\/home/.test(x.url);
+ if(!on&&x.src!=="note"&&(!x.url||x.own||priv))return `<div class="dz-share"><b>Share on the site</b><p>${priv?"This Dropbox link only opens for you. Add the file again from Add, Dropbox to get one that others can open.":"This file is only on your computer. Put it in Google Drive or Dropbox, add it from there, and then you can share it."}</p></div>`;
+ return `<div class="dz-share"><b>Share on the site</b>${on?`<p>On the Training page, under ${esc((o.secs.find(s=>s.id===on.s)||{t:"Training"}).t)}. ${YE().token&&YE().token()?"Everyone can see it.":"Only this computer shows it until your GitHub key is added under Edit site, Settings."}</p><button type="button" class="btn ghost" data-d="unshare">Take it off the site</button>`:`<p>Everyone who visits will see the name, description and cover.</p><select data-share aria-label="Share on the Training page"><option value="">Put it on the Training page...</option>${o.secs.map(s=>`<option value="${esc(s.id)}">${esc(s.t)}</option>`).join("")}</select>`}${x.src==="drive"||/(docs|drive)\.google\.com/.test(x.url)?`<p>In Drive, set Share to "Anyone with the link", or visitors will be asked to request access.</p>`:""}</div>`}
+async function small(c){if(!/^data:/.test(c))return c;try{const i=await img(c),v=document.createElement("canvas"),k=Math.min(1,360/i.naturalWidth);v.width=Math.round(i.naturalWidth*k);v.height=Math.min(Math.round(i.naturalHeight*k),v.width);v.getContext("2d").drawImage(i,0,0,v.width,i.naturalHeight*k);return v.toDataURL("image/jpeg",.7)}catch(e){return ""}}
+const livesay=t=>YE().token&&YE().token()?t:t+" On this computer only until you add your GitHub key under Edit site, Settings.";
+async function share(x,s){const c=x.words?"":await small(pic(x)),o=TR().load();if(pub(x,o))return;o.items.push({id:uid(),s,k:TK[x.k]||"File",t:x.t,d:x.d,url:x.url,src:"drop:"+x.id,tags:[],c});if(TR().save(o))toast(livesay("On the Training page."),()=>unshare(x));if(LOOK===x.id)look(x.id)}
+function unshare(x){const o=TR().load();o.items=o.items.filter(y=>y.src!=="drop:"+x.id);if(TR().save(o))toast(livesay("Off the Training page."));if(LOOK===x.id)look(x.id)}
+
 /* ---------- one box at a time ---------- */
 function modal(title,body,cls){let d=$("#dz-dlg");if(!d){d=document.createElement("dialog");d.id="dz-dlg";d.addEventListener("close",()=>{const a=document.activeElement;if(a&&d.contains(a))a.blur();DV=null;LOOK="";d.innerHTML="";list()});d.addEventListener("pointerdown",e=>{if(e.target===d){if(document.activeElement)document.activeElement.blur();d.close()}});wireBox(d);document.body.appendChild(d)}
  d.className="pe-free sup tr "+(cls||"");d.innerHTML=`<div class="dz-in2"><div class="dz-dh"><h3 class="lsec">${esc(title)}</h3><button type="button" class="btn ghost" data-d="close">Close</button></div>${body}</div>`;if(!d.open)d.showModal();return d}
@@ -219,7 +230,7 @@ function look(id){const x=I.get(id);if(!x)return;LOOK=id;const tg=x.tags||[];
  ${x.src==="link"||x.src==="note"?`<label class="sup-nl"><span>Link</span><input data-f="url" inputmode="url" value="${esc(x.url)}" placeholder="Paste a link"></label>`:""}
  <label class="sup-nl"><span>Folder</span>${folderSel(folderOf(x),"data-folder")}</label>
  <details class="tr-tg" open><summary>${tg.length?tg.map(t=>`<em>${esc(t)}</em>`).join(""):"Tags"}</summary><div class="tr-tl">${allTags().map(t=>`<label><input type="checkbox" data-tag="${esc(t)}"${tg.includes(t)?" checked":""}> ${esc(t)}</label>`).join("")}<input data-newtag maxlength="40" placeholder="New tag" aria-label="New tag"></div></details>
- <div class="row" style="margin-top:14px">${x.url||x.hold?`<button type="button" class="btn" data-d="open">${ytId(x.url)?"Watch":"Open it"}</button>`:""}<button type="button" class="btn ghost" data-d="del">Delete</button></div></div></div>`,"wide")}
+ ${shareBox(x)}<div class="row" style="margin-top:14px">${x.url||x.hold?`<button type="button" class="btn" data-d="open">${ytId(x.url)?"Watch":"Open it"}</button>`:""}<button type="button" class="btn ghost" data-d="del">Delete</button></div></div></div>`,"wide")}
 async function openIt(x,b){if(ytId(x.url)&&window.YCH_VIDEO){$("#dz-dlg").close();return window.YCH_VIDEO.play(x.url,x.t,b)}if(x.url)return void window.open(x.url,"_blank","noopener");
  const w=/html|svg|xml/.test(x.mime||"")||!/^(image|video|audio|text)\/|pdf/.test(x.mime||"")?null:window.open("","_blank"),f=await get("files",x.id);if(!f){if(w)w.close();return toast("That file isn't on this device. Open this page on the device you loaded it from.")}
  const u=URL.createObjectURL(f);if(w)w.location=u;else{const a=document.createElement("a");a.href=u;a.download=x.name||x.t;a.click()}setTimeout(()=>URL.revokeObjectURL(u),60000)}
@@ -236,7 +247,7 @@ function addTag(x,v){const t=allTags().find(y=>y.toLowerCase()===v.toLowerCase()
 function tap(b){const a=b.dataset.d;if(a==="menu")return menu($("#dz-menu").hidden);if(b.closest("#dz-menu"))menu(false);const ie=b.closest("[data-i]"),x=I.get(ie?ie.dataset.i:LOOK);
  if(a==="view"){VIEW=b.dataset.v;Q="";$("[data-q]").value="";SEL.clear();return list()}
  if(a==="look"&&x)return look(x.id);if(a==="close")return $("#dz-dlg").close();if(a==="open"&&x)return openIt(x,b);
- if(a==="del"&&x){const id=x.id;$("#dz-dlg").close();return del([id])}if(a==="nocov"&&x){x.cover="";x.words=1;delete x.cz;delete x.cx;delete x.cy;keep(x);return look(x.id)}
+ if(a==="unshare"&&x)return unshare(x);if(a==="del"&&x){const id=x.id;$("#dz-dlg").close();return del([id])}if(a==="nocov"&&x){x.cover="";x.words=1;delete x.cz;delete x.cx;delete x.cy;keep(x);return look(x.id)}
  if(a==="drive")return drive();if(a==="dropbox")return dropbox();if(a==="connect")return connect();if(a==="pasteit")return pasteIt();if(a==="howx"){FWIN="";return how()}if(a==="sync")return sync();
  if(a==="adding"){ADDING=!ADDING;const f=$("[data-add]");f.hidden=!ADDING;b.setAttribute("aria-expanded",ADDING);if(ADDING)f.x.focus();return}
  if(a==="clear"){Q=KF="";TF.clear();$("[data-q]").value="";$("[data-kf]").value="";VIEW="*";return list()}
@@ -259,6 +270,7 @@ function wireBox(R){
   if(t.matches("[data-bmove]")){if(t.value==="-")return;const n=move([...SEL],t.value);SEL.clear();list();return toast(`${n} moved to ${nameOf(t.value)}.`)}
   if(t.matches("[data-dvp]")){const f=DV.files.find(y=>y.id===t.dataset.dvp);t.checked?DV.pick.set(f.id,f):DV.pick.delete(f.id);t.closest(".dz-df").classList.toggle("on",t.checked);return driveFoot()}
   if(t.matches("#dz-in")){menu(false);const L=[...t.files];t.value="";return addFiles(L)}if(!x)return;
+  if(t.matches("[data-share]")&&t.value)return share(x,t.value);
   if(t.matches("[data-folder]")){move([x.id],t.value);return toast("Moved to "+nameOf(t.value)+".")}
   if(t.matches("[data-tag]")){if(t.checked)addTag(x,t.dataset.tag);else{x.tags=x.tags.filter(y=>y!==t.dataset.tag);keep(x)}return look(x.id)}
   if(t.matches("[data-zoom]")){keep(x)}
@@ -279,7 +291,8 @@ function wireBox(R){
   if(t.matches("[data-newtag]")){if(v){addTag(x,v);if($("#dz-dlg").open)look(x.id)}return}
   const k=t.dataset.f;if(!k)return;if((x[k]||"")===v||(k==="t"&&!v)){if(k==="t"&&!v)t.textContent=x.t;return}
   if(k==="url"){const u=v?web(v):"";if(v&&!u)return toast("That link doesn't look right. Copy it again and paste the whole thing.");x.url=u;x.need=u?1:0;x.auto={t:"",d:""};keep(x);enrichAll();return}
-  x[k]=v;keep(x);if(k==="t"&&!x.cover||VIEW==="*"||Q)later()});
+  x[k]=v;keep(x);if(TR()){const o=TR().load(),p=pub(x,o);if(p){p[k]=v;TR().save(o)}}
+  if(k==="t"&&!x.cover||VIEW==="*"||Q)later()});
  /* drag the picture inside its cover */
  R.addEventListener("pointerdown",e=>{const g=e.target.closest("#dz-big");const x=I.get(LOOK);if(!g||!x||!pic(x))return;e.preventDefault();const r=g.getBoundingClientRect(),x0=e.clientX,y0=e.clientY,a=x.cx==null?50:x.cx,b=x.cy==null?0:x.cy;
   const mv=v=>{const z=x.cz||1,c=n=>Math.round(Math.max(0,Math.min(100,n))*10)/10;x.cx=c(a-(v.clientX-x0)/r.width*100/Math.max(1,z*.8));x.cy=c(b-(v.clientY-y0)/r.height*100/Math.max(1,z*.8));fit(x)},up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);keep(x)};addEventListener("pointermove",mv);addEventListener("pointerup",up);addEventListener("pointercancel",up)})}
@@ -319,7 +332,7 @@ const st=document.createElement("style");st.textContent=`
 .dz-look{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}@media(max-width:720px){.dz-look{grid-template-columns:minmax(0,1fr)}}.dz-look h4{margin:0 0 6px;font-size:24px;overflow-wrap:anywhere;white-space:pre-line}.dz-look p.shop-ed{white-space:pre-line;margin:0;max-height:40vh;overflow:auto}.dz-big{touch-action:none;cursor:move}.dz-zoom{display:block;margin:10px 0;font-weight:800}.dz-zoom input{width:100%}
 .dz-find{display:flex;gap:10px;align-items:flex-end}.dz-find label{flex:1}.dz-find input{width:100%}.dz-path{margin:12px 0}.dz-dirs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.dz-dirs button{border:2px solid var(--line,#13201f);border-left:10px solid #ffd60a;border-radius:10px;background:var(--card,#fff);color:inherit;min-height:44px;padding:6px 12px;font-weight:800;text-align:left}
 .dz-dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}.dz-df{display:block;border:2px solid var(--line,#13201f);border-radius:12px;padding:8px;background:var(--card,#fff);cursor:pointer}.dz-df.on{outline:4px solid var(--teal,#8b238f)}.dz-df>span:not(.dz-cv){display:flex;gap:8px;align-items:flex-start;margin-top:8px}.dz-df b{font-size:14px;line-height:1.25;overflow-wrap:anywhere}.dz-df input{flex:none}.dz-foot{position:sticky;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--bg,#fff);border-top:3px solid var(--line,#13201f);padding:12px 0;margin-top:12px}.dz-foot .btn[disabled]{opacity:.5}
-.dz-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#dz-toast.on{pointer-events:auto}#dz-toast button{background:none;border:0;color:#ffd60a;font:inherit;text-decoration:underline;padding:4px 6px;cursor:pointer}#dz-bar input{min-height:44px;padding:6px 10px;border:2px solid #13201f;border-radius:10px;width:100%;background:#fff;color:#13201f}`;
+.dz-share{border:2px dashed var(--line,#13201f);border-radius:12px;padding:10px 12px;margin-top:14px}.dz-share p{margin:4px 0 8px;font-size:14px}.dz-share p:last-child{margin-bottom:0}.dz-share select{width:100%}.dz-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#dz-toast.on{pointer-events:auto}#dz-toast button{background:none;border:0;color:#ffd60a;font:inherit;text-decoration:underline;padding:4px 6px;cursor:pointer}#dz-bar input{min-height:44px;padding:6px 10px;border:2px solid #13201f;border-radius:10px;width:100%;background:#fff;color:#13201f}`;
 document.head.appendChild(st);
 if(HERE()&&view())page(view());
 })();
