@@ -111,3 +111,7 @@ Site directors can make a profile, Girls Hub style. No student information anywh
 ## Calendar (`#calendar`)
 
 School and Y Care dates in one month view. Built-in dates are in `data/calendar.js` (Lake Local's board-approved 2026-2027 calendar and the Y's closed days). Lake Primary's own events are in LPYCare's `data/school-feed.js`, refreshed daily by `.github/workflows/school-calendar.yml` there. Admin adds and changes dates on the page; they save in `data/site.js` (`calendar`).
+
+## Print room (`#print`)
+
+Coworkers type a PIN and print what it opens. PINs can be for a room or person, or for one card, and a device can be remembered for 180 days. PINs live in the private sheet; `apps-script/drop/Code.gs` (v1.1) checks them and sends the file. The site never holds a PIN or a file. Off until that web app is set up and its link is in `data/drop.js` (`api`).
