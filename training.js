@@ -80,7 +80,7 @@ function page(V,h){
  wire(V);heal()}
 
 const thumb=x=>{const y=ytId(x.url);return y?`<button type="button" class="tr-v" data-t="play" data-y="${y}" aria-label="Play ${esc(x.t)}"><img src="https://i.ytimg.com/vi/${y}/mqdefault.jpg" alt="" loading="lazy">${PLAY}</button>`:/^(data:image\/jpeg;base64,|https:\/\/)/.test(x.c||"")?`<span class="tr-v tr-pic"><img src="${esc(x.c)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>`:""};
-const opener=x=>x.url?`<a class="btn" href="${esc(x.url)}" data-title="${esc(x.t)}" target="_blank" rel="noopener">${ytId(x.url)?"Watch":x.k==="Link"?"Open link":"Open"}</a>`:"";
+const opener=x=>x.url?`<a class="btn" href="${esc(x.url)}" data-title="${esc(x.t)}" target="_blank" rel="noopener">${ytId(x.url)?"Watch":/teacherspayteachers\.com/i.test(x.url)?"Get it on TPT":x.k==="Link"?"Open link":"Open"}</a>`:"";
 const sel=(L,v,at,first)=>`<select ${at}>${first!==undefined?`<option value="">${first}</option>`:""}${L.map(x=>`<option value="${esc(x.id)}"${x.id===v?" selected":""}>${esc(x.t)}</option>`).join("")}</select>`;
 
 /* ---------- what staff see ---------- */
