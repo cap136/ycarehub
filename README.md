@@ -107,3 +107,7 @@ Site directors can make a profile, Girls Hub style. No student information anywh
 2. Deploy, New deployment, Web app, Execute as Me, Who has access Anyone. Copy the link.
 3. On the copy's site: Admin, Settings, Director profiles, paste the link, Turn on profiles.
 4. Sign in as Owner with PIN 1234 and pick a new PIN. The Owner key for the main ycarehub is in the sheet's Settings tab.
+
+## Calendar (`#calendar`)
+
+School and Y Care dates in one month view. Built-in dates are in `data/calendar.js` (Lake Local's board-approved 2026-2027 calendar and the Y's closed days). Lake Primary's own events are in LPYCare's `data/school-feed.js`, refreshed daily by `.github/workflows/school-calendar.yml` there. Admin adds and changes dates on the page; they save in `data/site.js` (`calendar`).
