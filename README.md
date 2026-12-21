@@ -79,7 +79,7 @@ Each lesson page has an **Add to my Lesson Planner** button. It opens the [Lesso
 ## Drop and sort
 
 - **Drop and sort** (`#drop`, admin): load or drop files, folders, pictures, links and notes now and sort them later. Each one gets a cover picture and a short description made from the file or link. Tap words to change them; drag the dots onto a folder button; tick several to move, tag or delete together.
-- **Search Drive** and **Search Dropbox** need no setup: they open your own account in a window beside the page, already searched. Copy files there (Cmd+C in Drive, Copy link in Dropbox), then Add what I copied. They come in as links; the originals are never moved or changed.
+- **Add** opens a menu: My computer, Google Drive, Dropbox, Link or note. Drive and Dropbox open their own file pickers once the public ids are in `data/drop.js`; until then they open your account in a window to copy links from. Picked files come in as links; the originals are never moved or changed.
 - Nothing on this page is saved in this public repo. It saves on the device, and, only if connected under Settings, to a private Google Sheet and Drive folder (`apps-script/drop/Code.gs`, setup steps at the top). The web app link goes in `data/drop.js`; the key is pasted on each device and never goes in this repo. Files over 25 MB stay on the device. Code: `drop.js`.
 
 ## Videos
