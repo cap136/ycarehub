@@ -10,7 +10,7 @@
 (function(){
 "use strict";
 const view=document.getElementById("view");if(!view)return;
-const LSP=(location.pathname.split("/")[1]||"ycarehub").toLowerCase()==="lpycare"?"lpy":"ych";
+const LSP=(r=>r==="lpycare"?"lpy":r==="ycarehub"?"ych":r)((location.pathname.split("/")[1]||"ycarehub").toLowerCase());
 const LS=LSP+"-pe",DB=LSP+"-pe";
 const API="";  /* no Google Sheet here: saving goes to GitHub (see "GitHub saving" below) */
 const OWNER=(location.hostname.split(".")[0]||"cap136"),REPO=(location.pathname.split("/")[1]||"ycarehub");

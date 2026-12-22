@@ -27,6 +27,9 @@ const GROUPS = [
   { id: 'cats', name: 'Categories and plans', match: ['^p:[ul]\\d', '^s:themes$', '^s:plans$'], basics: ['^s:themes$'] },
   { id: 'cal', name: 'Calendar', match: ['^p:calendar', '^s:calendar$'] },
   { id: 'vis', name: 'Visuals', match: ['^p:vis', '^s:visuals$'], basics: ['^p:vis-', '^s:visuals$'] },
+  { id: 'shop', name: 'Shopping list', match: ['^p:shopping', '^s:shopping$'], basics: ['^s:shopping$'] },
+  { id: 'train', name: 'Training', match: ['^p:training', '^s:training$'], basics: ['^s:training$'] },
+  { id: 'conn', name: 'Connection', match: ['^p:connect', '^s:connect$'], basics: ['^s:connect$'] },
   { id: 'other', name: 'Everything else', match: ['.'] }
 ];
 const SITE_KEYS = ['text', 'hide', 'order', 'design', 'unitBg', 'themes', 'plans', 'calendar', 'visuals', 'shopping', 'training', 'connect', 'lanyard.tpl', 'lanyard.sites', 'lanyard.squares'];
@@ -311,6 +314,8 @@ function basics_(me, b) {
   const demo = settings_().demo, base = 'https://' + demo.split('/')[0] + '.github.io/' + demo.split('/')[1] + '/', P = readPages_(demo).data, S = readSite_(demo).data, parts = [], ok = k => g.basics.some(m => new RegExp(m).test(k));
   Object.keys(P.pages).forEach(k => { if (ok('p:' + k)) parts.push({ file: 'pages', part: k, value: P.pages[k], g: g.id }); });
   SITE_KEYS.forEach(k => { if (ok('s:' + k)) { const v = getPart_({ site: S }, { file: 'site', part: k }); if (v !== null) parts.push({ file: 'site', part: k, value: v, g: g.id }); } });
+  /* the main site's private shelf stays there */
+  parts.forEach(p => { if (p.part === 'training' && p.value) { p.value = JSON.parse(JSON.stringify(p.value)); delete p.value.shelf; delete p.value.folders; } });
   if (!parts.length) fail_('The main site has nothing saved for that yet.');
   parts.forEach(checkPart_);
   const used = JSON.stringify(parts), pics = Object.keys(P.pics).filter(id => used.indexOf(id) >= 0).map(id => ({ id: id, path: /^https?:/.test(P.pics[id]) ? P.pics[id] : base + P.pics[id] }));
