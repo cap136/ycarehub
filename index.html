@@ -23,7 +23,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="roles.css?v=2">
-<link rel="stylesheet" href="pe-editor.css?v=15">
+<link rel="stylesheet" href="pe-editor.css?v=16">
 </head>
 <body>
 <style>
@@ -1626,7 +1626,7 @@ function tourStart(){TOUR.on=true;TOUR.i=0;tourGo()}
 function tourEnd(){TOUR.on=false;const t=$("#tour");if(t)t.remove();store.set("seen",1)}
 function tourGo(){const st=TOUR.steps[TOUR.i];if(st.go===""&&store.get("hidestart",false)&&st.sel===".start"){TOUR.i++;return tourGo()}
  if(location.hash.slice(1)!==st.go){location.hash=st.go;setTimeout(tourDraw,160)}else tourDraw()}
-function tourDraw(){if(!TOUR.on)return;const st=TOUR.steps[TOUR.i],el=document.querySelector(st.sel);
+function tourDraw(){if(!TOUR.on)return;const st0=TOUR.steps[TOUR.i];if(window.YCH_TABSHOW)window.YCH_TABSHOW(st0.sel);const st=st0,el=document.querySelector(st.sel);
  let t=$("#tour");if(!t){t=document.createElement("div");t.id="tour";t.className="tour";t.setAttribute("role","dialog");t.setAttribute("aria-modal","true");t.setAttribute("aria-labelledby","tourh");document.body.appendChild(t)}
  const n=TOUR.steps.length,last=TOUR.i===n-1;
  t.innerHTML=`<div class="tspot${el?"":" none"}"></div><div class="ttip"><span class="tcount">${TOUR.i+1} of ${n}</span><h3 id="tourh">${esc(st.t)}</h3><p>${esc(st.x)}</p><div class="row">${TOUR.i?`<button class="btn ghost" data-tour="back">Back</button>`:""}<button class="btn" data-tour="next">${last?"Finish":"Next"}</button><button class="tskip" data-tour="end">${last?"":"Skip the tour"}</button></div></div>`;
@@ -1750,7 +1750,15 @@ setTimeout(invLive,400);
 <script src="edit.js?v=19"></script>
 <script src="data/roles-api.js?v=1"></script>
 <script src="roles.js?v=2"></script>
-<script src="pe-editor.js?v=21"></script>
+<script>/* the starting categories for the top bar. Changes made with Edit page are saved in data/pages.json and win over this. */
+window.YCH_TABS={groups:[
+ {id:"plan",name:"Planning",tabs:["u10","day","calendar"]},
+ {id:"print",name:"Visuals and printing",tabs:["visuals","lanyards","print"]},
+ {id:"supply",name:"Supplies",tabs:["supplies","shopping"]},
+ {id:"staff",name:"Staff",tabs:["roles","training","connect"]},
+ {id:"rules",name:"Rules and reference",tabs:["req","ref"]},
+ {id:"mine",name:"My space",tabs:["training-shelf","drop"]}],loose:["help"]};</script>
+<script src="pe-editor.js?v=22"></script>
 <script src="lanyards.js?v=5"></script>
 <script src="data/calendar.js?v=1"></script>
 <script src="https://cap136.github.io/LPYCare/data/school-feed.js"></script>

@@ -118,3 +118,6 @@ Coworkers type a PIN and print what it opens. PINs can be for a room or person, 
 
 ## Roles
 The Roles chart (`roles.js`, `roles.css`) is drawn from the tables in its Settings popup: Positions, People and Locations. Tap Settings and type the admin PIN. Tap a cell to change it; tapping off saves to the "Roles and Positions (all sites)" sheet. Rows copied from Google Sheets paste in. Locations are kept in the sheet's Roles tab as rows whose parent is `__location`. Script: `apps-script/roles/Code.gs` (unchanged by v2.0).
+
+## Tab categories
+The top bar shows categories; tapping one opens a row with its pages. The starting set is `window.YCH_TABS` in `index.html`. With Edit page on: drag a page onto another category, drag it up to the bar to make it its own tab, tap an open category to rename or remove it, or tap + Category. Changes are saved in `data/pages.json` under `_site` as `groups` and `top`.
