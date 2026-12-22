@@ -447,7 +447,9 @@ var GOODB=[["Good plan","#a3cb38",UP],["Not a good plan","#ff5a5f",DN]];
 <script src="data/visuals.js?v=2"></script>
 <script src="visuals.js?v=3"></script>
 <script src="data/supplies.js?v=2"></script>
-<script src="supplies.js?v=4"></script>
+<script src="qr.js?v=1"></script>
+<script src="tags.js?v=1"></script>
+<script src="supplies.js?v=5"></script>
 <script src="data/shopping.js?v=1"></script>
 <script src="shopping.js?v=1"></script>
 <script src="video.js?v=2"></script>
@@ -1505,7 +1507,7 @@ function route(){
  if(h==="develop"){devPage();window.scrollTo(0,0);return}
  if(/^day(-\w+)?$/.test(h)){dayPage(h.slice(4));return}
  if(window.YCH_VIS){if(h==="visuals"||/^vis-\w+$/.test(h)){crumbs();setCat(null);redraw=()=>window.YCH_VIS.page(V(),(location.hash||"").slice(1));redraw();window.scrollTo(0,0);return}window.YCH_VIS.bar("")}
- if(/^supplies(-\w+)?$/.test(h)&&window.YCH_SUP){crumbs();setCat(null);redraw=()=>window.YCH_SUP.page(V(),(location.hash||"").slice(1));redraw();window.scrollTo(0,0);return}
+ if(/^supplies(-|$)/.test(h)&&window.YCH_SUP){crumbs();setCat(null);redraw=()=>window.YCH_SUP.page(V(),(location.hash||"").slice(1));redraw();window.scrollTo(0,0);return}
  if(/^shopping(-|$)/.test(h)&&window.YCH_SHOP){crumbs();setCat(null);redraw=()=>window.YCH_SHOP.page(V(),(location.hash||"").slice(1));redraw();window.scrollTo(0,0);return}
  if(/^training(-(pull|shelf))?$/.test(h)&&window.YCH_TRAIN){crumbs();setCat(null);redraw=()=>window.YCH_TRAIN.page(V(),(location.hash||"").slice(1));redraw();window.scrollTo(0,0);return}
  if(h==="drop"&&window.YCH_DROP){crumbs();setCat(null);redraw=()=>window.YCH_DROP.page(V());redraw();window.scrollTo(0,0);return}

@@ -1,6 +1,6 @@
 /* ycarehub Supplies tab (Dec 16 2026): county inventory by location, requests, and trades between sites.
    Reads and saves through the Y Care County Supplies sheet (apps-script/supplies/Code.gs); the link is in data/supplies.js.
-   #supplies = inventory, #supplies-requests, #supplies-trade, #supplies-setup (coordinator). */
+   #supplies = inventory, #supplies-requests, #supplies-trade, #supplies-setup (coordinator). Stickers are in tags.js. */
 (function(){
 "use strict";
 const API=()=>(window.YCH_SUP_CFG||{}).api||"";
@@ -40,25 +40,29 @@ document.addEventListener("focusout",()=>setTimeout(()=>{if(PEND&&!typing())draw
 /* ---------- frame ---------- */
 function page(V,h){
  TAB=(h.split("-")[1]||"");
- const head=`<section class="ucover noprint" style="background:var(--soft,#e6f3fb)"><div class="unum long">Supplies</div><h2>What every site has and needs</h2><p>Log what you have, ask for what you need, and trade with other sites.</p></section>`;
+ const head0=`<section class="ucover noprint" style="background:var(--soft,#e6f3fb)"><div class="unum long">Supplies</div><h2>What every site has and needs</h2><p>Log what you have, ask for what you need, and trade with other sites.</p></section>`;
+ /* stickers (tags.js): a tapped sticker opens its item; a new phone signs in first */
+ const tag=window.YCH_TAGS&&window.YCH_TAGS.takes(h);if(tag&&window.YCH_TAGS.page(V,h,TCTX))return;
+ const head=tag?`<p class="lede" style="text-align:center">Sign in once and this phone remembers.</p>`:head0;
  if(!API()){V.innerHTML=head+`<section class="card pe-free"><h3 class="lsec">Almost ready</h3><p>The supply list isn't connected to its Google Sheet yet. Once it is, this page opens for staff with a code.</p></section>`;return}
  if(!ID||(!D&&err)){V.innerHTML=head+signIn();wireIn();hello();return}
  if(!D){V.innerHTML=head+`<section class="card pe-free"><p class="lede" role="status">Getting the supply list...</p></section>`;if(!loading){loading=true;call("load",{}).then(()=>{loading=false})}return}
  const m=D.me,wait=D.requests.filter(r=>r.status==="Waiting"&&(m.admin||r.fromSite===m.site)).length,tr=D.trades.filter(t=>t.status==="Open").length;
- const tabs=[["","Inventory",0],["requests","Requests",wait],["trade","Trade",tr]].concat(m.admin?[["setup","Locations and settings",0]]:[]);
+ const tabs=[["","Inventory",0],["requests","Requests",wait],["trade","Trade",tr],["tags","Stickers",0]].concat(m.admin?[["setup","Locations and settings",0]]:[]);
  V.innerHTML=head+`<div class="pe-free sup"><div class="sup-who noprint"><span><b>${esc(m.name)}</b>, ${esc(m.site)}${m.admin?" (coordinator)":""}</span><span id="sup-dot" role="status"></span><button type="button" class="btn ghost" data-s="out">Change name or location</button></div>
  <nav class="sup-tabs noprint" aria-label="Supplies">${tabs.map(([k,l,n])=>`<button type="button" data-go="supplies${k?"-"+k:""}" class="${TAB===k?"on":""}"${TAB===k?' aria-current="page"':""}>${l}${n?` <i>${n}</i>`:""}</button>`).join("")}</nav>
  <datalist id="sup-dl">${[...new Set((window.INV||[]).map(x=>x.i).concat(D.items.map(x=>x.item)))].sort().map(x=>`<option value="${esc(x)}">`).join("")}</datalist>
  ${TAB==="requests"?requests():TAB==="trade"?trades():TAB==="setup"&&m.admin?setupPage():inventory()}</div>`;
  wire();dot();
 }
+const TCTX={get D(){return D},get ID(){return ID},call,mine,load(){if(!loading&&!err&&API()){loading=true;call("load",{}).then(()=>{loading=false})}}};
 function siteOpts(sel,o){o=o||{};const L=D.sites.filter(s=>s.active||s.name===sel),g={};L.forEach(s=>{if(o.not&&s.name===o.not)return;(g[s.district||"Other"]=g[s.district||"Other"]||[]).push(s)});
  return (o.all?`<option value="">${o.all}</option>`:"")+Object.keys(g).map(k=>`<optgroup label="${esc(k)}">${g[k].map(s=>`<option${s.name===sel?" selected":""}>${esc(s.name)}</option>`).join("")}</optgroup>`).join("")}
 const opts=(L,sel,first)=>(first!==undefined?`<option value="">${first}</option>`:"")+L.map(x=>`<option${x===sel?" selected":""}>${esc(x)}</option>`).join("");
 
 /* ---------- sign in: code, name, location (once on each device) ---------- */
 function signIn(){const L=(window.YCH_SUP_SITES||[]);return `<section class="card pe-free sup-in"><h3 class="lsec">Open the supply list</h3><p>You only do this once on this phone or computer.</p>${err?`<p class="sup-err" role="alert">${esc(err)}</p>`:""}
- <form data-in><label><b>Your name</b><input name="n" autocomplete="name" required maxlength="40" value="${esc(ID?ID.name:"")}"></label><label><b>Your location</b><select name="s" required><option value="">Pick one</option>${L.map(g=>`<optgroup label="${esc(g[0])}">${g[1].map(s=>`<option${ID&&ID.site===s?" selected":""}>${esc(s)}</option>`).join("")}</optgroup>`).join("")}${ID&&ID.site&&!L.some(g=>g[1].includes(ID.site))?`<option selected>${esc(ID.site)}</option>`:""}</select></label><label><b>Staff code</b><input name="c" required autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(ID?ID.code:"")}"></label><button class="btn">Open</button></form><p class="note">Don't have a code? Ask your Y Care coordinator.</p></section>`}
+ <form data-in><label><b>Your name</b><input name="n" autocomplete="name" required maxlength="40" value="${esc(ID?ID.name:"")}"></label><label><b>Your location</b><select name="s" required><option value="">Pick one</option>${L.map(g=>`<optgroup label="${esc(g[0])}">${g[1].map(s=>`<option${ID&&ID.site===s?" selected":""}>${esc(s)}</option>`).join("")}</optgroup>`).join("")}${ID&&ID.site&&!L.some(g=>g[1].includes(ID.site))?`<option selected>${esc(ID.site)}</option>`:""}</select></label><label><b>Staff code</b><input name="c" required autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(ID?ID.code:"")}"></label><button class="btn">Open</button></form><p class="note">Don't have a code? Ask your Y Care coordinator.</p>${window.YCH_TAGS&&!window.YCH_TAGS.takes(location.hash.slice(1))?`<p><button type="button" class="btn ghost" data-go="supplies-tags">See how the tap stickers work</button></p>`:""}</section>`}
 let HELLO=0;async function hello(){if(HELLO)return;HELLO=1;try{const j=await(await fetch(API(),{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:'{"action":"hello"}'})).json();if(!j.ok||!j.sites.length)return;const g=new Map();j.sites.forEach(([n,d])=>{if(!g.has(d))g.set(d,[]);g.get(d).push(n)});window.YCH_SUP_SITES=[...g];const f=$("[data-in]");if(f&&!D){const v=[f.n.value,f.s.value,f.c.value];f.closest("section").outerHTML=signIn();const k=$("[data-in]");k.n.value=v[0];if(v[1])k.s.value=v[1];k.c.value=v[2];wireIn()}}catch(e){}}
 function wireIn(){const f=$("[data-in]");if(f)f.addEventListener("submit",e=>{e.preventDefault();ID={name:f.n.value.trim(),site:f.s.value,code:f.c.value.trim()};lset("id",ID);err="";D=null;page(view(),location.hash.slice(1))})}
 

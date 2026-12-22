@@ -121,3 +121,7 @@ The Roles chart (`roles.js`, `roles.css`) is drawn from the tables in its Settin
 
 ## Tab categories
 The top bar shows categories; tapping one opens a row with its pages. The starting set is `window.YCH_TABS` in `index.html`. With Edit page on: drag a page onto another category, drag it up to the bar to make it its own tab, tap an open category to rename or remove it, or tap + Category. Changes are saved in `data/pages.json` under `_site` as `groups` and `top`.
+
+## Supply stickers (NFC and QR)
+Supplies > Stickers (`tags.js`, `#supplies-tags`) has a practice demo, step-by-step directions and a label maker. A sticker only holds a link: `#supplies-t-ITEMID` opens one item, `#supplies-b-SITE~SPOT` opens everything kept in one spot. Taps save through the same sheet and staff code as the Supplies tab; no script change was needed. IDs starting with `demo` are practice and stay on that device. QR codes are made on the device by `qr.js`.
+For anything that isn't supplies: the Tap Tags Template sheet, script in `apps-script/tap-tags/Code.gs`.
