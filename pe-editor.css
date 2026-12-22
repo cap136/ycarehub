@@ -302,3 +302,8 @@ img.pe-elpic[data-pp="icon"]{display:inline-block;vertical-align:middle;margin:0
 @media(min-width:1560px){#crumbs:has(.tabcat),#crumbs:has(.tabcat)+#subtabs{margin-inline:0}}
 #crumbs.tabs-grid:has(.tabcat)>.pe-toggle{flex:0 0 auto;margin-left:auto}
 @media(max-width:699px){#crumbs:has(.tabcat){align-items:stretch}}
+/* closed categories are gray with a plus; the open one is light blue (or dark when the bar wraps) with a minus. Plain white tabs go straight to a page. */
+#crumbs .tabcat{gap:5px}#crumbs .tabcat svg{box-sizing:border-box;width:17px;height:17px;padding:2px;border-radius:50%;background:#13201f;color:#fff;transform:none!important}
+#crumbs .tabcat[aria-expanded="true"] svg .v{display:none}
+#crumbs .tabcat[aria-expanded="false"]{background:#d3dbdb}#crumbs .tabcat[aria-expanded="false"]:hover{background:#c3cece}
+#crumbs:not(.tabs-row) .tabcat[aria-expanded="true"] svg{background:#fff;color:#13201f}

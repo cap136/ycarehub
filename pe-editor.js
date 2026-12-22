@@ -89,7 +89,7 @@ const KEY=b=>b.dataset.cat?"g:"+b.dataset.cat:b.dataset.go;
    The starting set is window.YCH_TABS in index.html. Changes are saved in "_site" as groups:[{id,name,tabs}] and top:[...] (the bar itself; "g:id" is a category). */
 let OPEN=null,LASTH=null;
 const SUBS=()=>{let s=document.getElementById("subtabs");if(!s){const c=document.getElementById("crumbs");s=document.createElement("nav");s.id="subtabs";s.className="crumbs";s.hidden=true;c.after(s)}return s};
-const CHEV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+const CHEV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path class="v" d="M12 5v14"/></svg>';
 function tabGroups(){const D=window.YCH_TABS;if(!D)return null;const sp=SP()||{},J=x=>JSON.parse(JSON.stringify(x)),G=J(sp.groups||D.groups),ids=G.map(g=>"g:"+g.id);let top=sp.top?J(sp.top):null;
  if(!top){top=[...ids,...D.loose];const o=sp.tabs||[];if(D.loose.includes(o[0]))top=[o[0],...top.filter(x=>x!==o[0])]}
  ids.forEach(x=>{if(!top.includes(x))top.push(x)});
