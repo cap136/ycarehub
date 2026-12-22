@@ -212,6 +212,7 @@ let savedT;
 function say(m){const s=document.querySelector(".pe-bar .saved");if(!s)return;s.textContent=m;s.classList.add("show");clearTimeout(savedT);savedT=setTimeout(()=>s.classList.remove("show"),3500)}
 let lastSite=null;
 function save(keys){own();tidy();keys=(keys||[pk]).slice();if(MIG.size){keys.push(SITE,...MIG);MIG.clear()}applyShared();const sj=JSON.stringify(E.pages[SITE]||null);if(lastSite!==null&&sj!==lastSite)keys.push(SITE);lastSite=sj;const ok=lsSet(LS,E);keys.forEach(k=>DIRTY.add(k));lsSet(LS+"-dirty",[...DIRTY]);
+ if(CO()){clearTimeout(pushT);pushT=setTimeout(push,700);return}
  if(tok()){say("Saving...");clearTimeout(pushT);pushT=setTimeout(push,1500)}else say(ok?"Saved on this device. Add your GitHub key (More > Settings) so everyone sees it":"Not saved: this device is full")}
 
 /* ---------- the Google Sheet ---------- */
@@ -223,7 +224,9 @@ const gh=(path,o={})=>fetch(`https://api.github.com/repos/${OWNER}/${REPO}/conte
 async function ghPut(path,b64,msg){let sha;const c=await gh(path+"?t="+Date.now());if(c.status===401)throw new Error("GitHub didn't accept your key (More > Settings).");if(c.ok)sha=(await c.json()).sha;
  const r=await gh(path,{method:"PUT",body:JSON.stringify({message:msg,content:b64,sha})});if(r.status===409||r.status===422){return ghPut(path,b64,msg)}if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.message||("GitHub said "+r.status))}return true}
 const b64u=t=>btoa(unescape(encodeURIComponent(t)));
+const CO=()=>window.YCS&&window.YCS.on()?window.YCS:null;
 async function push(keep){
+ if(CO()){const m={},pics=[];PICQ.forEach(id=>{const d=IMG[id];if(d&&/^data:/.test(d))pics.push({id,data:d})});PICQ=[];lsSet(LS+"-picq",PICQ);DIRTY.forEach(k=>m[k]=E.pages[k]);DIRTY.clear();lsSet(LS+"-dirty",[]);if(Object.keys(m).length||pics.length)CO().savePages(m,pics);return}
  if(pushing||!tok())return;pushing=true;
  try{
   for(const id of PICQ.slice()){const d=IMG[id];if(!d||!/^data:/.test(d)){PICQ=PICQ.filter(x=>x!==id);continue}
@@ -237,15 +240,15 @@ async function push(keep){
 }
 const REMOTE={};
 async function pull(){
- try{const r=await fetch("data/pages.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return false;const j=await r.json();
+ try{let j=null;if(CO()&&!CO().preview){const g=await CO().get(true);if(!g)return false;j=JSON.parse(JSON.stringify(g.pages))}else{const r=await fetch("data/pages.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return false;j=await r.json()}
   Object.assign(REMOTE,j.pics||{});for(const id in REMOTE)if(!IMG[id]||!/^data:/.test(IMG[id]))IMG[id]=REMOTE[id];
   const before=JSON.stringify(E.pages);const local=E.pages;E.pages=j.pages||{};
   for(const k of DIRTY)if(local[k])E.pages[k]=local[k];else delete E.pages[k]; /* changes not sent yet win */
   lsSet(LS,E);return before!==JSON.stringify(E.pages);
  }catch(e){return false}
 }
-window.addEventListener("pagehide",()=>{if(DIRTY.size&&tok())push(true)});
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){if(DIRTY.size&&tok())push(true)}else if(!typing&&!g){pull().then(ch=>{if(ch){deselect();rerender()}})}});
+window.addEventListener("pagehide",()=>{if(DIRTY.size&&(tok()||CO()))push(true)});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){if(DIRTY.size&&(tok()||CO()))push(true)}else if(!typing&&!g){pull().then(ch=>{if(ch){deselect();rerender()}})}});
 
 /* pictures live in IndexedDB (they're too big for normal browser storage) */
 const IMG=Object.assign({},SEEDS.pics);
@@ -1387,7 +1390,7 @@ document.documentElement.classList.toggle("pe-on",ON);
 toggleBtn();apply();barState();if(ON)palDraw();lastSite=JSON.stringify(E.pages[SITE]||null);if(ON&&!lsGet(LS+"-tip",0))tip.classList.add("show");
 loadAllImg().then(()=>apply()).then(()=>pull()).then(ch=>{if(ch)rerender();document.dispatchEvent(new Event("pe-ready"));if(tok()&&(DIRTY.size||PICQ.length))push()});
 if(ON&&!ADM()){ON=false;lsSet(LS+"-on",false);document.documentElement.classList.remove("pe-on");toggleBtn()}
-window.PageEditor={push:()=>{if(DIRTY.size||PICQ.length)push()},apply,setOn,toggleBtn,get on(){return ON},data:()=>E,
+window.PageEditor={push:()=>{if(DIRTY.size||PICQ.length)push()},apply,setOn,toggleBtn,reload:()=>pull().then(ch=>{if(ch){deselect();rerender()}}),get on(){return ON},data:()=>E,
  /* a still picture of any page's added pieces, w pixels wide (Visuals thumbnails and printing) */
  renderPage(k,w){const d=document.createElement("div"),p=E.pages[k]||seedOf(k),o=pu;pu=w/1000;try{((p&&p.items)||[]).forEach(it=>d.appendChild(itemNode(JSON.parse(JSON.stringify(it)))))}finally{pu=o}return d},
  getPage(k){return JSON.parse(JSON.stringify(E.pages[k]||seedOf(k)||{el:{},ord:{},items:[]}))},setPage(k,p){E.pages[k]=p;save([k])},

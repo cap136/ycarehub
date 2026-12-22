@@ -17,7 +17,10 @@ const norm=o=>Object.assign(blank(),clone(o||{}));
 const PUB=norm(window.YCH_SITE);
 const DRAFT=lget("siteDraft",null);
 let S=(DRAFT&&(DRAFT.t||0)>=(PUB.t||0))?norm(DRAFT):PUB;
-let ADMIN=!!lget("admin",false)&&!!S.pinH, EDIT=false, hist=[], pubTimer=null, status="", applying=false;
+/* coordinator sign-in (coord.js): saves go to the Y Care Sites script, not GitHub */
+const CO=()=>window.YCS&&window.YCS.on()?window.YCS:null;
+if(CO())S=PUB;
+let ADMIN=!!CO()||(!window.YCS&&!!lget("admin",false)&&!!S.pinH), EDIT=false, hist=[], pubTimer=null, status="", applying=false;
 const APP=()=>window.YCH_APP||{};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const $=s=>document.querySelector(s);
@@ -204,15 +207,16 @@ let raf=0;const obs=new MutationObserver(()=>{if(applying)return;cancelAnimation
 
 /* ---------- saving ---------- */
 function commit(redraw){
- S.t=Date.now();lset("siteDraft",S);
+ S.t=Date.now();if(CO())CO().saveSite(S);else lset("siteDraft",S);
  if(redraw)rerender();else applyPage();
+ if(CO()){drawBar();return}
  setStatus("dev");clearTimeout(pubTimer);if(token())pubTimer=setTimeout(publish,2500);
  drawBar();
 }
 function snap(){hist.push(JSON.stringify(S));if(hist.length>60)hist.shift()}
 function undo(){if(!hist.length)return;S=norm(JSON.parse(hist.pop()));applyDesign();commit(true)}
 function rerender(){applyData();const y=scrollY;if(/^#(me|directors|dir-)/.test(location.hash)&&window.YCH_DIR){window.YCH_DIR.refresh();applyPage();return}try{const rd=APP().redraw||route;rd()}catch(e){try{route()}catch(_){}}scrollTo(0,y);applyPage()}
-function token(){return lget("ghToken","")||(()=>{try{const v=localStorage.getItem("m4u-ghToken");return v?JSON.parse(v):""}catch(e){return ""}})()}
+function token(){if(window.YCS)return "";return lget("ghToken","")||(()=>{try{const v=localStorage.getItem("m4u-ghToken");return v?JSON.parse(v):""}catch(e){return ""}})()}
 function siteFile(){return "/* ycarehub site edits (made in Admin > Edit). Safe to delete to go back to the original. */\nwindow.YCH_SITE = "+JSON.stringify(S,null,1)+";\n"}
 async function publish(){
  const tok=token();if(!tok){setStatus("dev");return}
@@ -275,13 +279,14 @@ async function hash(s){const d=await crypto.subtle.digest("SHA-256",new TextEnco
 let pillObs=null;
 function pill(){
  let p=$("#ych-pill");
- const show=ADMIN||S.showPill!==false;
+ const show=ADMIN||!!window.YCS||S.showPill!==false;
  if(!show){if(p)p.remove();return}
  if(!p){p=document.createElement("button");p.id="ych-pill";p.className="ych-ui ych-pill noprint";document.body.appendChild(p);p.onclick=()=>ADMIN?startEdit():pinBox()}
  if(!pillObs){pillObs=new MutationObserver(()=>pill());pillObs.observe(document.documentElement,{attributes:true,attributeFilter:["class"]})}
- p.textContent=ADMIN?"Edit site":"Admin";p.style.display=document.documentElement.classList.contains("pe-on")||TAB==="pin"?"none":"";
+ p.textContent=ADMIN?"Edit site":window.YCS?"Coordinator sign in":"Admin";p.style.display=document.documentElement.classList.contains("pe-on")||TAB==="pin"?"none":"";
 }
 function pinBox(){
+ if(window.YCS){window.YCS.signIn(AFTERPIN);AFTERPIN=null;return}
  const body=panel("pin","Admin");const b={remove:closePanel};
  const first=!S.pinH;
  body.innerHTML=`<p>${first?"Make a PIN for editing this site. You'll use it on each device you edit from.":"Type your PIN to edit this site."}</p>
@@ -363,6 +368,7 @@ function designBox(){
 
 /* ---------- settings box ---------- */
 function setBox(){
+ if(CO()){CO().box();return}
  const body=panel("settings","Settings");const b={remove:closePanel};
  const own=lget("ghToken",""),borrowed=!own&&token();
  body.innerHTML=`<div class="ych-h4">Save to the live site</div><div id="ych-statlong" class="ych-stat"></div>
@@ -509,6 +515,7 @@ function setVisuals(o){if(!ADMIN)return;snap();S.visuals=o;commit(false)}
 function addPlan(o){if(!ADMIN)return 0;snap();S.plans=S.plans||{};let n=1000;while(S.plans[n])n++;const c={};Object.keys(o||{}).forEach(k=>{if(o[k])c[k]=o[k]});c.cat=String((o||{}).cat||"");S.plans[n]=c;commit(false);return n}
 function delPlan(n){if(!ADMIN||!S.plans||!S.plans[n])return;snap();delete S.plans[n];commit(false)}
 function setCalendar(o){if(!ADMIN)return;snap();S.calendar=o;commit(false)}
-window.YCH_EDIT={get site(){return S},setCalendar,setMeta,addPlan,delPlan,setLanyard,setVisuals,setShopping,setTraining,setConnect,bindText,designColors,setDesignColor,token,isAdmin:()=>ADMIN,askPin:cb=>{AFTERPIN=cb||null;pinBox()},design:()=>designBox(),settings:()=>setBox(),lock};
+window.YCH_EDIT={get site(){return S},setCalendar,setMeta,addPlan,delPlan,setLanyard,setVisuals,setShopping,setTraining,setConnect,bindText,designColors,setDesignColor,token,isAdmin:()=>ADMIN,askPin:cb=>{AFTERPIN=cb||null;pinBox()},design:()=>designBox(),settings:()=>setBox(),lock,
+ setSite(s){const pin=S.pinH;S=norm(s);S.pinH=pin;hist=[];applyDesign();rerender()},begin(cb){ADMIN=true;AFTERPIN=cb||null;startEdit()}};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
 })();

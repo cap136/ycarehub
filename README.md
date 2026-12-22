@@ -125,3 +125,14 @@ The top bar shows categories; tapping one opens a row with its pages. The starti
 ## Supply stickers (NFC and QR)
 Supplies > Stickers (`tags.js`, `#supplies-tags`) has a practice demo, step-by-step directions and a label maker. A sticker only holds a link: `#supplies-t-ITEMID` opens one item, `#supplies-b-SITE~SPOT` opens everything kept in one spot. Taps save through the same sheet and staff code as the Supplies tab; no script change was needed. IDs starting with `demo` are practice and stay on that device. QR codes are made on the device by `qr.js`.
 For anything that isn't supplies: the Tap Tags Template sheet, script in `apps-script/tap-tags/Code.gs`.
+
+## All sites: owner and site coordinators
+
+Each location has its own site. You look after all of them from **My space > All sites** (`#sites`, admin only). It asks for the owner code from the Settings tab of the private **Y Care Sites** sheet.
+
+- **View and edit:** see a site as a visitor or a coordinator, or edit it yourself (saved as you, no GitHub key needed).
+- **Changes:** who, when, before and after, and Undo. **Waiting for me:** changes to pages you control. **Coordinators:** add someone, one-time PIN, pause, remove. **Settings:** pages you control, send the basics from ycarehub, add a site.
+- Coordinators sign in on their own site and can change only that site. Their edits go to `apps-script/sites/Code.gs`, which publishes them. The GitHub key is only in that script's properties (`GH_TOKEN`), never in this repo, the sheet or a browser.
+- Files: `owner.js` (this tab), `coord.js` (loaded by every location site from here), `data/sites-api.js` (the web app link; empty = off everywhere). `edit.js` and `pe-editor.js` have small hooks named `CO()`.
+- A new location's site: copy LPYCare, and keep the two script lines for `sites-api.js` and `coord.js` in its `index.html` before `edit.js`. Then add it under All sites > Settings.
+- Commit messages never include a coordinator's name, because the repos are public.
