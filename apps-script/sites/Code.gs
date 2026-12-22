@@ -8,6 +8,7 @@
 
    First time: run setup(), then add GH_TOKEN in Script properties, then Deploy > Web app
    (Execute as: Me. Who has access: Anyone). No children's names or information belong here. */
+/** @OnlyCurrentDoc  (Google permission covers this one sheet, not the rest of Drive) */
 
 const TABS = {
   Sites: ['id', 'name', 'repo', 'url', 'status', 'added'],
