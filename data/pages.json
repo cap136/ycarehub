@@ -1,6 +1,6 @@
 {
  "v": 1,
- "t": 1797899457613,
+ "t": 1797900051575,
  "pages": {
   "home": {
    "el": {
@@ -196,7 +196,25 @@
     }
    },
    "ord": {},
-   "items": []
+   "items": [],
+   "tabs": [
+    "help",
+    "u10",
+    "lanyards",
+    "calendar",
+    "print",
+    "visuals",
+    "supplies",
+    "shopping",
+    "training",
+    "connect",
+    "roles",
+    "day",
+    "req",
+    "ref",
+    "training-shelf",
+    "drop"
+   ]
   },
   "help": {
    "el": {
