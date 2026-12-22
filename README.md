@@ -115,3 +115,6 @@ School and Y Care dates in one month view. Built-in dates are in `data/calendar.
 ## Print room (`#print`)
 
 Coworkers type a PIN and print what it opens. PINs can be for a room or person, or for one card, and a device can be remembered for 180 days. PINs live in the private sheet; `apps-script/drop/Code.gs` (v1.1) checks them and sends the file. The site never holds a PIN or a file. Off until that web app is set up and its link is in `data/drop.js` (`api`).
+
+## Roles
+The Roles chart (`roles.js`, `roles.css`) is drawn from the tables in its Settings popup: Positions, People and Locations. Tap Settings and type the admin PIN. Tap a cell to change it; tapping off saves to the "Roles and Positions (all sites)" sheet. Rows copied from Google Sheets paste in. Locations are kept in the sheet's Roles tab as rows whose parent is `__location`. Script: `apps-script/roles/Code.gs` (unchanged by v2.0).

@@ -22,7 +22,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-o
 .wrap{max-width:1280px;margin:0 auto;padding:0 clamp(16px,3vw,40px) 40px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="stylesheet" href="roles.css?v=1">
+<link rel="stylesheet" href="roles.css?v=2">
 <link rel="stylesheet" href="pe-editor.css?v=15">
 </head>
 <body>
@@ -1501,7 +1501,7 @@ function route(){
  if(h==="help"){helpPage();if(!TOUR.on)window.scrollTo(0,0);return}
  if(h==="req"||/^req-\w+$/.test(h)){reqPage(h.slice(4));return}
  if(h==="ref"){refPage();return}
- if(h==="roles"){crumbs();setCat(null);redraw=null;V().innerHTML=`<div class="pe-free" id="rolesbox"></div>`;if(window.ROLES)ROLES.mount(document.getElementById("rolesbox"),{api:window.ROLES_API,chart:"ycarehub",title:"Y Care roles and positions",pinKey:"roles-pin"});window.scrollTo(0,0);return}
+ if(h==="roles"){crumbs();setCat(null);redraw=null;V().innerHTML=`<div class="pe-free" id="rolesbox"></div>`;if(window.ROLES)ROLES.mount(document.getElementById("rolesbox"),{api:window.ROLES_API,chart:"ycarehub",title:"Y Care roles and positions",siteGroups:window.YCH_SUP_SITES,pinKey:"roles-pin"});window.scrollTo(0,0);return}
  if(h==="develop"){devPage();window.scrollTo(0,0);return}
  if(/^day(-\w+)?$/.test(h)){dayPage(h.slice(4));return}
  if(window.YCH_VIS){if(h==="visuals"||/^vis-\w+$/.test(h)){crumbs();setCat(null);redraw=()=>window.YCH_VIS.page(V(),(location.hash||"").slice(1));redraw();window.scrollTo(0,0);return}window.YCH_VIS.bar("")}
@@ -1749,7 +1749,7 @@ setTimeout(invLive,400);
 <script src="data/site.js"></script>
 <script src="edit.js?v=19"></script>
 <script src="data/roles-api.js?v=1"></script>
-<script src="roles.js?v=1"></script>
+<script src="roles.js?v=2"></script>
 <script src="pe-editor.js?v=21"></script>
 <script src="lanyards.js?v=5"></script>
 <script src="data/calendar.js?v=1"></script>
