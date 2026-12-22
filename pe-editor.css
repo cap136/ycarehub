@@ -290,3 +290,15 @@ img.pe-elpic[data-pp="icon"]{display:inline-block;vertical-align:middle;margin:0
 #subtabs>button{margin:0}
 .crumbs .tabadd{border-style:dashed}.pe-catx{font:800 15px Nunito,sans-serif;color:#b3261e;border-color:#b3261e!important}
 @media(prefers-reduced-motion:reduce){.crumbs .tabcat svg{transition:none}}
+/* the bar fills its whole width, and an open category joins the row of pages under it */
+#crumbs:has(.tabcat)>*{justify-content:center;text-align:center}
+#crumbs:has(.tabcat):is(.tabs-row,.tabs-grid){display:flex;align-items:stretch}#crumbs.tabs-grid:has(.tabcat){flex-wrap:wrap}
+#crumbs:has(.tabcat):is(.tabs-row,.tabs-grid)>*{flex:1 1 auto}
+#subtabs{justify-content:stretch}#subtabs>button{flex:1 1 0;min-width:max-content;text-align:center}
+#crumbs.tabs-row:has(.tabcat[aria-expanded="true"]){padding-bottom:0}
+#crumbs.tabs-row:has(.tabcat[aria-expanded="true"])>*{margin-bottom:8px}
+#crumbs.tabs-row>.tabcat[aria-expanded="true"]{position:relative;z-index:1;margin-bottom:-2px;padding-bottom:16px;background:#dcecf8;color:#13201f;border-bottom-color:#dcecf8;border-radius:10px 10px 0 0;box-shadow:none}
+@media(max-width:699px){#crumbs:has(.tabcat){display:grid;grid-template-columns:1fr 1fr}#crumbs:has(.tabcat)>*{margin:0}#crumbs:has(.tabcat)>:last-child:nth-child(odd){grid-column:1/-1}#crumbs:has(.tabcat)>.homeb{display:flex;justify-content:center}#subtabs>button{flex:1 1 40%}}
+@media(min-width:1560px){#crumbs:has(.tabcat),#crumbs:has(.tabcat)+#subtabs{margin-inline:0}}
+#crumbs.tabs-grid:has(.tabcat)>.pe-toggle{flex:0 0 auto;margin-left:auto}
+@media(max-width:699px){#crumbs:has(.tabcat){align-items:stretch}}
